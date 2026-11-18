@@ -4,7 +4,7 @@
 **Platform:** Android 10+, landscape, Flutter/Dart.
 **Language:** English. **Team:** two members; names not yet supplied.
 **Schedule:** four relative weeks; actual mid-term/final dates not supplied.
-**Last updated:** 16 November 2026 (Asia/Bangkok).
+**Last updated:** 18 November 2026 (Asia/Bangkok).
 **Development environment:** WSL Ubuntu + VS Code, using the existing Linux toolchain.
 **Demo device:** Samsung Galaxy S21+ (confirmed by the user on 16 November 2026).
 See [the WSL guide](docs/a02/wsl-development.md).
@@ -25,14 +25,14 @@ for the full scope and weekly ownership.
 | Architecture | Views → ChangeNotifier ViewModel → pure domain / repository → SQLite |
 | Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | Latest push animation polish: 53 host tests passed; see `docs/a02/push-motion.md`; full device acceptance remains pending |
-| Android build | Current Figma debug APK includes ARM64 (Samsung S21+) and x86_64; built in WSL and installed/launched on API 37 Windows emulator; physical acceptance pending |
+| Automated checks | 59 host tests, one Flutter-to-Supabase smoke, SQL and local HTTP/OTP checks passed. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Android build | Local-backend debug APK built with ARM64 and x86_64. Previous UI build launched on API 37. Testing the score build on Android and the physical S21+ is pending |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
 | Story and ending | Not implemented |
 | Music/SFX/settings | Figma both-Off Settings screen present; playback and persisted controls not implemented |
-| Supabase/Auth/OTP | Not deployed or integrated |
-| Rankings/challenges | New Figma screens/unavailable messages present; runtime backend integration not implemented |
+| Supabase/Auth/OTP | Local stack, on-demand guest sessions and secure storage adapter implemented. Local HTTP smoke verified same-ID linking and OTP recovery. Hosted configuration, device storage checks and Profile UI pending |
+| Rankings/challenges | Campaign submission, top-20 RPC, retry and cached rankings implemented. Verified challenges pending. See [score backend](docs/a02/local-scores.md) |
 | Release/device acceptance | Not executed |
 
 ## Week 1 — Foundation
@@ -51,7 +51,8 @@ for the full scope and weekly ownership.
 - [ ] Verify CI on the remote repository (workflow has not been run remotely).
 - [x] Verify WSL build → Windows emulator installation and activity launch without Android Studio.
 - [ ] Complete emulator manual acceptance and physical-device validation.
-- [ ] Create Supabase local/hosted environments and prove same-ID email linking.
+- [x] Create the local Supabase environment and verify same-ID linking and sign-in using local OTP email.
+- [ ] Configure the hosted environment and verify real email delivery.
 - [ ] Team review of foundation artwork, architecture and baseline changes.
 
 ## Week 2 — Campaign completion and online scores
@@ -60,8 +61,8 @@ for the full scope and weekly ownership.
 - [ ] Bundle licensed/original audio; implement contextual BGM and independent SFX.
 - [ ] Persist toggles/volumes and test lifecycle/audio behavior.
 - [ ] Implement secure session storage, anonymous Auth, same-ID link and OTP sign-in.
-- [ ] Implement score RPCs/RLS and owner-bound publication of pending results.
-- [ ] Implement leaderboard loading/empty/error/offline/cache states.
+- [x] Implement score RPCs/RLS and owner-bound publication of pending results.
+- [x] Implement leaderboard loading/empty/error/offline/cache states.
 - [ ] Deliver preliminary APK and collect mid-term feedback.
 
 ## Week 3 — Verified asynchronous challenges

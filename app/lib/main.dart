@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'data/campaign_repository.dart';
+import 'data/score_publisher.dart';
+import 'data/leaderboard_repository.dart';
+import 'viewmodels/leaderboard_view_model.dart';
+import 'data/supabase_scores.dart';
 import 'ui/campaign_app.dart';
 import 'ui/forest_theme.dart';
 import 'viewmodels/campaign_view_model.dart';
@@ -39,7 +43,18 @@ class _BootstrapState extends State<_Bootstrap> {
         await repository.close();
         return;
       }
-      final model = CampaignViewModel(repository);
+      final gateway = SupabaseScores();
+      final model = CampaignViewModel(
+        repository,
+        rankings: SupabaseScores.configured
+            ? LeaderboardViewModel(
+                LeaderboardRepository(repository.database, gateway.leaderboard),
+              )
+            : null,
+        scores: SupabaseScores.configured
+            ? ScorePublisher(repository.database, gateway.openSession)
+            : null,
+      );
       setState(() => _model = model);
       await model.initialize();
     } catch (_) {

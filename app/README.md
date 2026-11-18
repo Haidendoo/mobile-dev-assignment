@@ -4,9 +4,9 @@ Version 0.1.0 is the A02 campaign foundation. It implements twelve bundled puzzl
 chapter unlocking, movement/pushing, Undo, confirmed Restart, pause, monotonic active
 time, SQLite save/restore, personal bests, and transactional local score outbox.
 
-Story, audio/settings, online publishing, Auth/OTP and verified challenges remain
-on the A02 roadmap. The outbox stores pending results locally; this build does not
-send them. This is not the final A02 submission.
+Configured builds publish pending scores through Supabase and cache public rankings.
+See [local backend setup and verification](../docs/a02/local-scores.md). Profile OTP
+screens, story, audio/settings and verified challenges remain on the A02 roadmap.
 
 ## Primary workflow: WSL + VS Code
 
@@ -93,7 +93,7 @@ Replace `<device-id>` with an ID printed by `flutter devices`. No Supabase proje
 account, secrets, or network connection is required at runtime for this foundation.
 Initial SDK/package/Gradle downloads need network access.
 
-Use the on-screen D-pad. On a keyboard, arrow keys/WASD move and U undoes.
+Swipe on the board. On a keyboard, arrow keys/WASD move and U undoes.
 Movement and successful Undo each cost one Step; blocked taps cost zero. A saved
 attempt loads paused. Starting another level replaces the single unfinished save
 only after confirmation. Personal progress is retained.
@@ -140,8 +140,8 @@ are never used as runtime backgrounds.
 
 Start with **Play → The Awakening → First Steps**, then swipe on the board.
 Use **More** for the other screens. A saved campaign exposes **Continue**.
-Online account, rankings and challenge screens display unavailable messages;
-story and audio playback remain pending. These interfaces do not imply a working backend.
+More → Leaderboard loads live or cached scores in a configured build. The Profile
+OTP and challenge screens still show unavailable states. Story and audio playback remain pending.
 
 Tests cover reference solutions, restore validation, timing, transaction rollback,
 completion idempotency, score ordering, lifecycle, dialogs, and two landscape sizes

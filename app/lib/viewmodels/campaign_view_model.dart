@@ -5,10 +5,14 @@ import 'package:uuid/uuid.dart';
 
 import '../data/campaign_repository.dart';
 import '../domain/puzzle.dart';
+import '../data/score_publisher.dart';
+import 'leaderboard_view_model.dart';
 
 class CampaignViewModel extends ChangeNotifier {
   CampaignViewModel(
     this.repository, {
+    this.scores,
+    this.rankings,
     bool automaticTimer = true,
     Stopwatch? clock,
   }) : _clock = clock ?? Stopwatch() {
@@ -18,6 +22,34 @@ class CampaignViewModel extends ChangeNotifier {
   }
 
   final CampaignRepository repository;
+  final ScorePublisher? scores;
+  final LeaderboardViewModel? rankings;
+  String resultStatus = 'Score awaiting upload';
+
+  Future<void> publishScores() async {
+    final publisher = scores;
+    if (publisher == null || _disposed) return;
+    try {
+      await publisher.flush();
+    } catch (_) {
+      // A network or auth failure leaves the durable entry available for Retry.
+    }
+    if (_disposed || !solved) return;
+    final id = attempt!.id;
+    try {
+      final state = await publisher.stateFor(id);
+      if (_disposed || attempt?.id != id) return;
+      resultStatus = switch (state) {
+        'synced' => 'Score published',
+        'rejected' => 'Score rejected by server',
+        _ => 'Upload pending · Tap to retry',
+      };
+      _notify();
+    } catch (_) {
+      // The campaign was committed independently of its upload status.
+    }
+  }
+
   final Stopwatch _clock;
   final _uuid = const Uuid();
   Timer? _timer;
@@ -53,6 +85,7 @@ class CampaignViewModel extends ChangeNotifier {
       levels = await repository.loadLevels();
       progress = await repository.loadProgress();
       await _restore();
+      unawaited(publishScores());
     } catch (_) {
       error = 'Could not open local game data. Please retry.';
     } finally {
@@ -150,6 +183,8 @@ class CampaignViewModel extends ChangeNotifier {
           _clock.reset();
           paused = true;
           hasSave = false;
+          resultStatus = 'Score awaiting upload';
+          unawaited(publishScores());
           feedback = 'Forest restored! Your result is saved on this device.';
         } else {
           await repository.save(candidate);
@@ -234,6 +269,8 @@ class CampaignViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    scores?.foreground = false;
+    rankings?.dispose();
     _timer?.cancel();
     _clock.stop();
     super.dispose();

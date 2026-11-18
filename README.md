@@ -4,6 +4,7 @@
 
 See the [latest development summary](docs/a02/development-summary.md) for completed changes, verification and remaining A02 work.
 
+- [Local Supabase, score publishing and rankings](docs/a02/local-scores.md)
 - [WSL + VS Code development](docs/a02/wsl-development.md)
 - [Android application and alternative Windows setup](app/README.md)
 - [Current progress and next tasks](project-step.md)
@@ -13,8 +14,9 @@ See the [latest development summary](docs/a02/development-summary.md) for comple
 - [Updated A02 API design contract](docs/a02/openapi.json)
 
 The first implementation milestone provides a playable twelve-level offline
-campaign foundation with MVVM, SQLite saves, and automated tests. Story/audio,
-online rankings, email OTP and verified challenges are still pending. The updated
+campaign with MVVM, SQLite saves, and automated tests. Configured builds publish
+scores and load casual rankings. Profile OTP screens, story/audio and verified
+challenges remain on the roadmap. The updated
 report in `rp/A1_Mobile_dev.zip` defines the A02 scope.
 
 ## Historical A01 package

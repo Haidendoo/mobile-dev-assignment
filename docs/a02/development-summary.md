@@ -1,6 +1,11 @@
-# A02 development summary — 17 November 2026
+# A02 development summary — 18 November 2026
 
-## Delivered in this update
+## Campaign score integration
+
+Configured Android builds can publish campaign scores and read cached or live rankings. The local backend verified guest identity, duplicate-safe submission and same-ID email recovery. See [setup and verification](local-scores.md).
+
+
+## Earlier UI and environment work
 
 - Preserve the updated A01 report and clearly labeled hypothetical research scenarios as the implementation baseline.
 - Configure WSL + VS Code development, portable workspace tasks, and build/install helpers for the existing Windows emulator. Machine-specific settings, SDKs, caches and signing keys remain ignored.
@@ -17,6 +22,6 @@ The APK is generated under `app/build/app/outputs/flutter-apk/` and is not commi
 
 ## Remaining A02 work
 
-Supabase/Auth/OTP, live rankings and verified challenges, story/ending playback, audio playback and persisted settings are not complete. Their new interface screens show unavailable states instead of fabricated online results. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance, release signing and remote CI verification remain pending.
+Hosted Supabase configuration, Profile link/sign-in screens, verified challenges, story/ending playback, audio playback and persisted settings remain on the roadmap. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance, release signing and remote CI verification remain pending.
 
 These commits consolidate actual local work; they do not represent completed participant research, a final A02 submission or separate team-member contributions. Review [project progress](../../project-step.md) for the remaining milestones.

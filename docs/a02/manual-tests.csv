@@ -10,7 +10,7 @@ M-08,NFR-12,Inject storage failure then retry,No uncommitted board is acknowledg
 M-09,FR-16 FR-21,Independent Music and SFX plus background,Preferences persist and audio obeys lifecycle,Not implemented,
 M-10,FR-19 FR-20,Skip replay and interrupt ending,Story is offline and ending stays pending until handled,Not implemented,
 M-11,FR-11 FR-22 FR-23,Guest email link OTP and sign-in,Same-ID linking and account isolation hold,Not implemented,
-M-12,FR-12 FR-13 FR-14,Score retry plus rankings offline cache errors,No duplicate receipt and correct per-version rankings,Not implemented,
+M-12,FR-12 FR-13 FR-14,Score retry plus rankings offline cache errors,No duplicate receipt and correct per-version rankings,Not run,Automated coverage in local-scores.md
 M-13,FR-24 FR-25,Create join race cancel and expired room,Two slots and server deadlines enforced,Not implemented,
 M-14,FR-26 FR-27 FR-28,Offline challenge solve retry and account switch,Owner-bound trace and verified server result only,Not implemented,
 M-15,NFR-01 NFR-02 NFR-13 NFR-14,Release performance on physical Android,Meet thresholds with raw samples and device details,Not run,

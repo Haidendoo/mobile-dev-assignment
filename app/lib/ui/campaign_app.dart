@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/puzzle.dart';
 import '../viewmodels/campaign_view_model.dart';
 import 'figma_board.dart';
+import 'casual_leaderboard.dart';
 import 'figma_dialog.dart';
 import 'figma_home.dart';
 import 'figma_scene.dart';
@@ -71,15 +72,35 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) unawaited(vm.pause());
+    final foreground = state == AppLifecycleState.resumed;
+    vm.scores?.foreground = foreground;
+    if (!foreground) {
+      vm.rankings?.cancelLoad();
+      unawaited(vm.pause());
+    } else if (_page == '24-14544') {
+      _refreshRankings();
+    } else {
+      unawaited(vm.publishScores());
+    }
   }
 
   void _go(String page) {
     if (_playing) unawaited(vm.pause());
     setState(() => _page = page);
+    if (page == '24-14544') _refreshRankings();
     if (page == '7-12213' && vm.corruptSave && !_recoveryShown) {
       _recoveryShown = true;
       unawaited(_recoverSave());
+    }
+  }
+
+  void _refreshRankings() {
+    final level = vm.levels.firstWhere((l) => l.id == _leaderboardLevel);
+    final rankings = vm.rankings;
+    if (rankings != null) {
+      unawaited(
+        rankings.load(level.id, level.version, afterPublish: vm.publishScores),
+      );
     }
   }
 
@@ -232,6 +253,14 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         _go('24-14562');
       case 'Leaderboard':
         _go('24-14544');
+      case 'Retry' when _page == '24-14544':
+        if (vm.rankings == null) {
+          _unavailable(
+            'This build needs a Supabase URL and public key to load rankings.',
+          );
+        } else {
+          _refreshRankings();
+        }
       case 'Choose level':
         _go('24-14302');
       case 'Settings':
@@ -327,6 +356,15 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           : FigmaScene(scene: '7-11079', onAction: _action);
     }
     if (_playing) return _gameView();
+    if (_page == '24-14544' && vm.rankings != null) {
+      final level = vm.levels.firstWhere((l) => l.id == _leaderboardLevel);
+      return CasualLeaderboard(
+        model: vm.rankings!,
+        level: level.id,
+        version: level.version,
+        onAction: _action,
+      );
+    }
     return FigmaScene(
       scene: _page,
       onAction: _action,
@@ -405,14 +443,18 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     if (_page == '13-1325' || _page == '13-1361') {
       return {
         _page == '13-1325' ? '13:1330' : '13:1366':
-            'Email services are not configured.',
+            'Email verification is not available in this build.',
         _page == '13-1325' ? '13:1338' : '13:1374': 'Email unavailable',
       };
     }
     if (_page == '16-89') {
       return {
-        '16:122': 'Offline campaign build · Online services pending',
-        '16:110': 'Online services pending',
+        '16:122': vm.rankings == null
+            ? 'Offline campaign build'
+            : 'Campaign and casual rankings',
+        '16:110': vm.rankings == null
+            ? 'Online services pending'
+            : 'Casual rankings available',
         '16:114': 'Guest · Email services pending',
         '16:106': 'Online services pending',
       };
@@ -428,6 +470,17 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       return FigmaScene(
         scene: '7-11999',
         onAction: _action,
+        replacements:
+            vm.scores == null ||
+                vm.resultStatus == 'Score published' ||
+                vm.resultStatus == 'Score rejected by server'
+            ? const {}
+            : {
+                '7:12212': TextButton(
+                  onPressed: vm.publishScores,
+                  child: Text('Saved on this device · ${vm.resultStatus}'),
+                ),
+              },
         hidden:
             best?.steps == attempt.steps && best?.elapsedMs == attempt.elapsedMs
             ? const {}
@@ -437,7 +490,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
               'LEVEL ${level.id.substring(1)} · ${level.name.toUpperCase()}',
           '7:12197': '${attempt.steps}',
           '7:12200': formatTime(attempt.elapsedMs),
-          '7:12212': 'Saved on this device · Score awaiting upload',
+          '7:12212': 'Saved on this device · ${vm.resultStatus}',
         },
       );
     }
