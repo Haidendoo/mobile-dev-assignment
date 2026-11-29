@@ -1,7 +1,7 @@
 name: forest_sokoban
 description: An offline forest puzzle campaign for Android.
 publish_to: none
-version: 0.1.0+1
+version: 0.4.0+4
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.0'
@@ -27,6 +27,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/levels.json
+    - assets/data/story.json
     - assets/figma/home/
     - assets/figma/scenes/
     - assets/fonts/IBMPlexMono-OFL.txt

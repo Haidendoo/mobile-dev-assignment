@@ -4,13 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/puzzle.dart';
+import '../data/account_repository.dart';
 import '../viewmodels/campaign_view_model.dart';
 import 'figma_board.dart';
+import 'forest_audio_settings.dart';
+import 'story_screen.dart';
+import 'challenge_screens.dart';
+import '../viewmodels/challenge_play_view_model.dart';
 import 'casual_leaderboard.dart';
 import 'figma_dialog.dart';
 import 'figma_home.dart';
 import 'figma_scene.dart';
 import 'forest_theme.dart';
+import 'profile_email_form.dart';
 
 class CampaignApp extends StatefulWidget {
   const CampaignApp({super.key, required this.model});
@@ -25,18 +31,23 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   String _page = 'home';
   String _leaderboardLevel = 'L01';
   bool _confirmingRestart = false;
+  ChallengePlayViewModel? _challengePlay;
+  bool _openingChallenge = false;
   bool _recoveryShown = false;
   Timer? _winTimer;
   String? _winningAttempt;
   bool _winVisible = false;
   CampaignViewModel get vm => widget.model;
   bool get _playing => _page == 'game';
+  bool get _emailForm => _page == '13-1325' || _page == '13-1361';
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     vm.addListener(_observeWin);
+    unawaited(_restoreEmailForm());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerStory());
   }
 
   @override
@@ -44,10 +55,70 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     vm.removeListener(_observeWin);
     _winTimer?.cancel();
+    _challengePlay?.dispose();
     super.dispose();
   }
 
+  bool _foreground = true;
+  bool _offeringStory = false;
+
+  Future<void> _offerStory() async {
+    final stories = vm.stories;
+    if (!mounted ||
+        vm.loading ||
+        vm.busy ||
+        !_foreground ||
+        stories == null ||
+        _page == 'story' ||
+        _offeringStory) {
+      return;
+    }
+    _offeringStory = true;
+    try {
+      if (await stories.offerPending() && mounted) _go('story');
+    } finally {
+      _offeringStory = false;
+    }
+  }
+
+  Future<void> _advanceStory({bool skip = false}) async {
+    final stories = vm.stories!;
+    final destination = await stories.advance(skip: skip);
+    if (!mounted) return;
+    _syncAudio();
+    if (destination != null) {
+      _go(destination == 'game' && vm.attempt == null ? '13-103' : destination);
+      if (destination == 'game') vm.resume();
+    }
+  }
+
+  Future<void> _replayStory(String id) async {
+    if (await vm.stories!.open(id, '13-137', replay: true) && mounted) {
+      _go('story');
+    }
+  }
+
+  void _syncAudio() {
+    vm.audio?.scene(
+      !_foreground ||
+              (_playing && vm.paused && !vm.solved) ||
+              (_page == 'challenge-play' &&
+                  (_challengePlay?.paused ?? true) &&
+                  !(_challengePlay?.solved ?? false))
+          ? 0
+          : _page == 'story'
+          ? vm.stories?.current?.chapter ?? 1
+          : _playing
+          ? vm.level?.chapter ?? 1
+          : 1,
+    );
+  }
+
   void _observeWin() {
+    _syncAudio();
+    if (!vm.loading && !vm.busy && (vm.stories?.cursor != null || !vm.solved)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerStory());
+    }
     if (!vm.solved) {
       _winTimer?.cancel();
       _winTimer = null;
@@ -60,12 +131,14 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     _winningAttempt = id;
     if (MediaQuery.disableAnimationsOf(_navigator.currentContext ?? context)) {
       _winVisible = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerStory());
       return;
     }
     // The score is already committed. Only its presentation waits for the push.
     _winTimer = Timer(const Duration(milliseconds: 300), () {
       if (mounted && vm.solved && vm.attempt!.id == id) {
         setState(() => _winVisible = true);
+        unawaited(_offerStory());
       }
     });
   }
@@ -73,7 +146,11 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final foreground = state == AppLifecycleState.resumed;
+    _foreground = foreground;
+    _syncAudio();
     vm.scores?.foreground = foreground;
+    if (!foreground) unawaited(_challengePlay?.pause());
+    if (foreground) unawaited(_offerStory());
     if (!foreground) {
       vm.rankings?.cancelLoad();
       unawaited(vm.pause());
@@ -84,9 +161,107 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _restoreEmailForm() async {
+    final accounts = vm.accounts;
+    if (accounts == null) return;
+    await accounts.restore();
+    final pending = accounts.operation;
+    if (!mounted || pending == null || _page != 'home') return;
+    _go(pending.mode == EmailMode.link ? '13-1325' : '13-1361');
+  }
+
+  void _closeEmailForm({bool verified = false}) {
+    final accounts = vm.accounts;
+    if (accounts?.busy == true) return;
+    if (!verified) unawaited(accounts?.cancel());
+    _go('13-1305');
+  }
+
+  Future<void> _playChallenge() async {
+    if (_openingChallenge) return;
+    _openingChallenge = true;
+    try {
+      final challenges = vm.challenges!;
+      final room = challenges.room!;
+      final session = challenges.session!;
+      if (room['status'] != 'active' &&
+          await challenges.repository.read(
+                challenges.repository.attemptKey(
+                  session.owner,
+                  room['room_id'] as String,
+                ),
+              ) ==
+              null) {
+        _unavailable(
+          'The server result is shown above. This device has no saved attempt.',
+        );
+        return;
+      }
+      final level = vm.levels.firstWhere(
+        (l) => l.id == room['level_id'] && l.version == room['level_version'],
+      );
+      _challengePlay?.dispose();
+      final model = ChallengePlayViewModel(
+        challenges.repository,
+        session,
+        room['room_id'] as String,
+        level,
+        onEffect: vm.audio?.effect,
+      );
+      _challengePlay = model;
+      model.addListener(_syncAudio);
+      await model.initialize();
+      if (mounted) _go('challenge-play');
+    } catch (_) {
+      if (mounted) {
+        _unavailable(
+          'Could not open the saved challenge. Refresh the room and retry.',
+        );
+      }
+    } finally {
+      _openingChallenge = false;
+    }
+  }
+
+  Future<void> _leaveChallenge() async {
+    await _challengePlay?.pause();
+    if (mounted) _go('challenge-room');
+  }
+
+  Future<void> _restartChallenge() async {
+    await _challengePlay!.pause();
+    if (await _confirm(
+      'Restart challenge?',
+      'Reset only this challenge attempt?',
+      'Restart',
+    )) {
+      await _challengePlay!.restart();
+    }
+  }
+
+  Future<void> _submitChallenge() async {
+    await _challengePlay!.submit();
+    final challenges = vm.challenges!;
+    if (mounted && challenges.session?.isCurrent() == true) {
+      await challenges.select(challenges.room!['room_id'] as String);
+    }
+  }
+
   void _go(String page) {
     if (_playing) unawaited(vm.pause());
+    if (_page == 'challenge-play') unawaited(_challengePlay?.pause());
+    final leavingEmail = _emailForm;
     setState(() => _page = page);
+    _syncAudio();
+    vm.scores?.accountChanging = _emailForm;
+    if (_emailForm) {
+      _challengePlay?.dispose();
+      _challengePlay = null;
+      vm.challenges?.accountChanged();
+    }
+    if (page == '24-14562') unawaited(vm.challenges?.refresh());
+    if (page == '13-1305') unawaited(vm.accounts?.refresh());
+    if (leavingEmail && !_emailForm) unawaited(vm.publishScores());
     if (page == '24-14544') _refreshRankings();
     if (page == '7-12213' && vm.corruptSave && !_recoveryShown) {
       _recoveryShown = true;
@@ -150,6 +325,14 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     if (!mounted) return;
     if (vm.error == null) {
       setState(() => _page = 'game');
+      _syncAudio();
+      final stories = vm.stories;
+      if (stories != null &&
+          await stories.open('ST-0${level.chapter}I', 'game') &&
+          mounted) {
+        await vm.pause();
+        if (mounted) _go('story');
+      }
     } else {
       _unavailable(vm.error);
     }
@@ -186,6 +369,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   void _action(String action) {
+    if (action != 'Undo' && action != 'Sound effects') vm.audio?.effect('tap');
     if (action.startsWith('L') && RegExp(r'^L\d{2}\s').hasMatch(action)) {
       if (_page == '24-14302') {
         _leaderboardLevel = action.substring(0, 3);
@@ -237,9 +421,12 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       case 'Profile':
         _go('13-1305');
       case 'Link email':
-        _go('13-1325');
       case 'Sign in':
-        _go('13-1361');
+        if (vm.accounts == null) {
+          _unavailable('Configure Supabase to use email verification.');
+        } else {
+          _go(action == 'Link email' ? '13-1325' : '13-1361');
+        }
       case 'Cancel':
         _go(_page == '13-1325' || _page == '13-1361' ? '13-1305' : '13-1397');
       case 'Challenge':
@@ -286,25 +473,43 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           _go('13-103');
         }
       case 'Music':
+        final audio = vm.audio;
+        if (audio != null) {
+          unawaited(audio.update(music: !audio.settings.music));
+        }
       case 'Sound effects':
-        _unavailable('Audio playback is not implemented in this build.');
+        final audio = vm.audio;
+        if (audio != null) {
+          unawaited(
+            audio
+                .update(effects: !audio.settings.effects)
+                .then((_) => audio.effect('tap')),
+          );
+        }
       case 'The Awakening · Intro':
-      case 'Preview ending':
+        if (vm.stories != null) unawaited(_replayStory('ST-01I'));
       case 'Ending · Locked':
-        _unavailable('Story scenes are not implemented in this build.');
+        if (vm.stories != null) unawaited(_replayStory('ST-END'));
       default:
         _unavailable();
     }
   }
 
-  void _openChapter(int chapter) {
-    _go(
-      vm.unlocked(chapter)
-          ? ['23-159', '23-193', '23-222'][chapter - 1]
-          : chapter == 2
-          ? '13-125'
-          : '13-131',
-    );
+  Future<void> _openChapter(int chapter) async {
+    final destination = vm.unlocked(chapter)
+        ? ['23-159', '23-193', '23-222'][chapter - 1]
+        : chapter == 2
+        ? '13-125'
+        : '13-131';
+    final stories = vm.stories;
+    if (vm.unlocked(chapter) &&
+        stories != null &&
+        await stories.open('ST-0${chapter}I', destination) &&
+        mounted) {
+      _go('story');
+    } else if (mounted) {
+      _go(destination);
+    }
   }
 
   @override
@@ -319,7 +524,18 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       builder: (context, _) => PopScope(
         canPop: _page == 'home',
         onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _go('home');
+          if (didPop) return;
+          if (_page == 'challenge-play') {
+            unawaited(_leaveChallenge());
+          } else if (_page == 'challenge-room') {
+            _go('24-14562');
+          } else if (_page == 'story') {
+            unawaited(_advanceStory(skip: true));
+          } else if (_emailForm) {
+            _closeEmailForm();
+          } else {
+            _go('home');
+          }
         },
         child: Scaffold(
           body: DecoratedBox(
@@ -346,6 +562,45 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   );
 
   Widget _view() {
+    if (_page == 'challenge-play' && _challengePlay != null) {
+      return ChallengePlay(
+        model: _challengePlay!,
+        onBack: () => unawaited(_leaveChallenge()),
+        onSubmit: () => unawaited(_submitChallenge()),
+        onRestart: () => unawaited(_restartChallenge()),
+      );
+    }
+    if (vm.challenges != null &&
+        const {
+          '13-1402',
+          '13-1408',
+          '24-14562',
+          'challenge-room',
+        }.contains(_page)) {
+      return ChallengeScreens(
+        key: ValueKey(_page),
+        page: _page,
+        model: vm.challenges!,
+        levels: vm.levels,
+        onAction: _action,
+        onRoom: () => _go('challenge-room'),
+        onPlay: () => unawaited(_playChallenge()),
+      );
+    }
+    if (_page == 'story' && vm.stories?.cursor != null) {
+      return StoryScreen(
+        model: vm.stories!,
+        onNext: () => _advanceStory(),
+        onSkip: () => _advanceStory(skip: true),
+      );
+    }
+    if (_page == '13-137' && vm.stories != null) {
+      return StoryArchive(
+        model: vm.stories!,
+        onAction: _action,
+        onReplay: (id) => unawaited(_replayStory(id)),
+      );
+    }
     if (_page == 'home') {
       return vm.hasSave
           ? FigmaHome(
@@ -356,6 +611,56 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           : FigmaScene(scene: '7-11079', onAction: _action);
     }
     if (_playing) return _gameView();
+    if (_page == '13-1219' && vm.audio != null) {
+      return ForestAudioSettings(model: vm.audio!, onAction: _action);
+    }
+    if (vm.accounts case final accounts?) {
+      if (_emailForm) {
+        final mode = _page == '13-1325' ? EmailMode.link : EmailMode.signIn;
+        return ProfileEmailForm(
+          key: ValueKey(mode),
+          mode: mode,
+          model: accounts,
+          onVerified: () => _closeEmailForm(verified: true),
+          onCancel: _closeEmailForm,
+        );
+      }
+      if (_page == '13-1305') {
+        return ListenableBuilder(
+          listenable: accounts,
+          builder: (context, _) {
+            final user = accounts.current;
+            return FigmaScene(
+              scene: _page,
+              onAction: _action,
+              enabled: {
+                'Link email': !accounts.loading && accounts.canLink,
+                'Sign in': !accounts.loading,
+              },
+              hidden: accounts.canLink ? const {} : const {'13:1317'},
+              text: {
+                '13:1310': accounts.loading
+                    ? 'Loading account…'
+                    : accounts.error ??
+                          (user == null
+                              ? 'No online session'
+                              : user.guest
+                              ? 'Playing as a guest'
+                              : 'Email verified'),
+                '38:90210': user == null
+                    ? 'Offline profile'
+                    : user.guest
+                    ? 'Guest'
+                    : 'Linked account',
+                '38:90211':
+                    user?.email ??
+                    'Link an email to recover your online account.',
+              },
+            );
+          },
+        );
+      }
+    }
     if (_page == '24-14544' && vm.rankings != null) {
       final level = vm.levels.firstWhere((l) => l.id == _leaderboardLevel);
       return CasualLeaderboard(
@@ -490,7 +795,9 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
               'LEVEL ${level.id.substring(1)} · ${level.name.toUpperCase()}',
           '7:12197': '${attempt.steps}',
           '7:12200': formatTime(attempt.elapsedMs),
-          '7:12212': 'Saved on this device · ${vm.resultStatus}',
+          '7:12212': vm.scores == null
+              ? 'Saved on this device'
+              : 'Saved on this device · ${vm.resultStatus}',
         },
       );
     }

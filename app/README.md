@@ -4,9 +4,7 @@ Version 0.1.0 is the A02 campaign foundation. It implements twelve bundled puzzl
 chapter unlocking, movement/pushing, Undo, confirmed Restart, pause, monotonic active
 time, SQLite save/restore, personal bests, and transactional local score outbox.
 
-Configured builds publish pending scores through Supabase and cache public rankings.
-See [local backend setup and verification](../docs/a02/local-scores.md). Profile OTP
-screens, story, audio/settings and verified challenges remain on the A02 roadmap.
+Configured builds publish pending scores through Supabase, cache public rankings, and support email linking and sign-in. Offline music and effects have independent saved settings. Seven story scenes and ending recovery work offline. Configured builds support asynchronous challenges with server-verified solutions. [Challenge guide](../docs/a02/challenges.md) [Local backend setup and verification](../docs/a02/local-scores.md)
 
 ## Primary workflow: WSL + VS Code
 
@@ -115,9 +113,7 @@ For a universal debug APK omit `--target-platform`. Install on an arm64 phone:
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-Release packaging/signing and physical-device acceptance are later A02 tasks.
-The generated release configuration currently uses development signing; it must
-be replaced for the final signed handoff. Do not commit signing keys.
+For a signed, installable release and the public backend configuration, follow the [Android release guide](../docs/a02/android-release.md).
 
 In this WSL workspace, a local SDK is available in the ignored `.toolchains`
 directory. From `app`, use `bash ../tools/flutterw analyze --no-pub` or
@@ -140,8 +136,7 @@ are never used as runtime backgrounds.
 
 Start with **Play → The Awakening → First Steps**, then swipe on the board.
 Use **More** for the other screens. A saved campaign exposes **Continue**.
-More → Leaderboard loads live or cached scores in a configured build. The Profile
-OTP and challenge screens still show unavailable states. Story and audio playback remain pending.
+More → Leaderboard loads live or cached scores in a configured build. More → Profile links the guest to an email or recovers a linked account using a six-digit code. Settings controls music and effects independently. Story Archive replays unlocked scenes offline. Challenge supports create/join, saved attempts and server verification in configured builds.
 
 Tests cover reference solutions, restore validation, timing, transaction rollback,
 completion idempotency, score ordering, lifecycle, dialogs, and two landscape sizes

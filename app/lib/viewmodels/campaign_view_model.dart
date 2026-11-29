@@ -7,12 +7,20 @@ import '../data/campaign_repository.dart';
 import '../domain/puzzle.dart';
 import '../data/score_publisher.dart';
 import 'leaderboard_view_model.dart';
+import 'account_view_model.dart';
+import 'audio_view_model.dart';
+import 'story_view_model.dart';
+import 'challenge_view_model.dart';
 
 class CampaignViewModel extends ChangeNotifier {
   CampaignViewModel(
     this.repository, {
     this.scores,
     this.rankings,
+    this.accounts,
+    this.audio,
+    this.stories,
+    this.challenges,
     bool automaticTimer = true,
     Stopwatch? clock,
   }) : _clock = clock ?? Stopwatch() {
@@ -24,6 +32,10 @@ class CampaignViewModel extends ChangeNotifier {
   final CampaignRepository repository;
   final ScorePublisher? scores;
   final LeaderboardViewModel? rankings;
+  final AccountViewModel? accounts;
+  final AudioViewModel? audio;
+  final StoryViewModel? stories;
+  final ChallengeViewModel? challenges;
   String resultStatus = 'Score awaiting upload';
 
   Future<void> publishScores() async {
@@ -85,6 +97,9 @@ class CampaignViewModel extends ChangeNotifier {
       levels = await repository.loadLevels();
       progress = await repository.loadProgress();
       await _restore();
+      stories?.progress(levels, completed);
+      await stories?.initialize();
+      await audio?.initialize();
       unawaited(publishScores());
     } catch (_) {
       error = 'Could not open local game data. Please retry.';
@@ -145,53 +160,68 @@ class CampaignViewModel extends ChangeNotifier {
 
   Future<void> move(Direction direction) =>
       _act((l, a) => GameRules.move(l, a, direction));
-  Future<void> undo() => _act(GameRules.undo);
+  Future<void> undo() => _act(GameRules.undo, undoing: true);
 
-  Future<void> _act(Attempt? Function(Level, Attempt) change) =>
-      _exclusive(() async {
-        if (attempt == null || paused || solved || error != null) return;
-        final candidate = change(level!, attempt!.withTime(elapsedMs));
-        if (candidate == null) {
-          feedback = 'Blocked. Try another direction or Undo.';
-          return;
-        }
-        if (level!.solved(candidate.board)) {
-          _clock.stop();
-          final finished = candidate.withTime(elapsedMs);
-          try {
-            await repository.complete(finished, _uuid.v4());
-          } catch (_) {
-            // Keep the last acknowledged board, rather than displaying a win
-            // that the database has not committed.
-            rethrow;
-          }
-          attempt = finished;
-          final best = progress[finished.levelKey];
-          if (best == null ||
-              betterScore(
-                finished.steps,
-                finished.elapsedMs,
-                best.steps,
-                best.elapsedMs,
-              )) {
-            progress = {
-              ...progress,
-              finished.levelKey: BestScore(finished.steps, finished.elapsedMs),
-            };
-          }
-          _baseMs = finished.elapsedMs;
-          _clock.reset();
-          paused = true;
-          hasSave = false;
-          resultStatus = 'Score awaiting upload';
-          unawaited(publishScores());
-          feedback = 'Forest restored! Your result is saved on this device.';
-        } else {
-          await repository.save(candidate);
-          attempt = candidate;
-          feedback = 'Saved on this device';
-        }
-      });
+  Future<void> _act(
+    Attempt? Function(Level, Attempt) change, {
+    bool undoing = false,
+  }) => _exclusive(() async {
+    if (attempt == null || paused || solved || error != null) return;
+    final previous = attempt!.board;
+    final candidate = change(level!, attempt!.withTime(elapsedMs));
+    if (candidate == null) {
+      audio?.effect('blocked');
+      feedback = 'Blocked. Try another direction or Undo.';
+      return;
+    }
+    if (level!.solved(candidate.board)) {
+      _clock.stop();
+      final finished = candidate.withTime(elapsedMs);
+      try {
+        await repository.complete(finished, _uuid.v4());
+      } catch (_) {
+        // Keep the last acknowledged board, rather than displaying a win
+        // that the database has not committed.
+        rethrow;
+      }
+      attempt = finished;
+      final best = progress[finished.levelKey];
+      if (best == null ||
+          betterScore(
+            finished.steps,
+            finished.elapsedMs,
+            best.steps,
+            best.elapsedMs,
+          )) {
+        progress = {
+          ...progress,
+          finished.levelKey: BestScore(finished.steps, finished.elapsedMs),
+        };
+      }
+      _baseMs = finished.elapsedMs;
+      _clock.reset();
+      paused = true;
+      hasSave = false;
+      resultStatus = 'Score awaiting upload';
+      unawaited(publishScores());
+      stories?.progress(levels, completed);
+      audio?.effect('win');
+      feedback = 'Forest restored! Your result is saved on this device.';
+    } else {
+      await repository.save(candidate);
+      attempt = candidate;
+      final pushed = candidate.board.crates.difference(previous.crates);
+      if (undoing) {
+        audio?.effect('undo');
+      } else if (pushed.isEmpty) {
+        audio?.effect('walk');
+      } else {
+        audio?.effect('push${level!.chapter}');
+        if (level!.goals.contains(pushed.single)) audio?.effect('target');
+      }
+      feedback = 'Saved on this device';
+    }
+  });
 
   Future<void> pause() async {
     // Freeze immediately, even when an action transaction is in flight.
@@ -270,6 +300,10 @@ class CampaignViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     scores?.foreground = false;
+    accounts?.dispose();
+    audio?.dispose();
+    stories?.dispose();
+    challenges?.dispose();
     rankings?.dispose();
     _timer?.cancel();
     _clock.stop();

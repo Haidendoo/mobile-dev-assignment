@@ -2,6 +2,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'data/campaign_repository.dart';
+import 'data/audio_settings.dart';
+import 'data/story_repository.dart';
+import 'data/challenge_repository.dart';
+import 'viewmodels/challenge_view_model.dart';
+import 'viewmodels/story_view_model.dart';
+import 'viewmodels/audio_view_model.dart';
+import 'data/account_operation_store.dart';
+import 'viewmodels/account_view_model.dart';
 import 'data/score_publisher.dart';
 import 'data/leaderboard_repository.dart';
 import 'viewmodels/leaderboard_view_model.dart';
@@ -44,16 +52,40 @@ class _BootstrapState extends State<_Bootstrap> {
         return;
       }
       final gateway = SupabaseScores();
+      final scores = SupabaseScores.configured
+          ? ScorePublisher(repository.database, gateway.openSession)
+          : null;
       final model = CampaignViewModel(
         repository,
-        rankings: SupabaseScores.configured
-            ? LeaderboardViewModel(
-                LeaderboardRepository(repository.database, gateway.leaderboard),
+        challenges: SupabaseScores.configured
+            ? ChallengeViewModel(
+                ChallengeRepository(repository.database),
+                gateway.challengeSession,
               )
             : null,
-        scores: SupabaseScores.configured
-            ? ScorePublisher(repository.database, gateway.openSession)
+        stories: StoryViewModel(StoryRepository(repository.database)),
+        audio: AudioViewModel(
+          AudioSettingsStore(repository.database),
+          AndroidAudio(),
+        ),
+        rankings: SupabaseScores.configured
+            ? LeaderboardViewModel(
+                LeaderboardRepository(
+                  repository.database,
+                  gateway.leaderboard,
+                  stats: gateway.levelStats,
+                  personal: gateway.myLevelBest,
+                ),
+              )
             : null,
+        scores: scores,
+        accounts: scores == null
+            ? null
+            : AccountViewModel(
+                gateway,
+                operations: AccountOperationStore(repository.database),
+                beforeAuth: scores.waitForUpload,
+              ),
       );
       setState(() => _model = model);
       await model.initialize();

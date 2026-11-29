@@ -86,4 +86,36 @@ void main() {
     await vm.load('L06', 3);
     expect(vm.board, isNull);
   });
+  test('optional API failure preserves public ranking and clears previous private best', () async {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+    final db = await SqliteCampaignRepository.open(path: inMemoryDatabasePath);
+    addTearDown(db.close);
+    final vm = LeaderboardViewModel(
+      LeaderboardRepository(
+        db.database,
+        (level, version) async => {
+          'level_id': level,
+          'level_version': version,
+          'generated_at': '2026-11-29T00:00:00Z',
+          'entries': [],
+        },
+        stats: (level, _) async => {'players': 2, 'finishes': 4},
+        personal: (level, _) async {
+          if (level == 'L02') throw const SocketException('unavailable');
+          return {
+            'best': {'steps': 2, 'elapsed_ms': 300},
+          };
+        },
+      ),
+    );
+    addTearDown(vm.dispose);
+    await vm.load('L01', 1);
+    expect(vm.personalBest, (steps: 2, elapsedMs: 300));
+    await vm.load('L02', 1);
+    expect(vm.board!.levelId, 'L02');
+    expect(vm.activity, (players: 2, finishes: 4));
+    expect(vm.personalUnavailable, isTrue);
+    expect(vm.personalBest, isNull);
+  });
 }

@@ -1,9 +1,24 @@
-# A02 development summary — 18 November 2026
+# A02 development summary — 29 November 2026
+
+[Shutdown checkpoint and next-session instructions](checkpoint.md) record the 0.4.0 verification state and the unresolved Android startup walkthrough.
+
+## Verified asynchronous challenges
+
+Version 0.4.0 adds create/join/status/list/cancel RPCs and the submit-challenge Edge Function. Flutter has live room forms, owner-scoped cached rooms, separately saved puzzle attempts and duplicate-safe trace submission. The server replays canonical boards and computes outcomes from verified steps. Local HTTP, TypeScript and production Flutter client checks passed. [Setup and verification](challenges.md)
+
+## Story and ending
+
+Version 0.3.0 bundles seven English scenes based on the A01 draft. Next and Skip persist the current line and handled scenes independently of campaign scores. Chapter intros appear once, Archive permits unlocked replays, and completed chapter outros lead to the ending after all twelve levels are complete. Pending story is derived from committed progress, including recovery after app termination. All 69 host tests pass, including a UI walkthrough from an out-of-order final L10 completion through outro and ending. Emulator checks verified Archive playback, Next, recovery of line 2 after APK update and restart, and Skip returning to Archive. The latest cold activity start measured 11.011 seconds; startup performance remains open.
+
+The live Figma connection returned an access error. Story playback composes the existing chapter backgrounds and FigmaDialog, and the Archive extends its cached Figma scene. The viewer and additional Archive rows need visual review against the current file when access returns. Ending reuses the third chapter's artwork and OST.
+
+## Audio and level activity
+
+Three chapter loops and fourteen gameplay/menu effects ship inside the APK. Settings persists independent music/effects toggles and levels. Leaderboards display public activity counts and the current player's own uploaded best through two additional read-only RPCs. All 63 Flutter tests passed. The transactional SQL assertions and the Supabase HTTP/OTP suite passed locally. [Android release guide](android-release.md)
 
 ## Campaign score integration
 
-Configured Android builds can publish campaign scores and read cached or live rankings. The local backend verified guest identity, duplicate-safe submission and same-ID email recovery. See [setup and verification](local-scores.md).
-
+The score milestone is implemented on `feat/campaign-score-backend` in `3d2fa3e` (Supabase) and `f49f62f` (Flutter). Configured builds can publish campaign scores and read live or cached rankings. The local HTTP tests verified duplicate-safe submission and recovery of the same guest ID after email linking. Profile now invokes both OTP flows through the Flutter Supabase client and restores an interrupted verification step. [Setup and verification](local-scores.md)
 
 ## Earlier UI and environment work
 
@@ -16,12 +31,18 @@ Configured Android builds can publish campaign scores and read cached or live ra
 
 ## Verification
 
-Before these commits, `flutter analyze --no-pub` completed without issues and `flutter test --no-pub` passed **53 tests**. The debug APK containing ARM64 and x86_64 was built, installed as an update and launched on the existing Android API 37 emulator. See [push verification](push-motion.md), [build evidence](push-build.json) and [the UI migration record](figma-ui-migration.md).
+- **Audio release 0.2.0.** Signed universal APK installed on a separate API 37 emulator. Fresh offline L01 completed in two steps. Audio toggles persisted after process restart, and Android diagnostics confirmed background music stops and resumes. The first emulator boot remained loading, while subsequent fresh-data launches passed. S21+ reliability, listening and performance checks are pending. [Release evidence](android-release.md)
+
+
+- **Profile OTP build.** Flutter analysis and 60 host tests passed. A separate local integration test used real Supabase and Mailpit to reject an invalid code, restore verification metadata, link the original ID, switch accounts, recover the old score receipt and keep another account's queued score pending. The test used simulated platform storage. The debug APK built successfully. The Windows emulator disconnected during installation. [Profile and score verification](local-scores.md)
+
+- **Score build at `f49f62f`.** Flutter analysis passed, all 59 default host tests passed, and a separate Flutter integration test published a saved result to local Supabase and restored the guest session using simulated platform storage. SQL and HTTP/OTP checks passed. The ARM64/x86_64 debug APK was built. Emulator and S21+ checks for this APK are pending. [Score build and test evidence](local-scores.md)
+- **Earlier UI build at `c79fbe1`.** All 53 host tests passed. This APK was installed and launched on the API 37 emulator. [Push animation verification](push-motion.md) · [UI build evidence](push-build.json)
 
 The APK is generated under `app/build/app/outputs/flutter-apk/` and is not committed. Follow [the application README](../../app/README.md) or [the WSL guide](wsl-development.md) to reproduce the build.
 
 ## Remaining A02 work
 
-Hosted Supabase configuration, Profile link/sign-in screens, verified challenges, story/ending playback, audio playback and persisted settings remain on the roadmap. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance, release signing and remote CI verification remain pending.
+Hosted Supabase and email delivery remain on the roadmap. Challenge deadline-race stress testing and two-device acceptance remain pending. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance and remote CI verification remain pending.
 
 These commits consolidate actual local work; they do not represent completed participant research, a final A02 submission or separate team-member contributions. Review [project progress](../../project-step.md) for the remaining milestones.

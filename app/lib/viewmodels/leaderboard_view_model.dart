@@ -10,6 +10,29 @@ class LeaderboardViewModel extends ChangeNotifier {
   int _request = 0;
   String status = 'Loading';
   Leaderboard? board;
+  LevelActivity? activity;
+  OnlineBest? personalBest;
+  bool insightsLoading = false;
+  bool personalUnavailable = false;
+  bool statsUnavailable = false;
+
+  Future<void> _loadActivity(int request, String level, int version) async {
+    try {
+      final value = await repository.activity(level, version);
+      if (request == _request) activity = value;
+    } catch (_) {
+      if (request == _request) statsUnavailable = true;
+    }
+  }
+
+  Future<void> _loadPersonal(int request, String level, int version) async {
+    try {
+      final value = await repository.personalBest(level, version);
+      if (request == _request) personalBest = value;
+    } catch (_) {
+      if (request == _request) personalUnavailable = true;
+    }
+  }
 
   Future<void> load(
     String level,
@@ -18,6 +41,11 @@ class LeaderboardViewModel extends ChangeNotifier {
   }) async {
     final request = ++_request;
     board = null;
+    activity = null;
+    personalBest = null;
+    personalUnavailable = false;
+    statsUnavailable = false;
+    insightsLoading = false;
     status = 'Loading';
     notifyListeners();
     try {
@@ -27,6 +55,14 @@ class LeaderboardViewModel extends ChangeNotifier {
       if (request != _request) return;
       board = fresh;
       status = fresh.entries.isEmpty ? 'No scores yet' : 'Leaderboard';
+      insightsLoading = true;
+      notifyListeners();
+      await Future.wait([
+        _loadActivity(request, level, version),
+        _loadPersonal(request, level, version),
+      ]);
+      if (request != _request) return;
+      insightsLoading = false;
     } catch (error) {
       if (request != _request) return;
       Leaderboard? saved;

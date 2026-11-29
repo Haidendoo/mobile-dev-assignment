@@ -1,0 +1,106 @@
+# Android release and grading walkthrough
+
+Forest Sokoban 0.4.0 (build 4) targets Android 10 and later. From the repository root in WSL:
+
+```sh
+source tools/env-wsl.sh
+cd app
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release
+```
+
+The universal APK is `app/build/app/outputs/flutter-apk/app-release.apk` relative to the repository root. Run the release command with package resolution enabled so Flutter regenerates the production plugin registry after tests. A fresh checkout without a private keystore uses local development signing for testing.
+
+## Signing the submission
+
+The development workspace already contains an ignored submission key. Back up `app/android/submission.jks` and `app/android/key.properties` privately. Future updates of the submitted app require the same signer. The APK is the only file the teacher needs to install.
+
+For a new signing identity on another machine, run this **once**, from `app/android`, using a new filename if a key already exists:
+
+```sh
+keytool -genkeypair -keystore submission.jks -storetype PKCS12 -alias forest -keyalg RSA -keysize 3072 -validity 10000
+```
+
+Create the ignored `app/android/key.properties` with the values below and the password selected at the prompt. With PKCS12 use the same password for both entries.
+
+```properties
+storeFile=submission.jks
+keyAlias=forest
+storePassword=<private password>
+keyPassword=<private password>
+```
+
+## Offline and hosted builds
+
+The default release works on a fresh phone in airplane mode. Open Play, choose The Awakening and start First Steps. Swipe right twice to finish. Under More → Settings, mute just music, adjust the effects level, close and reopen the app, and verify the mix survived. Press Home during gameplay and check that music and effects stop. Physical listening and latency measurements belong in the S21+ manual results.
+
+For a grading APK with live rankings, score retry and email OTP, apply the repository migrations to a reachable Supabase project, enable anonymous auth, and configure email delivery and its OTP templates as described in the [backend guide](local-scores.md). Build with the HTTPS project URL and its **public** publishable key:
+
+```sh
+flutter build apk --release --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
+```
+
+The default candidate omits this configuration. The emulator's loopback URL works only in the local debug setup. In a hosted build, publish a result, then open More → Leaderboard to compare the public top twenty, level participation and your own uploaded best.
+
+## Verify and install
+
+From the repository root with the WSL environment loaded:
+
+```sh
+apk=app/build/app/outputs/flutter-apk/app-release.apk
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk"
+sha256sum "$apk"
+adb install -r "$apk"
+```
+
+On a phone with a debug-signed copy, Android can return `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. Use a fresh test phone or preserve the existing install until its local saves can be discarded intentionally.
+
+## Audio source and implementation
+
+The two project-supplied archives under `sound_sfx/` are the source of the three Ogg tracks and fourteen WAV effects in Android's raw resources. The preview MP3 is excluded. The archives contain no license statement; the team should confirm redistribution rights before distributing the APK beyond course review. Music uses one looping MediaPlayer. SoundPool limits overlapping effects to four. Music volume defaults to 70% and effects to 100%. Settings live in SQLite. The campaign emits movement sounds after local persistence succeeds. The Android activity stops playback on pause independently of the Flutter lifecycle callback.
+
+AI assistance was used for audio integration, API and client changes, tests and release documentation. Team review, listening tests and physical device measurements are pending.
+
+## Verification on 29 November 2026
+
+The universal release was installed on a separate API 37 x86_64 emulator named ForestReview with its own data directory. The following checks passed with the device in airplane mode.
+
+- Startup after clearing this test app's data reaches Home.
+- Choosing The Awakening and L01, then swiping right twice, reaches Level clear with two steps.
+- Independent Music and Sound effects toggles update their labels and persist after force-stop and restart.
+- Android playback diagnostics report an active music player in the foreground and no active music player after pressing Home. Returning to the game restarts its theme.
+- Replay creates a fresh saved attempt. Force-stop and restart shows Continue on Home. Continue restores the attempt with zero steps and a paused timer.
+
+The initial cold run on the first emulator boot remained on the loading view. Subsequent startup checks, including clearing the test app's data, passed. This observation needs a repeat on the S21+ before accepting startup reliability. The later cold activity launch took 4.413 seconds according to `am start -W`. This exceeds the proposed three-second target for that emulator run. Physical-device performance measurements are pending.
+
+All 63 Flutter tests pass and analysis reports no issues. PostgreSQL transactional checks cover caller isolation, missing auth, counts, duplicates and version separation. The local HTTP suite checks both new RPCs and the existing score/OTP paths. Actual speaker output and acoustic balance have yet to be checked on the Samsung S21+.
+
+Hosted Supabase configuration, email delivery, two-device challenge acceptance and deadline-race stress testing remain pending for the complete A02 submission.
+
+The latest verified APK is 59,190,933 bytes. Its SHA-256 is `c2293e09e62c06c6d94d75e916eec2d837323134789c8979021f6966c64340d1`. Signature verification passed with the private project signer.
+
+The final rebuilt APK was installed as an update and force-started successfully. Home showed the saved First Steps attempt through Continue. This cold activity launch took 5.431 seconds on the emulator.
+
+
+## Story release 0.3.0
+
+From Home choose Play → The Awakening to open the intro. Next advances one persisted line and Skip completes the scene, then opens chapter selection. Re-entering the chapter opens its cards directly. World Map → Story Archive replays available scenes and shows the locked ending until all twelve boards are complete.
+
+Chapter outros and the ending are derived from committed completion data. Completing the last required board offers its pending outro and then ending. Killing the app between scenes keeps the ending pending. Replay uses a separate persisted cursor and preserves the campaign save, best scores and score outbox.
+
+All 69 host tests pass. The tests include SQLite cursor recovery, failed writes, overlapping input, locked scenes, and a UI walkthrough completing L10 last before stepping through outro and ending. The viewer uses existing FigmaDialog and chapter artwork because the current Figma MCP connection rejected file access. Current-file visual review and S21+ acceptance are pending. The English script translates and adapts Appendix A.2 of the accepted specification. Ending uses the chapter 3 art and OST.
+
+The 0.3.0 APK was installed on the API 37 emulator while airplane mode remained enabled. World Map → Story Archive → The Awakening · Intro showed the bundled first line with Next and Skip. Next reached line 2. Updating to the final APK and force-starting restored line 2; Skip returned to Archive with the ending locked. The rendered viewer was inspected for text and action visibility. All referenced chapter and Archive assets were checked for non-empty local files.
+
+This update's cold activity launch took 11.011 seconds on the emulator, so startup performance remains an open issue against NFR-01. Physical S21+ timing and a clean-device startup reliability check remain required.
+
+
+## Challenge release 0.4.0
+
+The default signed release preserves offline campaign, story and audio. A second x86_64 debug APK was built with the public local Supabase configuration to exercise online room operations. Keep the local stack and `tools/local-functions.sh` running for that debug build. [Challenge setup and test evidence](challenges.md)
+
+The user confirmed on 29 November that hosted Supabase will be connected later. Local verification remains the current scope. Teacher-ready online delivery requires the hosted configuration and a new build.
+
+All 74 host tests pass. The explicit production client test creates and joins a real local room with two Auth identities, submits through Edge and receives a draw. Local HTTP checks additionally cover race, expiry, replay, permissions and pagination. The private signing key continues to reside outside Git.

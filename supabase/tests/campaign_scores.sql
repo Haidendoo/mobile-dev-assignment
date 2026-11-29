@@ -11,6 +11,8 @@ insert into auth.users(id) values
 set local role anon;
 do $$
 begin
+  assert not has_function_privilege(current_user, 'public.get_my_level_best(text,integer)', 'execute');
+  assert public.get_level_stats('L02', 9001) = '{"players":0,"finishes":0}';
   assert public.get_leaderboard('L02', 9001)->'entries' = '[]'::jsonb, 'empty board';
   begin
     perform public.get_leaderboard('L01', 3);
@@ -53,9 +55,12 @@ begin
   exception when sqlstate 'PT400' then assert sqlerrm = 'INVALID_ARGUMENT';
   end;
   perform set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
+  assert public.get_my_level_best('L01', 9001) = '{"best":null}';
   receipt := public.submit_score(first_id, 'L01', 9001, 2, 299);
   assert receipt->>'status' = 'accepted', 'separate owner reusing UUID';
   perform public.submit_score(gen_random_uuid(), 'L06', 9002, 1, 1);
+  assert public.get_level_stats('L01', 9001) = '{"players":2,"finishes":3}';
+  assert public.get_my_level_best('L01', 9001) = '{"best":{"steps":2,"elapsed_ms":299}}';
   board := public.get_leaderboard('L01', 9001);
   assert jsonb_array_length(board->'entries') = 2;
   assert board#>>'{entries,0,elapsed_ms}' = '299';
@@ -78,6 +83,7 @@ begin
     perform set_config('request.jwt.claim.sub', md5('rank-player-' || n)::uuid::text, true);
     perform public.submit_score(gen_random_uuid(), 'L12', 9002, 5, 100);
   end loop;
+  assert public.get_my_level_best('L12', 9002) = '{"best":{"steps":5,"elapsed_ms":100}}';
   entries := public.get_leaderboard('L12', 9002)->'entries';
   assert jsonb_array_length(entries) = 20 and entries#>>'{19,rank}' = '20';
   assert entries = (public.get_leaderboard('L12', 9002)->'entries');

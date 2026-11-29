@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "story_version": 1,
+  "scenes": [
+    {
+      "scene_id": "ST-01I",
+      "chapter_id": 1,
+      "title": "The Awakening \u00b7 Intro",
+      "background_asset": "37:8542",
+      "audio_theme_id": "BGM_CH01",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "After the storm, Evergreen fell silent. The Light Seeds had been scattered from their restoration altars."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "I will bring every seed crate home. There is still time for the forest to awaken."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Push each crate onto an altar. If you get stuck, use Undo or start again."
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-01O",
+      "chapter_id": 1,
+      "title": "The Awakening \u00b7 Restored",
+      "background_asset": "37:8542",
+      "audio_theme_id": "BGM_CH01",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The first light returns to the canopy. A path to the forgotten ruins appears."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "Those ancient altars bear the same seed symbol. What did the storm leave behind?"
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-02I",
+      "chapter_id": 2,
+      "title": "Forgotten Ruins \u00b7 Intro",
+      "background_asset": "37:8724",
+      "audio_theme_id": "BGM_CH02",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Beneath the moss, ancient altars once carried life through the forest."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "The seeds are not the only things we have lost. The links between the altars are broken."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Find your way around the old walls and restore every point of light."
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-02O",
+      "chapter_id": 2,
+      "title": "Forgotten Ruins \u00b7 Restored",
+      "background_asset": "37:8724",
+      "audio_theme_id": "BGM_CH02",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The stone markings join into a trail of light leading to the heart of Evergreen."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "The Ancient Tree is waiting for the last seeds. Now I know the way home."
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-03I",
+      "chapter_id": 3,
+      "title": "Heart of the Forest \u00b7 Intro",
+      "background_asset": "37:8906",
+      "audio_theme_id": "BGM_CH03",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "Roots surround the last altars. Only a few shadows remain between the glowing branches."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "Every step brings a seed closer to where it belongs."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Restore all three regions to awaken the heart of the forest."
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-03O",
+      "chapter_id": 3,
+      "title": "Heart of the Forest \u00b7 Restored",
+      "background_asset": "37:8906",
+      "audio_theme_id": "BGM_CH03",
+      "lines": [
+        {
+          "speaker": "Narrator",
+          "text": "The final altar shines. Life flows from the ruins into the Ancient Tree."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "Evergreen, awaken."
+        }
+      ]
+    },
+    {
+      "scene_id": "ST-END",
+      "chapter_id": 3,
+      "title": "Evergreen Restored",
+      "background_asset": "37:8906",
+      "audio_theme_id": "BGM_CH03",
+      "lines": [
+        {
+          "speaker": "Ancient Tree",
+          "text": "The seeds have found their way home. Thank you for protecting their light."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Evergreen lives again. Each shining altar remembers a patient journey."
+        },
+        {
+          "speaker": "Guardian",
+          "text": "The forest is safe. I can always return and find a better path."
+        }
+      ]
+    }
+  ]
+}

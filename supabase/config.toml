@@ -47,7 +47,11 @@ enabled = false
 enabled = false
 
 [edge_runtime]
-enabled = false
+enabled = true
 
 [analytics]
 enabled = false
+
+[functions.submit-challenge]
+# The handler verifies every user JWT with Auth.getUser; the local gateway cannot verify ES256.
+verify_jwt = false

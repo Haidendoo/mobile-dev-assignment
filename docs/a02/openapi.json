@@ -3,7 +3,7 @@
   "info": {
     "title": "Forest Sokoban: The Lost Seeds — A01 design contract",
     "version": "1.1-r1",
-    "description": "Proposed consolidated contract, not deployed. Campaign L01-L12; asynchronous challenge pool L01-L05/v1 only. Auth link/OTP provider REST operations intentionally not specified before SDK/config verification. Optional cloud campaign sync excluded."
+    "description": "Proposed consolidated contract, not deployed. Campaign L01-L12; asynchronous challenge pool L01-L05/v1 only. Auth link/OTP provider REST operations intentionally not specified before SDK/config verification. Optional cloud campaign sync excluded. A02 adds two level insight reads implemented by the local Supabase migration. Challenge operations remain planned. Challenge RPCs and submit-challenge Edge Function now have a local implementation and HTTP verification. Hosted deployment and physical-device acceptance remain pending."
   },
   "servers": [
     {
@@ -11,7 +11,7 @@
       "description": "Placeholder project; replace at A02 setup."
     }
   ],
-  "x-artifact-status": "proposed-design-static-validation-only",
+  "x-artifact-status": "mixed-local-implementation-and-planned-challenges",
   "paths": {
     "/auth/v1/signup": {
       "post": {
@@ -100,7 +100,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "planned-or-provider-managed"
       }
     },
     "/rest/v1/rpc/submit_score": {
@@ -267,7 +268,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/get_leaderboard": {
@@ -400,7 +402,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/create_challenge": {
@@ -568,7 +571,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/join_challenge": {
@@ -760,7 +764,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/get_challenge_status": {
@@ -932,7 +937,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/list_my_challenges": {
@@ -1072,7 +1078,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/rest/v1/rpc/cancel_challenge": {
@@ -1258,7 +1265,8 @@
           "default": {
             "description": "Unexpected provider/gateway failure; normalize without dropping local data."
           }
-        }
+        },
+        "x-implementation-status": "local-verified"
       }
     },
     "/functions/v1/submit-challenge": {
@@ -1471,7 +1479,301 @@
           "level_id": "L01",
           "level_version": 1
         },
-        "x-accepted-auth-mode": "verified-user-jwt-only"
+        "x-accepted-auth-mode": "verified-user-jwt-only",
+        "x-implementation-status": "local-verified"
+      }
+    },
+    "/rest/v1/rpc/get_level_stats": {
+      "post": {
+        "operationId": "get_level_stats",
+        "summary": "Get level stats",
+        "description": "Counts distinct scoring players and accepted finishes for this level version. Duplicate submissions count once.",
+        "security": [
+          {
+            "ProjectKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaderboardRequest"
+              },
+              "example": {
+                "p_level_id": "L01",
+                "p_level_version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Level insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "players",
+                    "finishes"
+                  ],
+                  "properties": {
+                    "players": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "finishes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "example": {
+                  "players": 2,
+                  "finishes": 3
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LEVEL_NOT_FOUND, ROOM_NOT_FOUND or INVALID_INVITE_CODE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED; honor Retry-After when supplied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Optional provider/server retry delay",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SERVER_ERROR; preserve pending payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporary service unavailable; preserve pending payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected provider/gateway failure; normalize without dropping local data."
+          }
+        },
+        "x-implementation-status": "local-verified"
+      }
+    },
+    "/rest/v1/rpc/get_my_level_best": {
+      "post": {
+        "operationId": "get_my_level_best",
+        "summary": "Get my level best",
+        "description": "Returns the current session owner’s best submitted result, including players outside the top 20. An empty history returns a null best.",
+        "security": [
+          {
+            "ProjectKey": [],
+            "UserJWT": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeaderboardRequest"
+              },
+              "example": {
+                "p_level_id": "L01",
+                "p_level_version": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Level insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "best"
+                  ],
+                  "properties": {
+                    "best": {
+                      "type": "object",
+                      "nullable": true,
+                      "required": [
+                        "steps",
+                        "elapsed_ms"
+                      ],
+                      "properties": {
+                        "steps": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "elapsed_ms": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "best": {
+                    "steps": 2,
+                    "elapsed_ms": 3200
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_ARGUMENT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "LEVEL_NOT_FOUND, ROOM_NOT_FOUND or INVALID_INVITE_CODE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RpcError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED; honor Retry-After when supplied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Optional provider/server retry delay",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "SERVER_ERROR; preserve pending payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Temporary service unavailable; preserve pending payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RpcError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/GatewayError"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Unexpected provider/gateway failure; normalize without dropping local data."
+          },
+          "401": {
+            "description": "An active session is required."
+          }
+        },
+        "x-implementation-status": "local-verified"
       }
     }
   },

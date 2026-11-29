@@ -4,17 +4,20 @@
 **Platform:** Android 10+, landscape, Flutter/Dart.
 **Language:** English. **Team:** two members; names not yet supplied.
 **Schedule:** four relative weeks; actual mid-term/final dates not supplied.
-**Last updated:** 18 November 2026 (Asia/Bangkok).
+**Last updated:** 29 November 2026 (Asia/Bangkok).
 **Development environment:** WSL Ubuntu + VS Code, using the existing Linux toolchain.
 **Demo device:** Samsung Galaxy S21+ (confirmed by the user on 16 November 2026).
 See [the WSL guide](docs/a02/wsl-development.md).
 
+Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a02/checkpoint.md).
+
 ## Current status
 
-A02 implementation has started. The offline campaign and migration of active screens to the supplied Figma UI are implemented.
-This is not the final A02 submission. Read [the application README](app/README.md)
-for run commands and alternative Windows setup and [the frozen plan](docs/a02/implementation-plan.md)
-for the full scope and weekly ownership.
+The offline campaign is playable across all 12 levels. A build configured for local Supabase can publish a result after a win and display it under **More → Leaderboard**. **More → Profile** now supports linking a guest account and signing in with a six-digit code. These online paths have been exercised against Supabase and Mailpit in WSL.
+
+**All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client and widget coverage. Full acceptance on the S21+, a hosted backend, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
+
+**Next milestone:** configure hosted Supabase and email delivery, then test Profile, scores and two-user challenges on the Samsung Galaxy S21+. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
 |---|---|
@@ -22,18 +25,18 @@ for the full scope and weekly ownership.
 | Android project | Generated, Android 10+ minimum, landscape, Gradle wrapper and dependency lockfile included |
 | Canonical content | All 12 updated boards/versions and reference solutions bundled |
 | Pure Dart rules | Movement, single-crate push, collision, Undo cost, history validation, completion freeze |
-| Architecture | Views → ChangeNotifier ViewModel → pure domain / repository → SQLite |
+| Architecture | Flutter views use ChangeNotifier view models. Puzzle rules run in Dart, campaign and ranking caches use SQLite, and the score gateway calls Supabase Auth and PostgreSQL RPCs |
 | Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | 59 host tests, one Flutter-to-Supabase smoke, SQL and local HTTP/OTP checks passed. See [verification](docs/a02/local-scores.md). Device acceptance pending |
-| Android build | Local-backend debug APK built with ARM64 and x86_64. Previous UI build launched on API 37. Testing the score build on Android and the physical S21+ is pending |
+| Automated checks | 74 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Android build | Release signing supports a private project keystore. See the [release guide](docs/a02/android-release.md) for the APK and verification scope. |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
-| Story and ending | Not implemented |
-| Music/SFX/settings | Figma both-Off Settings screen present; playback and persisted controls not implemented |
-| Supabase/Auth/OTP | Local stack, on-demand guest sessions and secure storage adapter implemented. Local HTTP smoke verified same-ID linking and OTP recovery. Hosted configuration, device storage checks and Profile UI pending |
-| Rankings/challenges | Campaign submission, top-20 RPC, retry and cached rankings implemented. Verified challenges pending. See [score backend](docs/a02/local-scores.md) |
-| Release/device acceptance | Not executed |
+| Story and ending | Seven bundled English scenes; intro, Next/Skip, Archive replay, persisted cursor and pending ending recovery implemented. Visual and S21+ acceptance pending |
+| Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
+| Supabase/Auth/OTP | Profile link and sign-in forms call the local Supabase Auth service. The app remembers the verification step without saving the email or code in SQLite. Hosted email and Android Keystore verification are pending |
+| Rankings/challenges | Campaign submission, top-20 ranking, public level activity and private personal best implemented. Asynchronous room APIs and server-verified submissions are implemented locally. See [score backend](docs/a02/local-scores.md) |
+| Release/device acceptance | Signed universal release installs on API 37 emulator; fresh offline L01 and audio settings checked. S21+ acceptance pending |
 
 ## Week 1 — Foundation
 
@@ -57,22 +60,26 @@ for the full scope and weekly ownership.
 
 ## Week 2 — Campaign completion and online scores
 
-- [ ] Bundle English chapter/story scripts; implement Next/Skip/Replay and ending recovery.
-- [ ] Bundle licensed/original audio; implement contextual BGM and independent SFX.
-- [ ] Persist toggles/volumes and test lifecycle/audio behavior.
-- [ ] Implement secure session storage, anonymous Auth, same-ID link and OTP sign-in.
+- [x] Bundle seven English chapter/story scenes and implement Next/Skip/Replay and ending recovery.
+- [x] Bundle the three supplied tracks and fourteen effects. Asset rights confirmation is pending.
+- [x] Persist independent toggles and volumes, and test audio routing on the host.
+- [ ] Measure lifecycle latency and listen to the mix on the physical S21+.
+- [x] Implement on-demand guest Auth and the secure session storage adapter for score publication.
+- [x] Connect Profile to email linking and OTP sign-in, including invalid or expired codes and account-switch handling.
 - [x] Implement score RPCs/RLS and owner-bound publication of pending results.
 - [x] Implement leaderboard loading/empty/error/offline/cache states.
 - [ ] Deliver preliminary APK and collect mid-term feedback.
 
 ## Week 3 — Verified asynchronous challenges
 
-- [ ] Implement create/join/list/status/cancel room RPCs.
-- [ ] Implement shared Dart/TypeScript rule fixtures and server trace replay.
-- [ ] Implement server-only atomic finalizer, deadlines and receipts.
-- [ ] Implement account-scoped challenge attempts, outbox/cache and recovery.
-- [ ] Implement Challenge Hub/room/result screens and all failure states.
-- [ ] Test two-client flow, authorization, concurrency, retries and clock skew.
+- [x] Implement create/join/list/status/cancel room RPCs.
+- [x] Implement shared Dart/TypeScript rule fixtures and server trace replay.
+- [x] Implement server-only atomic finalizer, deadlines and receipts.
+- [x] Implement account-scoped challenge attempts, outbox/cache and recovery.
+- [x] Bind Challenge Hub, forms, room status, saved puzzles and verification results to real repositories.
+- [ ] Complete physical-device error-state, accessibility and current-Figma visual review.
+- [x] Test two-user HTTP/client flows, authorization, join concurrency and retries locally.
+- [ ] Stress-test deadline races and clock skew, and execute the two-device walkthrough.
 - [ ] Finish four Should refinements or document reviewed deferrals and fallbacks.
 
 ## Week 4 — Acceptance and handoff

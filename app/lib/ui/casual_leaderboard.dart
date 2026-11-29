@@ -50,6 +50,34 @@ class CasualLeaderboard extends StatelessWidget {
                 },
                 labels: const {'24:14558': 'Refresh'},
               ),
+              if (board != null && !cached)
+                Align(
+                  alignment: const Alignment(-0.79, 0.73),
+                  child: FractionallySizedBox(
+                    widthFactor: 0.41,
+                    child: Text(
+                      model.insightsLoading
+                          ? 'Loading level activity…'
+                          : [
+                              if (model.activity case final stats?)
+                                'Players: ${stats.players}   ·   Finishes: ${stats.finishes}'
+                              else if (model.statsUnavailable)
+                                'Level activity unavailable',
+                              if (model.personalBest case final best?)
+                                'Your online best: ${best.steps} steps · ${(best.elapsedMs / 1000).toStringAsFixed(2)} s'
+                              else if (model.personalUnavailable)
+                                'Personal best unavailable'
+                              else
+                                'Your online best: no score yet',
+                            ].join('\n'),
+                      style: const TextStyle(
+                        fontFamily: 'DMSans',
+                        color: Color(0xfffff0cd),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
               if (board != null && board.entries.isNotEmpty)
                 Align(
                   alignment: const Alignment(0.89, 0),

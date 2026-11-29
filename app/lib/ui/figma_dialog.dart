@@ -11,14 +11,19 @@ class FigmaDialog extends StatelessWidget {
     required this.action,
     required this.onConfirm,
     required this.onCancel,
+    this.cancelLabel = 'Cancel',
+    this.enabled = true,
+    this.maxWidth = 376,
   });
-  final String title, body, action;
+  final String title, body, action, cancelLabel;
+  final bool enabled;
+  final double maxWidth;
   final VoidCallback onConfirm, onCancel;
 
   @override
   Widget build(BuildContext context) => Center(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 376),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       child: Material(
         color: const Color(0xff172c23),
         shape: RoundedRectangleBorder(
@@ -55,7 +60,7 @@ class FigmaDialog extends StatelessWidget {
                 const SizedBox(height: 16),
                 _button(action, onConfirm, true),
                 const SizedBox(height: 12),
-                _button('Cancel', onCancel, false),
+                _button(cancelLabel, onCancel, false),
               ],
             ),
           ),
@@ -67,7 +72,7 @@ class FigmaDialog extends StatelessWidget {
   Widget _button(String label, VoidCallback action, bool primary) => SizedBox(
     height: 48,
     child: TextButton(
-      onPressed: action,
+      onPressed: enabled ? action : null,
       style: TextButton.styleFrom(
         alignment: Alignment.centerLeft,
         backgroundColor: Color(primary ? 0xffeacb80 : 0xff243d31),

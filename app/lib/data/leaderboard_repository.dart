@@ -29,10 +29,29 @@ class Leaderboard {
   final List<RankedScore> entries;
 }
 
+typedef LevelRead = Future<Map<String, dynamic>> Function(String, int);
+typedef LevelActivity = ({int players, int finishes});
+typedef OnlineBest = ({int steps, int elapsedMs});
+
 class LeaderboardRepository {
-  LeaderboardRepository(this.db, this.fetch);
+  LeaderboardRepository(this.db, this.fetch, {this.stats, this.personal});
   final Database db;
-  final Future<Map<String, dynamic>> Function(String, int) fetch;
+  final LevelRead fetch;
+  final LevelRead? stats;
+  final LevelRead? personal;
+
+  Future<LevelActivity?> activity(String level, int version) async {
+    final json = await stats?.call(level, version);
+    if (json == null) return null;
+    return (players: json['players'] as int, finishes: json['finishes'] as int);
+  }
+
+  Future<OnlineBest?> personalBest(String level, int version) async {
+    final json = await personal?.call(level, version);
+    final best = json?['best'];
+    if (best == null) return null;
+    return (steps: best['steps'] as int, elapsedMs: best['elapsed_ms'] as int);
+  }
 
   Future<Leaderboard?> cached(String level, int version) async {
     final rows = await db.query(

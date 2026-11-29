@@ -59,6 +59,12 @@ def main():
     board = f"{API}/rest/v1/rpc/get_leaderboard"
     level = {"p_level_id": "L01", "p_level_version": 1}
     score = {**level, "p_submission_id": str(uuid.uuid4()), "p_steps": 2, "p_elapsed_ms": 3200}
+    stats = f"{API}/rest/v1/rpc/get_level_stats"
+    personal = f"{API}/rest/v1/rpc/get_my_level_best"
+    request(personal, "POST", level, public, 401)
+    assert request(personal, "POST", level, headers) == {"best": None}
+    request(stats, "POST", {**level, "p_level_version": -1}, public, 400)
+    request(stats, "POST", {**level, "p_level_id": "unknown"}, public, 404)
     request(submit, "POST", score, public, 401)
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
         pair = list(pool.map(lambda _: request(submit, "POST", score, headers), range(2)))
@@ -67,6 +73,10 @@ def main():
     conflict = request(submit, "POST", {**score, "p_steps": 3}, headers, 409)
     assert conflict["message"] == "IDEMPOTENCY_CONFLICT"
     assert request(board, "POST", level, public)["entries"]
+    assert request(personal, "POST", level, headers) == {"best": {"steps": 2, "elapsed_ms": 3200}}
+    counts = request(stats, "POST", level, public)
+    assert counts["finishes"] >= counts["players"] >= 1
+    print("PASS public level activity and authenticated personal best", flush=True)
     root = Path(__file__).resolve().parents[1]
     levels = json.loads((root / "app/assets/data/levels.json").read_text())["levels"]
     for item in levels:

@@ -42,6 +42,25 @@ before reading the ranking. The Samsung Galaxy S21+ requires its own reachable
 API URL. Use the project's HTTPS endpoint and public key for a hosted build.
 The emulator address applies only to the debug emulator workflow.
 
+## Verify Profile email on the local stack
+
+Open **More → Profile → Link email** in the configured debug build and enter a
+test address such as `keeper@example.test`. Read the six-digit code in Mailpit
+at `http://127.0.0.1:55324` and return to the app to verify. Select **Sign in**
+and request a new code to recover the linked account. A successful sign-in
+uses that account's online identity. Campaign saves stay on the device and
+pending scores stay bound to the account that first attempted to send them.
+
+After reopening an interrupted verification, enter the original email again.
+SQLite stores the operation mode, source user ID and send time. The email and
+code are entered in the form. Supabase sessions use the secure storage adapter.
+
+The hosted environment needs a project HTTPS URL and publishable key, enabled
+anonymous sign-ins, email verification with secure email changes, and working
+outbound email delivery. Use the OTP-only email templates and match the Auth
+settings checked into `supabase/config.toml`. Keep the OTP verification entirely
+inside the app.
+
 ## Persistence and ownership
 
 The completion transaction persists the board result, personal best and a
@@ -75,6 +94,19 @@ rank, a generated guest name, steps and elapsed milliseconds.
   Installation of this build and its Android Keystore and network walkthrough
   on the emulator and physical S21+ remain pending.
 
+## Profile verification on 19 November 2026
+
+Flutter analysis, all 60 host tests and the separate Supabase/Mailpit integration
+test passed. The widget test covers navigation from Profile, correcting an
+invalid OTP and returning to the linked account. The integration test verifies
+restoring the pending step, retaining the guest ID, recovering its original
+score and keeping the other account's score pending.
+
+The latest configured debug APK contains ARM64 and x86_64. Its SHA-256 is
+`cb46af79b0f1a8275784da03589b8bcf5b4ff0818ed11678aaa447026562d038`.
+The Windows emulator disconnected during installation. Android runtime
+verification and the Galaxy S21+ walkthrough remain pending.
+
 ## Reproduce the checks
 
 Run against the dedicated local stack. SQL fixtures roll back. The HTTP and
@@ -98,9 +130,10 @@ flutter test --no-pub test/local_score_client.dart \
 The SQL suite checks grants, owner isolation, score selection, duplicate
 handling, server validation and the top-20 limit. The HTTP suite checks
 concurrent writes, both Auth OTP flows and all twelve level/version pairs.
-The opt-in Flutter host smoke uses the production gateway and SQLite with
-in-memory platform storage. Android Keystore, hosted delivery, the Profile
-OTP screens and S21+ runtime acceptance are separate milestones.
+The opt-in Flutter host test uses the production gateway and Mailpit with
+in-memory platform storage. It checks invalid-code handling, verification
+recovery, guest linking, account switching and score ownership. Android
+Keystore, hosted delivery and S21+ runtime acceptance remain pending.
 
 Run `supabase stop` from the project root to stop the local stack and preserve
 its database. Never put a service-role key in Dart defines or app config.

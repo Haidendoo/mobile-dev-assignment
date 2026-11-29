@@ -18,6 +18,16 @@ class ScorePublisher {
   Future<void>? _active;
   bool _requested = false;
   bool foreground = true;
+  bool accountChanging = false;
+  bool get _canPublish => foreground && !accountChanging;
+
+  Future<void> waitForUpload() async {
+    try {
+      await _active;
+    } catch (_) {
+      // An interrupted request remains pending with its original owner.
+    }
+  }
 
   Future<String?> stateFor(String attemptId) async {
     final rows = await database.query(
@@ -35,13 +45,13 @@ class ScorePublisher {
   }
 
   Future<void> _drain() async {
-    while (_requested && foreground) {
+    while (_requested && _canPublish) {
       _requested = false;
       final pending = await database.rawQuery(
         "SELECT count(*) AS total, count(owner_id) AS bound FROM score_outbox WHERE state = 'pending'",
       );
       final total = pending.single['total'] as int;
-      if (!foreground || total == 0) continue;
+      if (!_canPublish || total == 0) continue;
       final session = await openSession(
         allowGuest: total > (pending.single['bound'] as int),
       );
@@ -53,7 +63,7 @@ class ScorePublisher {
         orderBy: 'rowid',
       );
       for (final row in rows) {
-        if (!foreground) return;
+        if (!_canPublish) return;
         final id = row['submission_id'] as String;
         // Bind before any network write. The condition also handles competing flushes.
         final bound = await database.update(
@@ -62,7 +72,7 @@ class ScorePublisher {
           where: "submission_id = ? AND state = 'pending' AND (owner_id IS NULL OR owner_id = ?)",
           whereArgs: [id, session.owner],
         );
-        if (!foreground) return;
+        if (!_canPublish) return;
         if (bound == 0) continue;
         final parts = (row['level_key'] as String).split('/v');
         var nextState = 'synced';
