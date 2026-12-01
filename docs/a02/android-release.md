@@ -1,6 +1,7 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.2 (build 6) targets Android 10 and later. From the repository root in WSL:
+Forest Sokoban 0.4.3 (build 7) targets Android 10 and later. The current candidate
+uses the deployed hosted Supabase project. From the repository root in WSL:
 
 ```sh
 source tools/env-wsl.sh
@@ -8,7 +9,7 @@ cd app
 flutter pub get
 flutter analyze
 flutter test
-flutter build apk --release
+flutter build apk --release --dart-define-from-file=config/supabase.hosted.json
 ```
 
 The universal APK is `app/build/app/outputs/flutter-apk/app-release.apk` relative to the repository root. Run the release command with package resolution enabled so Flutter regenerates the production plugin registry after tests. A fresh checkout without a private keystore uses local development signing for testing.
@@ -34,7 +35,7 @@ keyPassword=<private password>
 
 ## Offline and hosted builds
 
-The default release works on a fresh phone in airplane mode. Open Play, choose The Awakening and start First Steps. Swipe right twice to finish. Under More → Settings, mute just music, adjust the effects level, close and reopen the app, and verify the mix survived. Press Home during gameplay and check that music and effects stop. Physical listening and latency measurements belong in the S21+ manual results.
+The campaign works on a fresh phone in airplane mode. Open Play, choose The Awakening and start First Steps. Swipe right twice to finish. Under More → Settings, mute just music, adjust the effects level, close and reopen the app, and verify the mix survived. Press Home during gameplay and check that music and effects stop. Physical listening and latency measurements belong in the S21+ manual results.
 
 For a grading APK with live rankings, score retry and email OTP, apply the repository migrations to a reachable Supabase project, enable anonymous auth, and configure email delivery and its OTP templates as described in the [backend guide](local-scores.md). Build with the HTTPS project URL and its **public** publishable key:
 
@@ -42,7 +43,12 @@ For a grading APK with live rankings, score retry and email OTP, apply the repos
 flutter build apk --release --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 ```
 
-The default candidate omits this configuration. The emulator's loopback URL works only in the local debug setup. In a hosted build, publish a result, then open More → Leaderboard to compare the public top twenty, level participation and your own uploaded best.
+The 0.4.3 candidate uses `config/supabase.hosted.json`; its migrations and verifier
+are deployed. Hosted OTP email delivery still requires custom SMTP. The emulator's
+loopback URL works only in the local debug setup. Publish a new result, then open
+More → Leaderboard to compare the public top twenty, level participation and your
+own uploaded best. Existing local-backend scores are separate. To build an
+offline-only APK, omit the Dart defines. [Hosted setup and verification](hosted-supabase.md)
 
 ## Verify and install
 
@@ -128,4 +134,29 @@ The debug APK was installed as an update on the existing API 37 emulator. Databa
 
 [Completed level cards](chapter-completion-emulator.png) · [Missing prerequisites](chapter-prerequisites-emulator.png)
 
-The latest signed release APK is 59,207,457 bytes. Its SHA-256 is `8c66e52d8d49b2bc6ce35c73ea9d3ae41993bd23c3353861063b0b3e43f4d42e`. APK Signature Scheme v2 verification passed with one signer. The emulator walkthrough used the local-backend debug build. Physical S21+ acceptance and release performance remain pending. AI assisted with implementation, tests and documentation; the change is recorded as A02-016.
+The 0.4.2 signed release APK was 59,207,457 bytes. Its SHA-256 was `8c66e52d8d49b2bc6ce35c73ea9d3ae41993bd23c3353861063b0b3e43f4d42e`. APK Signature Scheme v2 verification passed with one signer. The emulator walkthrough used the local-backend debug build. Physical S21+ acceptance and release performance remain pending. AI assisted with implementation, tests and documentation; the change is recorded as A02-016.
+
+## Hosted release 0.4.3 — 1 December 2026
+
+The supplied online project now hosts all three migrations and `submit-challenge`.
+Real public-key HTTP checks passed anonymous Auth, campaign submission and duplicate
+recovery, rankings, activity, personal-best isolation, room operations and two
+server-verified solutions producing a draw. Temporary verification identities and
+their test data were removed. [Hosted evidence and remaining email setup](hosted-supabase.md)
+
+The configured x86_64 debug APK was installed as an update on the existing
+emulator. SQLite comparisons verified that the saved campaign, completed levels
+and owner-bound score rows were unchanged. Auth sessions are scoped to the new
+endpoint. The signed universal release includes the hosted HTTPS URL and public
+publishable key. Checks found neither the supplied database password nor the CLI
+access token inside the APK.
+
+The updated emulator app fetched the hosted L01 leaderboard and cached its empty
+response after fixture cleanup. It showed No scores yet with zero players and
+finishes. [Hosted leaderboard on the emulator](hosted-leaderboard-emulator.png)
+
+The latest signed release is 59,272,993 bytes. SHA-256:
+`a7604740c18bd89f0a2cdfb26d1d6690b19dbd6bb9765bf14fa0a11dcf7644ca`.
+APK Signature Scheme v2 verification passed. The canonical output remains
+`app/build/app/outputs/flutter-apk/app-release.apk`. S21+ acceptance, hosted email
+delivery and physical release performance remain pending.

@@ -1,0 +1,18 @@
+{
+  "project_ref": "wziodugphdkdqphedwfa",
+  "url": "https://wziodugphdkdqphedwfa.supabase.co",
+  "checks": [
+    "three migrations and RLS on all six private tables",
+    "hosted anonymous Auth through the public key",
+    "score write, duplicate retry, rankings, activity and personal-best isolation",
+    "Challenge create, duplicate create, join and list",
+    "Edge user auth, two verified solutions, draw and duplicate receipt",
+    "removed only the new verification guests and their fixtures",
+    "public activity returned to its pre-test values"
+  ],
+  "migration_versions": [
+    "20261118000100",
+    "20261129000100",
+    "20261129000200"
+  ]
+}

@@ -2,6 +2,11 @@
 
 The challenge implementation uses the accepted L01–L05/v1 boards, a 24-hour join deadline and a common 24-hour play deadline. It adds five authenticated room RPCs and a user-authenticated Edge submission endpoint.
 
+**Hosted update — 1 December 2026.** The migrations and verifier are deployed to
+the supplied project. Anonymous Auth, room operations and a two-user verified
+draw passed over its HTTPS API. Use `app/config/supabase.hosted.json` to build
+an APK that reaches it from a phone. [Hosted configuration and evidence](hosted-supabase.md)
+
 ## Run locally
 
 From the repository root, start the existing loopback backend:

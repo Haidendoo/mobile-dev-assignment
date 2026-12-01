@@ -5,6 +5,7 @@
 See the [latest development summary](docs/a02/development-summary.md) for completed changes, verification and remaining A02 work.
 
 - [Local Supabase, score publishing and rankings](docs/a02/local-scores.md)
+- Hosted builds use [the public app configuration](app/config/supabase.hosted.json); see [hosted setup and verification](docs/a02/hosted-supabase.md).
 - [WSL + VS Code development](docs/a02/wsl-development.md)
 - [Android application and alternative Windows setup](app/README.md)
 - [Current progress and next tasks](project-step.md)

@@ -1,10 +1,25 @@
 # Forest Sokoban — Android application
 
-Version 0.1.0 is the A02 campaign foundation. It implements twelve bundled puzzles,
+Version 0.4.3 implements twelve bundled puzzles,
 chapter unlocking, movement/pushing, Undo, confirmed Restart, pause, monotonic active
 time, SQLite save/restore, personal bests, and transactional local score outbox.
 
 Configured builds publish pending scores through Supabase, cache public rankings, and support email linking and sign-in. Offline music and effects have independent saved settings. Seven story scenes and ending recovery work offline. Configured builds support asynchronous challenges with server-verified solutions. [Challenge guide](../docs/a02/challenges.md) [Local backend setup and verification](../docs/a02/local-scores.md)
+
+The hosted project configuration is in `config/supabase.hosted.json`. It contains
+only the HTTPS endpoint and public publishable key. Database credentials, CLI
+access tokens and signing keys are kept outside Git. From `app`, run:
+
+```sh
+flutter run -d <device-id> --dart-define-from-file=config/supabase.hosted.json
+flutter build apk --release --dart-define-from-file=config/supabase.hosted.json
+```
+
+The WSL emulator build task also uses this hosted configuration. The hosted APK
+can reach the backend from an Android phone without the local Docker stack.
+Campaign saves and unlocks remain local. Existing local-backend identities,
+rooms and published scores are separate from the hosted project. Email OTP
+delivery still needs SMTP configuration and a real-inbox acceptance check.
 
 ## Primary workflow: WSL + VS Code
 
@@ -88,7 +103,7 @@ flutter run -d <device-id>
 ```
 
 Replace `<device-id>` with an ID printed by `flutter devices`. No Supabase project,
-account, secrets, or network connection is required at runtime for this foundation.
+account, secrets, or network connection is required at runtime for this offline build.
 Initial SDK/package/Gradle downloads need network access.
 
 Swipe on the board. On a keyboard, arrow keys/WASD move and U undoes.

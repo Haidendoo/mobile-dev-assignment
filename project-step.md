@@ -13,11 +13,11 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. A build configured for local Supabase can publish a result after a win and display it under **More → Leaderboard**. **More → Profile** now supports linking a guest account and signing in with a six-digit code. These online paths have been exercised against Supabase and Mailpit in WSL.
+The offline campaign is playable across all 12 levels. Version 0.4.3 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; hosted email delivery and custom OTP templates still require SMTP. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
-**All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage. The APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, a hosted backend, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
+**All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, hosted email, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 
-**Next milestone:** continue local validation and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Hosted Supabase and email will be connected when the user supplies the configuration. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
+**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Add custom SMTP and accept hosted OTP delivery. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
 |---|---|
@@ -34,9 +34,9 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
 | Story and ending | Seven bundled English scenes; intro, Next/Skip, Archive replay, persisted cursor and pending ending recovery implemented. Visual and S21+ acceptance pending |
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
-| Supabase/Auth/OTP | Profile link and sign-in forms call the local Supabase Auth service. The app remembers the verification step without saving the email or code in SQLite. Hosted email and Android Keystore verification are pending |
-| Rankings/challenges | Campaign submission, top-20 ranking, public level activity and private personal best implemented. Asynchronous room APIs and server-verified submissions are implemented locally. See [score backend](docs/a02/local-scores.md) |
-| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed 0.4.2 release built with chapter prerequisite lists and completion stars. Physical S21+ acceptance and startup performance targets pending |
+| Supabase/Auth/OTP | Hosted project linked and migrated; guest Auth enabled with approved six-digit OTP settings. Local Profile flows passed with Mailpit. Hosted templates and email delivery require custom SMTP; Android Keystore acceptance on the S21+ is pending |
+| Rankings/challenges | Campaign submission, top-20 ranking, public level activity, private personal best and server-verified Challenges passed real hosted HTTP checks. See [hosted backend](docs/a02/hosted-supabase.md) |
+| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.3 release built; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
 
 ## Week 1 — Foundation
 
@@ -55,7 +55,8 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 - [x] Verify WSL build → Windows emulator installation and activity launch without Android Studio.
 - [ ] Complete emulator manual acceptance and physical-device validation.
 - [x] Create the local Supabase environment and verify same-ID linking and sign-in using local OTP email.
-- [ ] Configure the hosted environment and verify real email delivery.
+- [x] Deploy the database RPCs and verifier to the supplied hosted project and verify scores and a two-user Challenge.
+- [ ] Configure custom SMTP and verify real hosted email delivery.
 - [ ] Team review of foundation artwork, architecture and baseline changes.
 
 ## Week 2 — Campaign completion and online scores

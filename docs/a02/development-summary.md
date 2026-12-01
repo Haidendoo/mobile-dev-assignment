@@ -2,6 +2,18 @@
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Hosted connection
+
+Version 0.4.3 builds against the supplied hosted Supabase project. Three migrations
+and the replay verifier are deployed. Real HTTPS checks passed guest Auth, score
+submission and duplicate recovery, rankings and personal-best isolation, room
+operations and a two-user verified draw. Temporary test identities and records
+were removed. The emulator update preserved the campaign save, completed levels
+and existing score rows. The signed release contains only the public app key and
+endpoint; database credentials and CLI tokens remain outside Git and the APK.
+Hosted email templates are blocked by the provider's Free-tier entitlement until
+custom SMTP is configured. [Configuration, verification and build commands](hosted-supabase.md)
+
 ## Chapter progress visibility
 
 Version 0.4.2 adds gold stars to completed level cards and lists every missing prerequisite on locked chapters. Available prerequisites link directly to their levels through the existing save-replacement confirmation. The list scrolls on smaller displays. Both indicators use the persisted campaign level/version keys; Challenge results remain separate.
@@ -57,6 +69,6 @@ The APK is generated under `app/build/app/outputs/flutter-apk/` and is not commi
 
 ## Remaining A02 work
 
-Hosted Supabase and email delivery remain on the roadmap. Challenge deadline-race stress testing and two-device acceptance remain pending. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance and remote CI verification remain pending.
+Hosted email delivery and custom OTP templates remain pending SMTP configuration. Challenge deadline-race stress testing and two-device acceptance remain pending. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance and remote CI verification remain pending.
 
 These commits consolidate actual local work; they do not represent completed participant research, a final A02 submission or separate team-member contributions. Review [project progress](../../project-step.md) for the remaining milestones.

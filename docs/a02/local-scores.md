@@ -1,5 +1,10 @@
 # Campaign scores and local Supabase
 
+**Hosted deployment is now available.** Use `app/config/supabase.hosted.json` for
+the online APK and read [hosted setup and verification](hosted-supabase.md).
+The loopback workflow below remains available for local development. Hosted
+email delivery and OTP templates still require custom SMTP.
+
 The Android build takes two optional Dart defines, `SUPABASE_URL` and
 `SUPABASE_PUBLISHABLE_KEY`. With both set, a committed campaign win can publish
 a casual score. More → Leaderboard reads public top-20 rankings by canonical

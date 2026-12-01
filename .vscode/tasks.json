@@ -22,9 +22,17 @@
       "label": "Android: Build emulator APK (WSL)",
       "type": "process",
       "command": "bash",
-      "args": ["${workspaceFolder}/tools/flutterw", "build", "apk", "--debug", "--target-platform", "android-x64", "--no-pub"],
+      "args": ["${workspaceFolder}/tools/flutterw", "build", "apk", "--debug", "--target-platform", "android-x64", "--dart-define-from-file=config/supabase.hosted.json"],
       "options": {"cwd": "${workspaceFolder}/app"},
       "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": []
+    },
+    {
+      "label": "Android: Build hosted release APK (WSL)",
+      "type": "process",
+      "command": "bash",
+      "args": ["${workspaceFolder}/tools/flutterw", "build", "apk", "--release", "--dart-define-from-file=config/supabase.hosted.json"],
+      "options": {"cwd": "${workspaceFolder}/app"},
       "problemMatcher": []
     },
     {
