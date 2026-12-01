@@ -134,6 +134,7 @@ no firewall/network settings are changed.
 - If dependencies change, run `flutter pub get` and review the lockfile changes.
 - The existing Windows setup guide remains available for reference; it is not the
   primary development workflow now.
+
 ## Audio during emulator review
 
 Keep host audio enabled when reviewing music and effects. Do not launch the

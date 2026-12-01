@@ -1,4 +1,30 @@
-# Checkpoint — 29 November 2026
+# Current checkpoint — 2 December 2026
+
+Current app: **0.4.4+8**, branch `feat/campaign-score-backend`. Analysis and all
+**92 host tests passed**. The hosted database and Edge verifier are deployed;
+scores and a two-user verified Challenge passed real HTTPS checks. Navigation
+Menu exits and Android Back paths passed on the emulator without changing the
+saved campaign or scores. [Navigation audit](navigation-audit.md)
+
+The missing menu audio was traced to the emulator's `-no-audio` launch flag.
+It was reopened with host audio enabled. Android reported active Home music,
+and the user confirmed the listening test succeeded on 2 December. No app-code
+or APK change was needed for this environment correction. Preserve the saved
+audio preferences; menus reuse The Awakening theme.
+
+The current signed hosted APK is
+`app/build/app/outputs/flutter-apk/app-release.apk` (59,076,429 bytes), SHA-256
+`b0c5daad0937e079df5878615be79c32a64cd1312d420a02e81997ab8a008ea7`.
+Its signature was verified. Rebuild from `app` using
+`flutter build apk --release --dart-define-from-file=config/supabase.hosted.json`.
+Keep the existing private signing files outside Git.
+
+Next work: custom SMTP and real hosted OTP delivery, complete release acceptance
+on the Samsung S21+, startup/performance and accessibility checks, two-device
+Challenges and deadline-race tests, remote CI and final submission evidence.
+The hosted build can be tested without starting the local Docker stack.
+
+## Historical shutdown checkpoint — 29 November 2026
 
 **Update — 1 December 2026.** Version 0.4.4 connects to the supplied hosted Supabase project. Navigation exits and Back routes are reviewed in [navigation-audit.md](navigation-audit.md), with 92 passing host tests. Three migrations and the Edge verifier are deployed; real HTTPS score and two-user Challenge checks passed. Use the checked-in public `app/config/supabase.hosted.json` for phone/emulator builds. Hosted email delivery and OTP templates still require custom SMTP. The emulator update preserved the campaign save, best scores and old owner-bound score rows. Version 0.4.2 added chapter prerequisite lists and completion stars; its checkpoint had 80 passing host tests. Current APK details and remaining performance checks are in [the release report](android-release.md), with [hosted setup and evidence](hosted-supabase.md). The original shutdown state follows; its APK checksums and local-only backend status are historical.
 

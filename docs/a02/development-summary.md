@@ -1,4 +1,10 @@
-# A02 development summary — 1 December 2026
+# A02 development summary — 2 December 2026
+
+The user confirmed the emulator listening test on 2 December. Menu music was
+already active in Android but the emulator had been launched with `-no-audio`.
+Restarting with host audio enabled resolved the reported silence; saved audio
+preferences were preserved. The app remains 0.4.4+8 and the APK is unchanged.
+[Current checkpoint and remaining work](checkpoint.md)
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
