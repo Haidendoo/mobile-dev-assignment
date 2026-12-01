@@ -1,6 +1,6 @@
 # Checkpoint — 29 November 2026
 
-**Update — 1 December 2026.** Version 0.4.1 adds startup and idle-screen fixes. The Android Challenge walkthrough now covers a verifier timeout, retry to a verified draw and recovery after process restart. Current results and remaining performance checks are in [the release report](android-release.md#startup-and-challenge-verification--1-december-2026). The original shutdown state follows.
+**Update — 1 December 2026.** Version 0.4.2 adds missing-level lists on locked chapters and gold stars on completed level cards; all 80 host tests pass. The emulator update preserved the campaign save and best scores. Version 0.4.1 added startup and idle-screen fixes, and the Android Challenge walkthrough covers a verifier timeout, retry to a verified draw and recovery after process restart. Current APK details and remaining performance checks are in [the release report](android-release.md). The original shutdown state follows; its APK checksums are historical.
 
 Saved on branch `feat/campaign-score-backend` during the shutdown checkpoint requested at 17:48 ICT. The app version is **0.4.0+4**. The user selected local Supabase for now and will supply a hosted project later.
 

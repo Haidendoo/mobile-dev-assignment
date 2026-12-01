@@ -2,6 +2,12 @@
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Chapter progress visibility
+
+Version 0.4.2 adds gold stars to completed level cards and lists every missing prerequisite on locked chapters. Available prerequisites link directly to their levels through the existing save-replacement confirmation. The list scrolls on smaller displays. Both indicators use the persisted campaign level/version keys; Challenge results remain separate.
+
+All 80 host tests passed, including missing-level navigation, unlocking after the last prerequisite, star placement and scrolling at 1.3x text. The API 37 emulator update preserved the campaign save and best scores exactly. Its five completed Chapter 1 levels showed stars and Chapter 2 opened normally. Seven score receipts from this install were independently matched to the local Supabase database. Hosted configuration and physical S21+ acceptance remain pending. AI assisted with this change and its tests and documentation.
+
 ## Android startup and Challenge verification
 
 Version 0.4.1 renders Flutter while orientation is acknowledged. Native audio is created lazily on a HandlerThread and music is prepared asynchronously. Closing an audio engine clears its player reference before releasing it. Paused campaign and challenge checkpoints now return before toggling busy state or notifying the UI.

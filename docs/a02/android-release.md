@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.1 (build 5) targets Android 10 and later. From the repository root in WSL:
+Forest Sokoban 0.4.2 (build 6) targets Android 10 and later. From the repository root in WSL:
 
 ```sh
 source tools/env-wsl.sh
@@ -79,7 +79,7 @@ All 63 Flutter tests pass and analysis reports no issues. PostgreSQL transaction
 
 Hosted Supabase configuration, email delivery, two-device challenge acceptance and deadline-race stress testing remain pending for the complete A02 submission.
 
-The latest verified APK is 59,190,933 bytes. Its SHA-256 is `9ded8085e80f6515fe4fad4cce9e7628a8aa443f50a284cdb965032283f1a471`. Signature verification passed with the private project signer.
+The 29 November APK was 59,190,933 bytes. Its SHA-256 was `9ded8085e80f6515fe4fad4cce9e7628a8aa443f50a284cdb965032283f1a471`. Signature verification passed with the private project signer.
 
 The final rebuilt APK was installed as an update and force-started successfully. Home showed the saved First Steps attempt through Continue. This cold activity launch took 5.431 seconds on the emulator.
 
@@ -117,3 +117,15 @@ Android playback diagnostics showed one foreground music player, zero after pres
 The final rebuilt local debug APK also reached Home. On its first post-update launch, Android System UI displayed an ANR dialog. Selecting Wait allowed the app to continue. Emulator startup reliability therefore remains an acceptance item. This system-level interruption is recorded separately from the successful in-app Challenge, persistence and timeout/retry checks.
 
 Recreating the activity in the final binary reached Home and left exactly one ForestAudio thread. Android playback diagnostics showed the restarted music player using GAME/MUSIC audio attributes. This checks the final audio-worker teardown and recreation path.
+
+## Chapter progress release 0.4.2 — 1 December 2026
+
+Locked chapters show the exact missing campaign levels and the completed prerequisite count. Available levels open through the existing save-replacement confirmation. The list has a visible scrollbar, and unavailable prerequisites remain disabled until their chapter opens. Each completed level card has a gold star in its top-right corner and an accessible Completed label. Both indicators use the current level/version's persisted campaign progress.
+
+Analysis passed and all 80 host tests passed. New widget checks cover direct navigation to the last missing level, chapter unlock after winning it, star placement and tapping, and scrolling nine prerequisites at 640×360 with 1.3x text. Configured x86_64 debug and signed universal release APKs built successfully.
+
+The debug APK was installed as an update on the existing API 37 emulator. Database comparisons before and after installation confirmed that the campaign save and best scores were unchanged. All five Chapter 1 cards displayed stars; Chapter 2 opened; Chapter 3 listed L06–L09, including the last row after scrolling. The seven synced score receipts from this installation were independently matched in local Supabase. Campaign saves and unlock progress remain in SQLite; hosted Supabase is not configured.
+
+[Completed level cards](chapter-completion-emulator.png) · [Missing prerequisites](chapter-prerequisites-emulator.png)
+
+The latest signed release APK is 59,207,457 bytes. Its SHA-256 is `8c66e52d8d49b2bc6ce35c73ea9d3ae41993bd23c3353861063b0b3e43f4d42e`. APK Signature Scheme v2 verification passed with one signer. The emulator walkthrough used the local-backend debug build. Physical S21+ acceptance and release performance remain pending. AI assisted with implementation, tests and documentation; the change is recorded as A02-016.

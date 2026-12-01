@@ -7,6 +7,7 @@ import '../domain/puzzle.dart';
 import '../data/account_repository.dart';
 import '../viewmodels/campaign_view_model.dart';
 import 'figma_board.dart';
+import 'locked_chapter.dart';
 import 'forest_audio_settings.dart';
 import 'story_screen.dart';
 import 'challenge_screens.dart';
@@ -670,11 +671,40 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         onAction: _action,
       );
     }
+    if (_page == '13-125' || _page == '13-131') {
+      final chapter = _page == '13-125' ? 2 : 3;
+      return LockedChapter(
+        chapter: chapter,
+        missing: vm.missingLevelsForChapter(chapter),
+        requiredCount: vm.levels
+            .where((level) => level.chapter < chapter)
+            .length,
+        isPlayable: vm.unlocked,
+        onLevel: (level) => unawaited(_start(level)),
+        onWorldMap: () => _go('13-103'),
+      );
+    }
+    final chapterPicker = const {'23-159', '23-193', '23-222'}.contains(_page);
     return FigmaScene(
       scene: _page,
       onAction: _action,
       text: _sceneText(),
-      labels: _page == '24-14302'
+      badges: {
+        if (chapterPicker)
+          for (final level in vm.levels)
+            if (vm.completed.contains(level.key))
+              '${level.id}   ${level.name}': CompletedLevelStar(
+                key: ValueKey('completed-${level.key}'),
+              ),
+      },
+      labels: chapterPicker
+          ? {
+              for (final level in vm.levels)
+                if (vm.completed.contains(level.key))
+                  '${level.id}   ${level.name}':
+                      '${level.id}   ${level.name} · Completed',
+            }
+          : _page == '24-14302'
           ? {
               for (var i = 0; i < vm.levels.length; i++)
                 '24:${14356 + 2 * i}':

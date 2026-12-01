@@ -20,6 +20,7 @@ class FigmaScene extends StatefulWidget {
     this.dialogOnly = false,
     this.colors = const {},
     this.labels = const {},
+    this.badges = const {},
   });
   final String scene;
   final void Function(String) onAction;
@@ -30,6 +31,7 @@ class FigmaScene extends StatefulWidget {
   final bool dialogOnly;
   final Map<String, Color> colors;
   final Map<String, String> labels;
+  final Map<String, Widget> badges;
 
   @override
   State<FigmaScene> createState() => _FigmaSceneState();
@@ -41,7 +43,9 @@ class _FigmaSceneState extends State<FigmaScene> {
   void _collectLabels(Map<String, dynamic> n) {
     if (_isControl(n)) {
       _labels.add(n['name'] as String);
-      if (widget.labels[n['id']] case final label?) _labels.add(label);
+      if (widget.labels[n['id']] ?? widget.labels[n['name']] case final label?) {
+        _labels.add(label);
+      }
     }
     for (final child in n['children'] as List) {
       _collectLabels(child as Map<String, dynamic>);
@@ -108,11 +112,21 @@ class _FigmaSceneState extends State<FigmaScene> {
     Widget content = _content(context, n, scale);
     if (_isControl(n) && w != null && h != null) {
       final name = n['name'] as String;
+      final badge = widget.badges[n['id']] ?? widget.badges[name];
+      if (badge != null) {
+        content = Stack(
+          fit: StackFit.expand,
+          children: [
+            content,
+            Positioned(top: 6, right: 6, child: IgnorePointer(child: badge)),
+          ],
+        );
+      }
       final active = widget.enabled[name] ?? true;
       final targetW = math.max(w, 48 / scale);
       final targetH = math.max(h, 48 / scale);
       content = Semantics(
-        label: widget.labels[n['id']] ?? name,
+        label: widget.labels[n['id']] ?? widget.labels[name] ?? name,
         button: true,
         enabled: active,
         excludeSemantics: true,

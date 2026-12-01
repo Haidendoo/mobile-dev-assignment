@@ -85,6 +85,12 @@ class CampaignViewModel extends ChangeNotifier {
   Set<String> get completed => progress.keys.toSet();
   bool unlocked(int chapter) => chapterUnlocked(chapter, levels, completed);
 
+  List<Level> missingLevelsForChapter(int chapter) => levels
+      .where(
+        (level) => level.chapter < chapter && !progress.containsKey(level.key),
+      )
+      .toList(growable: false);
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }

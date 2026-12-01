@@ -26,9 +26,9 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 | Canonical content | All 12 updated boards/versions and reference solutions bundled |
 | Pure Dart rules | Movement, single-crate push, collision, Undo cost, history validation, completion freeze |
 | Architecture | Flutter views use ChangeNotifier view models. Puzzle rules run in Dart, campaign and ranking caches use SQLite, and the score gateway calls Supabase Auth and PostgreSQL RPCs |
-| Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI |
+| Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI. Locked chapters list missing prerequisite levels with direct play links; completed level cards show a gold star |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | 77 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Automated checks | 80 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
 | Android build | Release signing supports a private project keystore. See the [release guide](docs/a02/android-release.md) for the APK and verification scope. |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
@@ -36,7 +36,7 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
 | Supabase/Auth/OTP | Profile link and sign-in forms call the local Supabase Auth service. The app remembers the verification step without saving the email or code in SQLite. Hosted email and Android Keystore verification are pending |
 | Rankings/challenges | Campaign submission, top-20 ranking, public level activity and private personal best implemented. Asynchronous room APIs and server-verified submissions are implemented locally. See [score backend](docs/a02/local-scores.md) |
-| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed 0.4.1 release built. Physical S21+ acceptance and startup performance targets pending |
+| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed 0.4.2 release built with chapter prerequisite lists and completion stars. Physical S21+ acceptance and startup performance targets pending |
 
 ## Week 1 — Foundation
 

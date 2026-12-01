@@ -4,7 +4,7 @@ M-02,FR-02 FR-03,Move into floor wall one crate and two crates,Only legal single
 M-03,FR-04 FR-07,Move then Undo then blocked tap,Steps reads 1 then 2 then 2 and Undo preserves active time,Not run,
 M-04,FR-05,Cancel and confirm Restart,Cancel preserves board while Confirm resets attempt counters and history,Not run,
 M-05,FR-06 FR-08,Background then reopen after process termination,Last acknowledged board restores paused with counters and history,Emulator partial; S21+ pending,android-release.md; fresh Replay restores paused through Continue; nonzero history manual check pending
-M-06,FR-10 FR-18,Complete L01-L05 then L06-L09,Completion and best pairs persist and correct chapters unlock,Not run,
+M-06,FR-10 FR-18,Complete L01-L05 then L06-L09,Completion and best pairs persist; correct chapters unlock; completed cards have stars; locks name missing levels,Emulator partial; S21+ pending,android-release.md; five completed Chapter 1 cards show stars; Chapter 2 opens; Chapter 3 lists L06-L09; campaign save and best scores unchanged by update; Chapter 3 unlock walkthrough pending
 M-07,NFR-10,Run both landscape sizes at 1.3x text,Board and controls remain usable with no overlap,Not run,
 M-08,NFR-12,Inject storage failure then retry,No uncommitted board is acknowledged and explicit recovery works,Not run,
 M-09,FR-16 FR-21,Independent Music and SFX plus background,Preferences persist and audio obeys lifecycle,Emulator partial; S21+ pending,android-release.md; independent preferences persist; worker stops and restores a single music player; physical listening and latency pending
