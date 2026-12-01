@@ -19,6 +19,23 @@ void main() {
   tearDown(() => vm.dispose());
 
   test(
+    'idle campaign checkpoints do not toggle busy or rebuild paused screens',
+    () async {
+      var notifications = 0;
+      vm.addListener(() => notifications++);
+      await vm.checkpoint();
+      expect(notifications, 0);
+      await vm.start(vm.levels.first);
+      await vm.pause();
+      notifications = 0;
+      final saved = repository.saved;
+      await vm.checkpoint();
+      expect(notifications, 0);
+      expect(repository.saved, same(saved));
+    },
+  );
+
+  test(
     'start, pause, resume, checkpoint use only active monotonic time',
     () async {
       await vm.start(vm.levels.first);

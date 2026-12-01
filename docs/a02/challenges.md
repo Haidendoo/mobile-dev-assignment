@@ -72,3 +72,14 @@ The HTTP suite exercises concurrent create/join, membership, user-only auth, str
 Current Figma MCP calls return an access error. Create/join/list reuse the cached Figma frames. Dynamic room and puzzle views compose the existing Material components, palette and Figma board. Current-file visual review, physical S21+ acceptance, deadline-race stress testing and hosted deployment remain pending.
 
 AI assistance was used for the SQL, Edge handler, Flutter implementation, tests and this document. Team review and oral-defence preparation remain required.
+
+
+## Android verification — 1 December 2026
+
+The configured 0.4.1 debug APK ran on the isolated Android API 37 x86_64 emulator at a 1280×576 landscape resolution. Its room host was created by the actual app through Supabase Auth. A second local Auth user joined and submitted the reference two-step L01 solution through the Edge Function. The app recovered the room and its paused puzzle after an APK update.
+
+The app solved L01 in two swipes. Pausing only the local Edge Runtime caused verification to time out, and the app kept the result pending. The Runtime was resumed in a finally block. Retry returned a verified draw. The database contained exactly two receipts with two verified steps each. Force-stopping and restarting the app, then opening My Rooms → completed room → Review saved attempt, restored the verified result.
+
+The tested flow preserves the independent campaign namespace. Host tests additionally cover local-write failure, account isolation and immutable retry payloads. The two-person physical-device walkthrough and deadline-race stress tests remain pending.
+
+![Verified draw restored in the Android app](challenge-verified-emulator.png)

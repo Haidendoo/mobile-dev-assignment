@@ -4,7 +4,7 @@
 **Platform:** Android 10+, landscape, Flutter/Dart.
 **Language:** English. **Team:** two members; names not yet supplied.
 **Schedule:** four relative weeks; actual mid-term/final dates not supplied.
-**Last updated:** 29 November 2026 (Asia/Bangkok).
+**Last updated:** 1 December 2026 (Asia/Bangkok).
 **Development environment:** WSL Ubuntu + VS Code, using the existing Linux toolchain.
 **Demo device:** Samsung Galaxy S21+ (confirmed by the user on 16 November 2026).
 See [the WSL guide](docs/a02/wsl-development.md).
@@ -15,9 +15,9 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 The offline campaign is playable across all 12 levels. A build configured for local Supabase can publish a result after a win and display it under **More → Leaderboard**. **More → Profile** now supports linking a guest account and signing in with a six-digit code. These online paths have been exercised against Supabase and Mailpit in WSL.
 
-**All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client and widget coverage. Full acceptance on the S21+, a hosted backend, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
+**All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage. The APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, a hosted backend, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 
-**Next milestone:** configure hosted Supabase and email delivery, then test Profile, scores and two-user challenges on the Samsung Galaxy S21+. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
+**Next milestone:** continue local validation and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Hosted Supabase and email will be connected when the user supplies the configuration. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
 |---|---|
@@ -28,7 +28,7 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 | Architecture | Flutter views use ChangeNotifier view models. Puzzle rules run in Dart, campaign and ranking caches use SQLite, and the score gateway calls Supabase Auth and PostgreSQL RPCs |
 | Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | 74 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Automated checks | 77 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
 | Android build | Release signing supports a private project keystore. See the [release guide](docs/a02/android-release.md) for the APK and verification scope. |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
@@ -36,7 +36,7 @@ The offline campaign is playable across all 12 levels. A build configured for lo
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
 | Supabase/Auth/OTP | Profile link and sign-in forms call the local Supabase Auth service. The app remembers the verification step without saving the email or code in SQLite. Hosted email and Android Keystore verification are pending |
 | Rankings/challenges | Campaign submission, top-20 ranking, public level activity and private personal best implemented. Asynchronous room APIs and server-verified submissions are implemented locally. See [score backend](docs/a02/local-scores.md) |
-| Release/device acceptance | Signed universal release installs on API 37 emulator; fresh offline L01 and audio settings checked. S21+ acceptance pending |
+| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed 0.4.1 release built. Physical S21+ acceptance and startup performance targets pending |
 
 ## Week 1 — Foundation
 

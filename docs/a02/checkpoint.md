@@ -1,5 +1,7 @@
 # Checkpoint — 29 November 2026
 
+**Update — 1 December 2026.** Version 0.4.1 adds startup and idle-screen fixes. The Android Challenge walkthrough now covers a verifier timeout, retry to a verified draw and recovery after process restart. Current results and remaining performance checks are in [the release report](android-release.md#startup-and-challenge-verification--1-december-2026). The original shutdown state follows.
+
 Saved on branch `feat/campaign-score-backend` during the shutdown checkpoint requested at 17:48 ICT. The app version is **0.4.0+4**. The user selected local Supabase for now and will supply a hosted project later.
 
 ## Implemented

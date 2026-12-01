@@ -170,9 +170,13 @@ class ChallengePlayViewModel extends ChangeNotifier {
     });
   }
 
-  Future<void> checkpoint() => _run(() async {
-    if (!paused && attempt != null) await _save(attempt!, actions, state);
-  });
+  Future<void> checkpoint() {
+    if (paused) return Future.value();
+    return _run(() async {
+      if (!paused && attempt != null) await _save(attempt!, actions, state);
+    });
+  }
+
   Future<void> restart() => _run(() async {
     session.check();
     if (state == 'synced' || state == 'pending') return;

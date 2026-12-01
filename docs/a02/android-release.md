@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.0 (build 4) targets Android 10 and later. From the repository root in WSL:
+Forest Sokoban 0.4.1 (build 5) targets Android 10 and later. From the repository root in WSL:
 
 ```sh
 source tools/env-wsl.sh
@@ -79,7 +79,7 @@ All 63 Flutter tests pass and analysis reports no issues. PostgreSQL transaction
 
 Hosted Supabase configuration, email delivery, two-device challenge acceptance and deadline-race stress testing remain pending for the complete A02 submission.
 
-The latest verified APK is 59,190,933 bytes. Its SHA-256 is `c2293e09e62c06c6d94d75e916eec2d837323134789c8979021f6966c64340d1`. Signature verification passed with the private project signer.
+The latest verified APK is 59,190,933 bytes. Its SHA-256 is `9ded8085e80f6515fe4fad4cce9e7628a8aa443f50a284cdb965032283f1a471`. Signature verification passed with the private project signer.
 
 The final rebuilt APK was installed as an update and force-started successfully. Home showed the saved First Steps attempt through Continue. This cold activity launch took 5.431 seconds on the emulator.
 
@@ -104,3 +104,16 @@ The default signed release preserves offline campaign, story and audio. A second
 The user confirmed on 29 November that hosted Supabase will be connected later. Local verification remains the current scope. Teacher-ready online delivery requires the hosted configuration and a new build.
 
 All 74 host tests pass. The explicit production client test creates and joins a real local room with two Auth identities, submits through Edge and receives a draw. Local HTTP checks additionally cover race, expiry, replay, permissions and pagination. The private signing key continues to reside outside Git.
+
+
+## Startup and Challenge verification — 1 December 2026
+
+The 0.4.1 update moves audio setup and commands to a dedicated HandlerThread and uses asynchronous MediaPlayer preparation. The Android manifest supplies the launch orientation while Flutter renders without waiting for the platform acknowledgement. Two idle-checkpoint guards prevent paused screens from briefly toggling their controls every second.
+
+All 77 host tests passed. The configured debug APK reached Home on three recorded cold starts, created a room through the actual SDK, recovered its room and puzzle after an update, solved L01 and displayed a verified draw. A deliberate local verifier pause caused a timeout, after which Retry recovered verification. Exactly two two-step receipts were present on the server. The app restored the verified result after process restart. [Challenge walkthrough and screenshot](challenges.md#android-verification--1-december-2026)
+
+Android playback diagnostics showed one foreground music player, zero after pressing Home and one after returning. The emulator used disabled host audio, so listening quality remains a physical-device check. Sampled debug cold activity launch times were 11.098, 9.327 and 8.737 seconds. These samples exceed the three-second target and use debug mode. Physical release-mode timing and full startup reliability acceptance remain pending.
+
+The final rebuilt local debug APK also reached Home. On its first post-update launch, Android System UI displayed an ANR dialog. Selecting Wait allowed the app to continue. Emulator startup reliability therefore remains an acceptance item. This system-level interruption is recorded separately from the successful in-app Challenge, persistence and timeout/retry checks.
+
+Recreating the activity in the final binary reached Home and left exactly one ForestAudio thread. Android playback diagnostics showed the restarted music player using GAME/MUSIC audio attributes. This checks the final audio-worker teardown and recreation path.

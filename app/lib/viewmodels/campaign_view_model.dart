@@ -251,12 +251,15 @@ class CampaignViewModel extends ChangeNotifier {
     if (level != null) await start(level!);
   }
 
-  Future<void> checkpoint() => _exclusive(() async {
-    if (paused || solved || attempt == null || error != null) return;
-    final updated = attempt!.withTime(elapsedMs);
-    await repository.save(updated);
-    attempt = updated;
-  });
+  Future<void> checkpoint() {
+    if (paused) return Future.value();
+    return _exclusive(() async {
+      if (paused || solved || attempt == null || error != null) return;
+      final updated = attempt!.withTime(elapsedMs);
+      await repository.save(updated);
+      attempt = updated;
+    });
+  }
 
   Future<void> retrySave() => _exclusive(() async {
     if (attempt != null && !solved) {

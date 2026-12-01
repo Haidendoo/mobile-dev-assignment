@@ -1,6 +1,14 @@
-# A02 development summary — 29 November 2026
+# A02 development summary — 1 December 2026
 
-[Shutdown checkpoint and next-session instructions](checkpoint.md) record the 0.4.0 verification state and the unresolved Android startup walkthrough.
+[Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
+
+## Android startup and Challenge verification
+
+Version 0.4.1 renders Flutter while orientation is acknowledged. Native audio is created lazily on a HandlerThread and music is prepared asynchronously. Closing an audio engine clears its player reference before releasing it. Paused campaign and challenge checkpoints now return before toggling busy state or notifying the UI.
+
+All 77 host tests passed, including a pending-orientation first-frame regression and two idle-checkpoint regressions. A configured Android debug build created a real room, recovered it after an APK update, solved L01, retained its pending result during a verifier timeout and retried to a verified draw. The second participant used a real local Auth session and the Edge Function. Exactly two two-step server receipts were recorded. The verified result reopened after process restart. Android diagnostics showed one foreground music player, no active music player in the background, and one after returning.
+
+Debug cold activity launches recorded 11.098, 9.327 and 8.737 seconds. The tested launches reached Home. Release performance acceptance remains pending on the physical S21+. [Detailed evidence](android-release.md#startup-and-challenge-verification--1-december-2026)
 
 ## Verified asynchronous challenges
 

@@ -32,6 +32,34 @@ void main() {
   });
   tearDown(() => db.close());
 
+  test(
+    'paused challenge checkpoints do not toggle controls or write storage',
+    () async {
+      final session = ChallengeSession(
+        'A',
+        (_, _) async => {},
+        (_) async => {},
+        () => true,
+      );
+      final vm = ChallengePlayViewModel(
+        store,
+        session,
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      var notifications = 0;
+      vm.addListener(() => notifications++);
+      store.fail = true;
+      await vm.checkpoint();
+      expect(notifications, 0);
+      expect(vm.error, isNull);
+      expect(vm.busy, isFalse);
+    },
+  );
+
   test('create retry keeps the UUID after a lost server ACK and isolates account caches', () async {
     var account = 'A';
     final ids = <String>[];

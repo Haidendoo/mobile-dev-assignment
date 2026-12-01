@@ -4,37 +4,26 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
+import io.flutter.plugin.common.MethodCall
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.ArrayDeque
 
 class MainActivity : FlutterActivity() {
-    private var audio: ForestAudio? = null
-    private var resumed = false
+    private var audio: AudioWorker? = null
+    @Volatile private var resumed = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        val player = ForestAudio(this)
-        audio = player
+        val worker = AudioWorker(this) { resumed }
+        audio = worker
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "forest/audio")
-            .setMethodCallHandler { call, result ->
-                try {
-                    when (call.method) {
-                        "mix" -> player.mix(
-                            if (resumed) call.argument<Int>("chapter") ?: 0 else 0,
-                            call.argument<Double>("music")!!.toFloat(),
-                            call.argument<Double>("effects")!!.toFloat()
-                        )
-                        "effect" -> if (resumed) player.effect(call.arguments as String)
-                        else -> { result.notImplemented(); return@setMethodCallHandler }
-                    }
-                    result.success(null)
-                } catch (e: Exception) {
-                    result.error("AUDIO", e.message, null)
-                }
-            }
+            .setMethodCallHandler { call, result -> worker.handle(call, result) }
     }
 
     override fun onResume() {
@@ -44,7 +33,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onPause() {
         resumed = false
-        audio?.mix(0, 0f, 0f)
+        audio?.suspend()
         super.onPause()
     }
 
@@ -57,7 +46,59 @@ class MainActivity : FlutterActivity() {
     }
 }
 
-private class ForestAudio(private val context: MainActivity) {
+private class AudioWorker(
+    private val context: MainActivity,
+    private val foreground: () -> Boolean
+) {
+    private val thread = HandlerThread("ForestAudio").apply { start() }
+    private val queue = Handler(thread.looper)
+    private val main = Handler(Looper.getMainLooper())
+    private var player: ForestAudio? = null
+    private var closed = false
+
+    fun handle(call: MethodCall, result: MethodChannel.Result) {
+        if (closed) {
+            result.error("AUDIO_CLOSED", "Audio is unavailable.", null)
+            return
+        }
+        queue.post {
+            try {
+                when (call.method) {
+                    "mix" -> {
+                        val chapter = if (foreground()) call.argument<Int>("chapter") ?: 0 else 0
+                        // Deferring sample decoding lets the first Flutter frame render.
+                        if (player == null && chapter != 0) player = ForestAudio(context, foreground)
+                        player?.mix(chapter, call.argument<Double>("music")!!.toFloat(),
+                            call.argument<Double>("effects")!!.toFloat())
+                    }
+                    "effect" -> if (foreground()) player?.effect(call.arguments as String)
+                    else -> {
+                        main.post { result.notImplemented() }
+                        return@post
+                    }
+                }
+                main.post { result.success(null) }
+            } catch (e: Exception) {
+                main.post { result.error("AUDIO", e.message, null) }
+            }
+        }
+    }
+
+    fun suspend() {
+        queue.post { player?.mix(0, 0f, 0f) }
+    }
+
+    fun close() {
+        closed = true
+        queue.post {
+            player?.close()
+            player = null
+            thread.quitSafely()
+        }
+    }
+}
+
+private class ForestAudio(private val context: MainActivity, private val foreground: () -> Boolean) {
     private val pool = SoundPool.Builder().setMaxStreams(4).setAudioAttributes(
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
@@ -92,12 +133,36 @@ private class ForestAudio(private val context: MainActivity) {
             music = null
             track = 0
             if (next != 0) {
-                music = MediaPlayer.create(context, tracks[next - 1])?.apply {
-                    isLooping = true
-                    setVolume(volume, volume)
-                    start()
+                val nextPlayer = MediaPlayer()
+                music = nextPlayer
+                track = next
+                try {
+                    nextPlayer.setAudioAttributes(AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                    context.resources.openRawResourceFd(tracks[next - 1]).use { file ->
+                        nextPlayer.setDataSource(file.fileDescriptor, file.startOffset, file.length)
+                    }
+                    nextPlayer.isLooping = true
+                    nextPlayer.setVolume(volume, volume)
+                    nextPlayer.setOnPreparedListener { prepared ->
+                        if (music === prepared && foreground()) prepared.start()
+                    }
+                    nextPlayer.setOnErrorListener { failed, _, _ ->
+                        if (music === failed) {
+                            music = null
+                            track = 0
+                        }
+                        failed.release()
+                        true
+                    }
+                    nextPlayer.prepareAsync()
+                } catch (e: Exception) {
+                    nextPlayer.release()
+                    music = null
+                    track = 0
+                    throw e
                 }
-                if (music != null) track = next
             }
         } else {
             music?.setVolume(volume, volume)
@@ -117,7 +182,10 @@ private class ForestAudio(private val context: MainActivity) {
     }
 
     fun close() {
-        music?.release()
+        val previous = music
+        music = null
+        track = 0
+        previous?.release()
         pool.release()
     }
 }
