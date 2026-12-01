@@ -80,10 +80,10 @@ class CasualLeaderboard extends StatelessWidget {
                 ),
               if (board != null && board.entries.isNotEmpty)
                 Align(
-                  alignment: const Alignment(0.89, 0),
+                  alignment: const Alignment(0.89, 0.45),
                   child: FractionallySizedBox(
                     widthFactor: 0.49,
-                    heightFactor: 0.82,
+                    heightFactor: 0.66,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: const Color(0xec172b25),

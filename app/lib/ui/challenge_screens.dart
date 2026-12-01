@@ -107,6 +107,7 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _level,
                     decoration: const InputDecoration(labelText: 'Puzzle'),
                     items: widget.levels
@@ -114,7 +115,11 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                         .map(
                           (l) => DropdownMenuItem(
                             value: l.id,
-                            child: Text('${l.id} · ${l.name}'),
+                            child: Text(
+                              '${l.id} · ${l.name}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         )
                         .toList(),
@@ -222,7 +227,18 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
   Widget _room() {
     final room = vm.room;
     if (room == null) {
-      return Center(child: Text(vm.error ?? 'Open a room from My Rooms.'));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(vm.error ?? 'Open a room from My Rooms.'),
+            TextButton(
+              onPressed: () => widget.onAction('My Rooms'),
+              child: const Text('My Rooms'),
+            ),
+          ],
+        ),
+      );
     }
     final active = room['status'] == 'active';
     return Center(

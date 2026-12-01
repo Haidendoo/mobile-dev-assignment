@@ -212,7 +212,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       _challengePlay = model;
       model.addListener(_syncAudio);
       await model.initialize();
-      if (mounted) _go('challenge-play');
+      if (mounted && _page == 'challenge-room') _go('challenge-play');
     } catch (_) {
       if (mounted) {
         _unavailable(
@@ -248,7 +248,35 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     }
   }
 
+  void _back() {
+    if (_page == 'challenge-play') {
+      unawaited(_leaveChallenge());
+    } else if (_page == 'story') {
+      unawaited(_advanceStory(skip: true));
+    } else if (_emailForm) {
+      _closeEmailForm();
+    } else if (_playing && !vm.paused && !vm.solved) {
+      unawaited(vm.pause());
+    } else {
+      _go(switch (_page) {
+        'home' || '7-12213' || 'game' || '13-103' => 'home',
+        '24-14302' => '24-14544',
+        'challenge-room' => '24-14562',
+        '24-14890' => '7-14068',
+        '13-1402' || '13-1408' || '24-14562' => '13-1397',
+        '23-159' ||
+        '23-193' ||
+        '23-222' ||
+        '13-125' ||
+        '13-131' ||
+        '13-137' => '13-103',
+        _ => '7-12213',
+      });
+    }
+  }
+
   void _go(String page) {
+    if (_page == '24-14544' && page != _page) vm.rankings?.cancelLoad();
     if (_playing) unawaited(vm.pause());
     if (_page == 'challenge-play') unawaited(_challengePlay?.pause());
     final leavingEmail = _emailForm;
@@ -394,14 +422,10 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       case 'Home':
       case 'Play from Home  →':
         _go('home');
+      case 'Menu':
+        _go('7-12213');
       case 'Back':
-        _go(switch (_page) {
-          '7-12213' => 'home',
-          '24-14302' => '24-14544',
-          '24-14890' => '7-14068',
-          '13-1402' || '13-1408' || '24-14562' => '13-1397',
-          _ => '7-12213',
-        });
+        _back();
       case 'The Awakening':
         _openChapter(1);
       case 'Forgotten Ruins':
@@ -526,17 +550,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         canPop: _page == 'home',
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
-          if (_page == 'challenge-play') {
-            unawaited(_leaveChallenge());
-          } else if (_page == 'challenge-room') {
-            _go('24-14562');
-          } else if (_page == 'story') {
-            unawaited(_advanceStory(skip: true));
-          } else if (_emailForm) {
-            _closeEmailForm();
-          } else {
-            _go('home');
-          }
+          _back();
         },
         child: Scaffold(
           body: DecoratedBox(
@@ -554,13 +568,41 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
                         onCancel: () {},
                       ),
                     )
-                  : _view(),
+                  : _withMenuExit(_view()),
             ),
           ),
         ),
       ),
     ),
   );
+
+  Widget _withMenuExit(Widget child) {
+    if (!const {'24-14544', '24-14302', '16-89'}.contains(_page)) return child;
+    return Center(
+      child: AspectRatio(
+        aspectRatio: 800 / 360,
+        child: Stack(
+          children: [
+            Positioned.fill(child: child),
+            Positioned(
+              top: 8,
+              right: 12,
+              child: TextButton.icon(
+                onPressed: () => _action('Menu'),
+                icon: const Icon(Icons.menu),
+                label: const Text('Menu'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(96, 48),
+                  backgroundColor: const Color(0xff172c23),
+                  foregroundColor: const Color(0xfffff1d2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _view() {
     if (_page == 'challenge-play' && _challengePlay != null) {
@@ -609,7 +651,11 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
               onContinue: vm.busy ? null : () => _go('game'),
               onMore: vm.busy ? null : () => _go('7-12213'),
             )
-          : FigmaScene(scene: '7-11079', onAction: _action);
+          : FigmaScene(
+              scene: '7-11079',
+              onAction: _action,
+              hidden: const {'PoC Overview'},
+            );
     }
     if (_playing) return _gameView();
     if (_page == '13-1219' && vm.audio != null) {
@@ -689,6 +735,12 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       scene: _page,
       onAction: _action,
       text: _sceneText(),
+      hidden: const {
+        'PoC Overview',
+        'Recovery examples',
+        'Preview ending',
+        'Try errors',
+      },
       badges: {
         if (chapterPicker)
           for (final level in vm.levels)

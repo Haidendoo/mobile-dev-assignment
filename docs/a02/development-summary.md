@@ -2,6 +2,15 @@
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Navigation and UX corrections
+
+Version 0.4.4 gives leaderboard states and the ranking picker a visible Menu
+exit, unifies UI and Android Back routing, pauses gameplay before leaving,
+and ignores late ranking/Challenge navigation after exit. A missing-room view
+has an exit, and the Create Challenge level selector fits long names. Prototype
+controls without implemented destinations are hidden. Analysis and all 92 host
+tests passed. [Mapping review and regression scope](navigation-audit.md)
+
 ## Hosted connection
 
 Version 0.4.3 builds against the supplied hosted Supabase project. Three migrations

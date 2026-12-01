@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.3 (build 7) targets Android 10 and later. The current candidate
+Forest Sokoban 0.4.4 (build 8) targets Android 10 and later. The current candidate
 uses the deployed hosted Supabase project. From the repository root in WSL:
 
 ```sh
@@ -155,8 +155,28 @@ The updated emulator app fetched the hosted L01 leaderboard and cached its empty
 response after fixture cleanup. It showed No scores yet with zero players and
 finishes. [Hosted leaderboard on the emulator](hosted-leaderboard-emulator.png)
 
-The latest signed release is 59,272,993 bytes. SHA-256:
+The 0.4.3 signed release was 59,272,993 bytes. SHA-256:
 `a7604740c18bd89f0a2cdfb26d1d6690b19dbd6bb9765bf14fa0a11dcf7644ca`.
 APK Signature Scheme v2 verification passed. The canonical output remains
 `app/build/app/outputs/flutter-apk/app-release.apk`. S21+ acceptance, hosted email
 delivery and physical release performance remain pending.
+
+
+## Navigation release 0.4.4 — 1 December 2026
+
+Leaderboard and picker have visible Menu exits in all states. UI and Android
+Back follow the same hierarchy; gameplay Back pauses before leaving. Ranking
+loads are invalidated after exit. Challenge restore cannot navigate into its
+puzzle after leaving the room. Missing room data has an exit and long puzzle
+names fit the Create dropdown. Unimplemented prototype menu/guide links are
+hidden. [Detailed UX findings and screen mapping](navigation-audit.md)
+
+Analysis passed and all 92 host tests passed. The configured debug and universal
+hosted release APKs built. The latest signed release is 59,076,429 bytes; SHA-256
+is `b0c5daad0937e079df5878615be79c32a64cd1312d420a02e81997ab8a008ea7`.
+APK Signature Scheme v2 verification passed. Hosted email and physical S21+
+acceptance remain pending.
+
+The debug update preserved the saved campaign, progress and score rows exactly.
+The emulator passed both ranking Menu exits and the picker → leaderboard → More
+Android Back path. Screenshots and verification scope are in the navigation audit.
