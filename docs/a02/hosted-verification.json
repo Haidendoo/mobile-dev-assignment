@@ -7,12 +7,17 @@
     "score write, duplicate retry, rankings, activity and personal-best isolation",
     "Challenge create, duplicate create, join and list",
     "Edge user auth, two verified solutions, draw and duplicate receipt",
+    "concurrent identical create and submission keep one immutable receipt",
+    "simultaneous player finalization produces a consistent draw",
+    "three concurrent join-versus-cancel rounds preserve exactly one outcome",
+    "expired new submission rejected while an accepted receipt still recovers",
     "removed only the new verification guests and their fixtures",
-    "public activity returned to its pre-test values"
+    "fixture cleanup completed without resetting real player activity"
   ],
   "migration_versions": [
     "20261118000100",
     "20261129000100",
     "20261129000200"
-  ]
+  ],
+  "verified_at": "2026-12-02T15:35:51.436520+00:00"
 }

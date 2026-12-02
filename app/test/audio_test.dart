@@ -11,6 +11,13 @@ import 'support.dart';
 class RecordingPlayer implements AndroidAudio {
   final mixes = <AudioMix>[];
   final events = <String>[];
+  final taps = <double>[];
+  @override
+  Future<void> uiTap(double volume) async {
+    taps.add(volume);
+    events.add('tap');
+  }
+
   @override
   Future<void> mix(AudioMix mix) async => mixes.add(mix);
   @override
@@ -81,4 +88,24 @@ void main() {
     await game.move(Direction.right);
     expect(player.events.last, 'win');
   });
+  test(
+    'UI clicks work during pause and respect SFX mute volume and foreground',
+    () async {
+      addTearDown(audio.dispose);
+      await audio.initialize();
+      audio.scene(0);
+      audio.uiTap();
+      expect(player.taps, [1.0]);
+      audio.foreground = false;
+      audio.uiTap();
+      expect(player.taps, [1.0]);
+      audio.foreground = true;
+      await audio.update(effects: false);
+      audio.uiTap();
+      expect(player.taps, [1.0]);
+      await audio.update(effects: true, effectsVolume: .4, music: false);
+      audio.uiTap();
+      expect(player.taps, [1.0, .4]);
+    },
+  );
 }

@@ -1,0 +1,9 @@
+{
+  "scope": "loopback PostgreSQL row locks and trusted finalizer",
+  "checks": [
+    "finalization rechecks the deadline after waiting for the room lock",
+    "join rechecks expiry after waiting and does not fill a late slot",
+    "an accepted receipt survives a lock wait crossing the deadline",
+    "removed only the deadline-test identities and fixtures"
+  ]
+}

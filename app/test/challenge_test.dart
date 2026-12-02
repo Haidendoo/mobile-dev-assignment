@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +32,314 @@ void main() {
     store = FailingChallengeStore(db.database);
   });
   tearDown(() => db.close());
+
+  test(
+    'an unfinished attempt becomes read-only when the room has expired',
+    () async {
+      final session = ChallengeSession(
+        'A',
+        (_, _) async => {},
+        (_) async => {},
+        () => true,
+      );
+      final vm = ChallengePlayViewModel(
+        store,
+        session,
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      await vm.initialize();
+      vm.resume();
+      await vm.move(Direction.up);
+      final attemptId = vm.attempt!.id;
+      vm.dispose();
+      await store.cacheRoom('A', {
+        'room_id': 'room',
+        'status': 'expired',
+        'outcome': 'no_winner',
+      });
+      final reopened = ChallengePlayViewModel(
+        store,
+        session,
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      addTearDown(reopened.dispose);
+      await reopened.initialize();
+      reopened.resume();
+      expect(reopened.paused, isTrue);
+      await reopened.move(Direction.down);
+      await reopened.restart();
+      expect(reopened.attempt!.id, attemptId);
+      expect(reopened.attempt!.steps, 1);
+      expect(reopened.actions, hasLength(1));
+    },
+  );
+
+  test(
+    'room outcome refresh preserves the receipt and survives offline reopening',
+    () async {
+      var offline = false;
+      final session = ChallengeSession(
+        'A',
+        (_, _) async {
+          if (offline) throw const SocketException('offline');
+          return {
+            'room_id': 'room',
+            'level_id': 'L01',
+            'level_version': 1,
+            'status': 'completed',
+            'outcome': 'draw',
+            'participants': [],
+          };
+        },
+        (payload) async => {
+          'submission_id': payload['submission_id'],
+          'status': 'accepted',
+          'verified_steps': 2,
+          'outcome': 'pending',
+        },
+        () => true,
+      );
+      final vm = ChallengePlayViewModel(
+        store,
+        session,
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      await vm.initialize();
+      vm.resume();
+      await vm.move(Direction.right);
+      await vm.move(Direction.right);
+      await vm.submit();
+      final receipt = Map<String, dynamic>.of(vm.receipt!);
+      expect(vm.outcome, 'pending');
+      await vm.refreshOutcome();
+      expect(vm.outcome, 'draw');
+      expect(vm.receipt, receipt);
+      expect(vm.state, 'synced');
+      offline = true;
+      await vm.refreshOutcome();
+      expect(vm.outcome, 'draw');
+      expect(vm.outcomeStale, isTrue);
+      expect(vm.error, contains('verified result is kept'));
+      vm.dispose();
+      final reopened = ChallengePlayViewModel(
+        store,
+        session,
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      addTearDown(reopened.dispose);
+      await reopened.initialize();
+      expect(reopened.outcome, 'draw');
+      expect(reopened.receipt, receipt);
+      expect(reopened.solved, isTrue);
+    },
+  );
+
+  test('outcome refresh ignores a response after the owner changes', () async {
+    var current = true;
+    final response = Completer<Map<String, dynamic>>();
+    final started = Completer<void>();
+    final session = ChallengeSession(
+      'A',
+      (_, _) {
+        started.complete();
+        return response.future;
+      },
+      (payload) async => {
+        'submission_id': payload['submission_id'],
+        'status': 'accepted',
+        'verified_steps': 2,
+        'outcome': 'pending',
+      },
+      () => current,
+    );
+    final vm = ChallengePlayViewModel(
+      store,
+      session,
+      'room',
+      testLevels().first,
+      automaticTimer: false,
+    );
+    addTearDown(vm.dispose);
+    await vm.initialize();
+    vm.resume();
+    await vm.move(Direction.right);
+    await vm.move(Direction.right);
+    await vm.submit();
+    final pending = vm.refreshOutcome();
+    await started.future;
+    current = false;
+    response.complete({
+      'room_id': 'room',
+      'level_id': 'L01',
+      'level_version': 1,
+      'outcome': 'draw',
+    });
+    await pending;
+    expect(vm.outcome, 'pending');
+    expect(await store.read(store.roomKey('A', 'room')), isNull);
+    expect(vm.state, 'synced');
+  });
+
+  test('room list survives offline reopening with loaded pages and owner isolation', () async {
+    var offline = false;
+    final session = ChallengeSession(
+      'A',
+      (name, payload) async {
+        if (offline) throw const SocketException('offline');
+        return {
+          'rooms': [
+            {
+              'room_id': payload['p_cursor'] == null ? 'first' : 'second',
+              'status': 'active',
+            },
+          ],
+          'next_cursor': payload['p_cursor'] == null ? 'page-two' : null,
+        };
+      },
+      (_) async => {},
+      () => true,
+    );
+    Future<ChallengeSession?> open({required bool allowGuest}) async => session;
+    final vm = ChallengeViewModel(store, open);
+    await vm.refresh();
+    await vm.refresh(more: true);
+    expect(vm.rooms.map((r) => r['room_id']), ['first', 'second']);
+    vm.dispose();
+    offline = true;
+    final reopened = ChallengeViewModel(store, open);
+    addTearDown(reopened.dispose);
+    await reopened.refresh();
+    expect(reopened.rooms.map((r) => r['room_id']), ['first', 'second']);
+    expect(reopened.stale, isTrue);
+    expect(reopened.nextCursor, isNull);
+    expect(await store.cachedRooms('B'), isEmpty);
+    // Summaries are not full room snapshots and must never overwrite them.
+    expect(await store.read(store.roomKey('A', 'first')), isNull);
+  });
+
+  test(
+    'late session initialization cannot repopulate a cleared account',
+    () async {
+      final gate = Completer<ChallengeSession?>();
+      final vm = ChallengeViewModel(
+        store,
+        ({required allowGuest}) => gate.future,
+      );
+      addTearDown(vm.dispose);
+      final pending = vm.refresh();
+      vm.accountChanged();
+      gate.complete(
+        ChallengeSession(
+          'A',
+          (_, _) async => {
+            'rooms': [
+              {'room_id': 'private-A'},
+            ],
+            'next_cursor': null,
+          },
+          (_) async => {},
+          () => true,
+        ),
+      );
+      await pending;
+      expect(vm.owner, isNull);
+      expect(vm.rooms, isEmpty);
+      expect(vm.error, isNull);
+      expect(vm.busy, isFalse);
+    },
+  );
+
+  test(
+    'old create response cannot select a room or clear a newer busy operation',
+    () async {
+      final oldAck = Completer<Map<String, dynamic>>();
+      final newAck = Completer<Map<String, dynamic>>();
+      final oldStarted = Completer<void>();
+      final newStarted = Completer<void>();
+      var owner = 'A';
+      Future<ChallengeSession?> open({required bool allowGuest}) async {
+        final captured = owner;
+        return ChallengeSession(
+          captured,
+          (name, _) async {
+            if (name == 'create_challenge') {
+              if (captured == 'A') {
+                oldStarted.complete();
+                return oldAck.future;
+              }
+              newStarted.complete();
+              return newAck.future;
+            }
+            return {
+              'room_id': 'room-B',
+              'status': 'waiting',
+              'participants': [],
+            };
+          },
+          (_) async => {},
+          () => true,
+        );
+      }
+
+      final vm = ChallengeViewModel(store, open);
+      addTearDown(vm.dispose);
+      final first = vm.create(testLevels().first);
+      await oldStarted.future;
+      vm.accountChanged();
+      owner = 'B';
+      final second = vm.create(testLevels().first);
+      await newStarted.future;
+      oldAck.complete({'room_id': 'room-A'});
+      expect(await first, isFalse);
+      expect(vm.busy, isTrue);
+      expect(vm.room, isNull);
+      expect(vm.error, isNull);
+      newAck.complete({'room_id': 'room-B'});
+      expect(await second, isTrue);
+      expect(vm.room!['room_id'], 'room-B');
+      expect(vm.busy, isFalse);
+      expect(await store.cachedRooms('A'), isEmpty);
+    },
+  );
+
+  test('known backend failures give actionable player messages', () {
+    expect(challengeFailureMessage('ROOM_FULL'), contains('already joined'));
+    expect(challengeFailureMessage('RATE_LIMITED'), contains('Wait a minute'));
+    expect(
+      challengeFailureMessage('SUBMISSION_TOO_LATE'),
+      contains('deadline'),
+    );
+  });
+
+  test('opening a room updates its list summary without dropping other cached pages', () async {
+    await store.cacheRooms('A', [
+      {'room_id': 'first', 'status': 'waiting', 'created_at': '2026-12-01'},
+      {'room_id': 'second', 'status': 'active'},
+    ]);
+    await store.cacheRoom('A', {
+      'room_id': 'first',
+      'status': 'completed',
+      'participants': [],
+      'outcome': 'draw',
+    });
+    final rooms = await store.cachedRooms('A');
+    expect(rooms, hasLength(2));
+    expect(rooms.first['status'], 'completed');
+    expect(rooms.first['created_at'], '2026-12-01');
+    expect(rooms.first.containsKey('participants'), isFalse);
+    expect(
+      (await store.read(store.roomKey('A', 'first')))!['participants'],
+      isEmpty,
+    );
+  });
 
   test(
     'paused challenge checkpoints do not toggle controls or write storage',

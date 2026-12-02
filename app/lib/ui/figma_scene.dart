@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -43,7 +45,8 @@ class _FigmaSceneState extends State<FigmaScene> {
   void _collectLabels(Map<String, dynamic> n) {
     if (_isControl(n)) {
       _labels.add(n['name'] as String);
-      if (widget.labels[n['id']] ?? widget.labels[n['name']] case final label?) {
+      if (widget.labels[n['id']] ?? widget.labels[n['name']]
+          case final label?) {
         _labels.add(label);
       }
     }
@@ -54,6 +57,16 @@ class _FigmaSceneState extends State<FigmaScene> {
 
   bool _isControl(Map<String, dynamic> n) =>
       n['tag'] == 'a' || n['tag'] == 'button' || n['name'] == 'Undo';
+
+  String? _forestAsset(Map<String, dynamic> node, [bool forest = false]) {
+    final inside = forest || node['name'] == 'Forest illustration';
+    if (inside && node['asset'] is String) return node['asset'] as String;
+    for (final child in node['children'] as List) {
+      final asset = _forestAsset(child as Map<String, dynamic>, inside);
+      if (asset != null) return asset;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,27 +79,39 @@ class _FigmaSceneState extends State<FigmaScene> {
           constraints.maxWidth / 800,
           constraints.maxHeight / 360,
         );
-        return Center(
-          child: SizedBox(
-            width: 800 * scale,
-            height: 360 * scale,
-            child: FittedBox(
+        final forest = widget.dialogOnly ? null : _forestAsset(root);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            if (forest != null)
+              Positioned.fill(
+                child: ExcludeSemantics(
+                  child: SvgPicture.asset(forest, fit: BoxFit.cover),
+                ),
+              ),
+            Center(
               child: SizedBox(
-                width: 800,
-                height: 360,
-                child: widget.dialogOnly
-                    ? Stack(
-                        children: [
-                          const Positioned.fill(
-                            child: ColoredBox(color: Color(0xC7091711)),
-                          ),
-                          _layer(context, _findDialog(root)!, scale),
-                        ],
-                      )
-                    : _content(context, root, scale),
+                width: 800 * scale,
+                height: 360 * scale,
+                child: FittedBox(
+                  child: SizedBox(
+                    width: 800,
+                    height: 360,
+                    child: widget.dialogOnly
+                        ? Stack(
+                            children: [
+                              const Positioned.fill(
+                                child: ColoredBox(color: Color(0xC7091711)),
+                              ),
+                              _layer(context, _findDialog(root)!, scale),
+                            ],
+                          )
+                        : _content(context, root, scale),
+                  ),
+                ),
               ),
             ),
-          ),
+          ],
         );
       },
     );
@@ -130,10 +155,16 @@ class _FigmaSceneState extends State<FigmaScene> {
         button: true,
         enabled: active,
         excludeSemantics: true,
-        onTap: active ? () => widget.onAction(name) : null,
+        onTap: UiFeedback.wrap(
+          context,
+          active ? () => widget.onAction(name) : null,
+        ),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: active ? () => widget.onAction(name) : null,
+          onTap: UiFeedback.wrap(
+            context,
+            active ? () => widget.onAction(name) : null,
+          ),
           child: Center(
             child: SizedBox(width: w, height: h, child: content),
           ),

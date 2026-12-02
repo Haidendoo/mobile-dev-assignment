@@ -97,3 +97,23 @@ Challenge deadline-race stress tests and remote CI verification remain pending.
 This navigation fix does not mark the entire A02 submission accepted.
 
 AI assisted with the audit, fixes, regression tests and documentation.
+
+
+## Physical-device follow-up — 2 December 2026
+
+The 0.4.8 candidate keeps the reviewed routes and replaces the campaign stage
+with a maximally fitted centered square-cell map below a top toolbar. Swipes
+work outside the map, excluding the toolbar. Level clear appears over the same
+completed board; pending chapter story waits for a result action. Analysis and
+106 host tests passed. [Physical-device feedback and acceptance](s21-acceptance.md)
+records which checks were observed and which remain pending.
+
+
+## Challenge result review — 0.4.10, 2 December 2026
+
+Challenge puzzle → Verify result → Refresh result now shows the latest room
+outcome without modifying the original verified receipt. Back to room refreshes
+the selected room; Review saved attempt restores its cached final outcome.
+Closed unfinished attempts expose a read-only view and Back to room. The shared
+square-map stage accepts margin swipes and separates top-toolbar gestures.
+[Tests and physical walkthrough scope](challenge-acceptance.md)

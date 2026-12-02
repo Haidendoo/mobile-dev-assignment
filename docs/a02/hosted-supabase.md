@@ -1,4 +1,4 @@
-# Hosted Supabase deployment — 1 December 2026
+# Hosted Supabase deployment — updated 2 December 2026
 
 The game project is `wziodugphdkdqphedwfa`, hosted in `ap-northeast-1`.
 Its API endpoint is `https://wziodugphdkdqphedwfa.supabase.co`.
@@ -96,7 +96,21 @@ hosted L01 result and displayed No scores yet, Players: 0 and Finishes: 0 after
 the test fixtures had been removed. The empty response was stored in its ranking
 cache. [Emulator screenshot](hosted-leaderboard-emulator.png)
 
+## Online hardening verification — 2 December 2026
+
+The expanded verifier passed all 11 live checks, including concurrent duplicate
+create and submit, simultaneous two-player finalization, three Join/Cancel races,
+late-new-result rejection and accepted-receipt recovery after expiry. Test guests
+and their records were removed while the real S21+ account's scores were retained.
+No new migration or function deployment was needed for these existing contracts.
+The current result is in [hosted-verification.json](hosted-verification.json).
+[App changes and physical observations](online-hardening.md)
+
 ## Email delivery still pending
+
+The user requested setup instructions on 2 December. [SMTP setup guide](smtp-setup.md)
+provides a Gmail/app-password path for the course demo and the exact OTP templates.
+No SMTP credential has been supplied or applied.
 
 The project has no custom SMTP provider. Supabase rejected the custom OTP email
 templates with `entitlement_required`: template editing is unavailable on this

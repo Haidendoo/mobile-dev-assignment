@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.4 (build 8) targets Android 10 and later. The current candidate
+Forest Sokoban 0.4.10 (build 14) targets Android 10 and later. The current candidate
 uses the deployed hosted Supabase project. From the repository root in WSL:
 
 ```sh
@@ -172,7 +172,7 @@ names fit the Create dropdown. Unimplemented prototype menu/guide links are
 hidden. [Detailed UX findings and screen mapping](navigation-audit.md)
 
 Analysis passed and all 92 host tests passed. The configured debug and universal
-hosted release APKs built. The latest signed release is 59,076,429 bytes; SHA-256
+hosted release APKs built. The 0.4.4 signed release was 59,076,429 bytes; SHA-256
 is `b0c5daad0937e079df5878615be79c32a64cd1312d420a02e81997ab8a008ea7`.
 APK Signature Scheme v2 verification passed. Hosted email and physical S21+
 acceptance remain pending.
@@ -180,3 +180,114 @@ acceptance remain pending.
 The debug update preserved the saved campaign, progress and score rows exactly.
 The emulator passed both ranking Menu exits and the picker → leaderboard → More
 Android Back path. Screenshots and verification scope are in the navigation audit.
+
+
+## S21+ UX release 0.4.6 — 2 December 2026
+
+Physical feedback prompted immersive Android presentation, background artwork
+extending to the viewport edges and consistent button SFX, including saved Home,
+Material controls, dialogs and Resume while gameplay audio is paused. The menu
+click sample was normalized without clipping. Saved audio settings remain honored.
+
+The user's clarification required enlarging the rendered map itself. Campaign
+now uses the available landscape height for its square-cell board, with steps,
+time, goals and fixed 48 dp controls in a compact right column. Existing chapter
+art and live sprites are retained. The first 0.4.5 change only expanded the swipe
+surface; 0.4.6 also changes the actual board layout. [Physical-device record](s21-acceptance.md)
+
+Analysis passed and all 102 host tests passed. Six layout cases check actual grid
+height above 80% of the viewport, square cells and non-overlapping controls for
+L01/L06/L10 at 640×360 and 853×384 with 1.3x text. Other new checks cover scenery
+swipes, single move dispatch, disabled/paused controls, and click mute/volume and
+foreground behavior.
+
+The signed universal hosted APK is 59,289,709 bytes, SHA-256
+`7c6f9dc3c9d11d6b622d60b5f5e0739f2e76b3b444e2244379dce8fe21da3cf2`.
+Signature verification passed. It was installed on the S21+ as an update without
+uninstalling or clearing data. Physical map/touch/listening retest is in progress;
+host tests are not substituted for that acceptance.
+
+Immersive bars use the Android window insets controller with transient system
+navigation available by edge swipe. See [Android immersive-mode guidance](https://developer.android.com/develop/ui/views/layout/immersive).
+
+
+## Full-width stage and completion flow 0.4.7 — 2 December 2026
+
+The user explicitly selected a complete map stretched horizontally, with controls
+and level information above it. The side rail from 0.4.6 was not accepted. The
+current stage has a top toolbar and a map filling the width below it. Cell
+positions and floor/wall tiles use independent horizontal and vertical dimensions;
+player, crate and goal sprites keep their original aspect ratios. No camera or
+cropped rows are introduced. Gameplay rules, board versions and saves are unchanged.
+
+The board now remains mounted when winning. After the final push settles for
+300 ms, a result card fades and scales in over that same completed board for
+200 ms. Reduced motion skips the delay and reveal animation. Timer and score are
+committed/frozen immediately as before. Result actions are unavailable during the
+reveal. The score-publication row reserves a fixed height to avoid shifting the
+card when upload status changes. Chapter outro/ending waits for the player's
+result action instead of replacing Level clear automatically.
+
+Analysis and 104 host tests passed. Coverage checks full grid width, every row
+remaining visible, top controls, sprite proportions, in-place result geometry,
+replay, reduced-motion behavior, stable card size across publication updates and
+explicit progression to outro/ending. Physical S21+ review remains in progress.
+
+
+## Centered square-cell stage 0.4.8 — 2 December 2026
+
+The user rejected the horizontally stretched map. The final candidate restores
+square cells and centers the complete board below a compact 56 dp toolbar.
+The grid uses the largest cell size fitting both available dimensions, with
+8 dp outer spacing. No rows or columns are cropped. Swipes across both empty
+side margins and the board dispatch one move; toolbar gestures and paused or
+completed gameplay do not move the player. The existing chapter art, sprites,
+immersive display, button feedback and in-place Level clear reveal are retained.
+
+Analysis passed and all 106 host tests passed. Eight geometry cases cover
+L01/L06/L08/L10 at 640×360 and 853×384 with 1.3x text, checking equal cell sides,
+center alignment, maximum fitting size, sprite proportions and control bounds.
+The gesture test explicitly starts outside the map on both sides and verifies
+that toolbar swipes and paused swipes leave the board unchanged. Physical
+acceptance remains distinct from these automated checks.
+
+
+The signed universal hosted 0.4.8 APK is 59,306,093 bytes. SHA-256:
+`21b8259928dadd0959f98de26f926735635821ae1d4df4402f7b9455176d1fcb`.
+APK Signature Scheme v2 verification passed. The previous release sections are
+historical; use the current candidate for the next physical acceptance run.
+
+
+## Online recovery release 0.4.9 — 2 December 2026
+
+My Rooms now saves the loaded list and pages per owner, including rooms that
+have never been opened. Individual room snapshots remain separate and update
+their list summaries. Offline fallback removes the live pagination cursor.
+Account changes invalidate pending session initialization, room selection and
+create/join/cancel callbacks; an old operation cannot clear the busy state of a
+new account's request. Server errors now explain the next useful player action.
+
+Public rankings wait at most one second for pending publication before reading
+the server independently. The main read shares a ten-second budget including
+that grace period; timeout returns to the version-specific cache. Optional
+activity/personal-best reads also have bounded waits. Uploads continue with their
+original owner and submission IDs. Refresh fetches scores published afterward.
+
+Analysis and all 113 host tests passed. The signed universal hosted APK is
+59,306,097 bytes. SHA-256:
+`d21acf2787e82d4c997ba4b7d29b94c63e8ad8e6ee769f7090df158be4434c94`.
+APK Signature Scheme v2 verification passed. [Online evidence](online-hardening.md)
+
+
+## Challenge result release 0.4.10 — 2 December 2026
+
+The result view can refresh the latest room outcome without mutating or resending
+its accepted receipt. Back/Review paths preserve the result, closed unfinished
+attempts are read-only, and Challenge uses the approved campaign square-map stage
+with top controls and external swipes. Analysis and all 118 host tests passed.
+Four additional loopback row-lock/deadline/cleanup checks passed.
+
+The signed universal hosted APK is 59,388,017 bytes. SHA-256:
+`d45d9e2306ba263beb9e8517d8533fc96e99e6c83fb8a871d72888a9696198e3`.
+APK Signature Scheme v2 verification passed.
+[Challenge acceptance record](challenge-acceptance.md)

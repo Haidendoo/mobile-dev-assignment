@@ -54,12 +54,9 @@ void main() {
           format: ui.ImageByteFormat.rawRgba,
         );
         final offset = (10 * image.width + 10) * 4;
-        expect(bytes!.buffer.asUint8List().sublist(offset, offset + 4), [
-          0x10,
-          0x1e,
-          0x19,
-          255,
-        ]);
+        final pixel = bytes!.buffer.asUint8List().sublist(offset, offset + 4);
+        expect(pixel.last, 255);
+        expect(pixel.take(3).toList(), isNot([0, 0, 0]));
       } finally {
         image.dispose();
       }

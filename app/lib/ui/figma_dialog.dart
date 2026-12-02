@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'dart:ui' as ui;
@@ -58,9 +60,9 @@ class FigmaDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _button(action, onConfirm, true),
+                _button(context, action, onConfirm, true),
                 const SizedBox(height: 12),
-                _button(cancelLabel, onCancel, false),
+                _button(context, cancelLabel, onCancel, false),
               ],
             ),
           ),
@@ -69,10 +71,15 @@ class FigmaDialog extends StatelessWidget {
     ),
   );
 
-  Widget _button(String label, VoidCallback action, bool primary) => SizedBox(
+  Widget _button(
+    BuildContext context,
+    String label,
+    VoidCallback action,
+    bool primary,
+  ) => SizedBox(
     height: 48,
     child: TextButton(
-      onPressed: enabled ? action : null,
+      onPressed: UiFeedback.wrap(context, enabled ? action : null),
       style: TextButton.styleFrom(
         alignment: Alignment.centerLeft,
         backgroundColor: Color(primary ? 0xffeacb80 : 0xff243d31),

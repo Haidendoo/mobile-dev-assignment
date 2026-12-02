@@ -28,6 +28,8 @@ class ChallengePlayViewModel extends ChangeNotifier {
   List<Map<String, dynamic>> actions = [];
   String state = 'playing';
   Map<String, dynamic>? receipt;
+  Map<String, dynamic>? latestRoom;
+  bool outcomeStale = true;
   bool paused = true, busy = false, disposed = false;
   String? error;
   final Stopwatch _clock = Stopwatch();
@@ -35,7 +37,19 @@ class ChallengePlayViewModel extends ChangeNotifier {
   int _base = 0;
   Future<void>? _pending;
   bool get solved => attempt != null && level.solved(attempt!.board);
+  bool get roomClosed => const {
+    'completed',
+    'expired',
+    'canceled',
+  }.contains(latestRoom?['status']);
   int get elapsedMs => _base + _clock.elapsedMilliseconds;
+  String get outcome {
+    final latest = latestRoom?['outcome'] as String?;
+    return latest != null && latest != 'pending'
+        ? latest
+        : receipt?['outcome'] as String? ?? 'pending';
+  }
+
   String get _key => repository.attemptKey(session.owner, roomId);
 
   Future<void> initialize() => _run(() async {
@@ -68,6 +82,15 @@ class ChallengePlayViewModel extends ChangeNotifier {
     _base = saved?['elapsed_ms'] as int? ?? 0;
     state = saved?['state'] as String? ?? 'playing';
     receipt = saved?['receipt'] as Map<String, dynamic>?;
+    try {
+      latestRoom = await repository.read(
+        repository.roomKey(session.owner, roomId),
+      );
+    } catch (_) {
+      // A damaged optional room cache must not hide a valid saved attempt.
+      latestRoom = null;
+    }
+    session.check();
     error = saved?['error'] as String?;
     paused = true;
     await _save(restored, trace, state);
@@ -80,7 +103,13 @@ class ChallengePlayViewModel extends ChangeNotifier {
   Future<void> undo() => _change({'type': 'undo'});
 
   Future<void> _change(Map<String, dynamic> action) => _run(() async {
-    if (paused || solved || attempt == null || state != 'playing') return;
+    if (paused ||
+        solved ||
+        roomClosed ||
+        attempt == null ||
+        state != 'playing') {
+      return;
+    }
     session.check();
     if (actions.length >= 5000) {
       await pauseClock();
@@ -147,7 +176,12 @@ class ChallengePlayViewModel extends ChangeNotifier {
   });
 
   void resume() {
-    if (disposed || busy || solved || attempt == null || !session.isCurrent()) {
+    if (disposed ||
+        busy ||
+        solved ||
+        roomClosed ||
+        attempt == null ||
+        !session.isCurrent()) {
       return;
     }
     paused = false;
@@ -179,7 +213,7 @@ class ChallengePlayViewModel extends ChangeNotifier {
 
   Future<void> restart() => _run(() async {
     session.check();
-    if (state == 'synced' || state == 'pending') return;
+    if (roomClosed || state == 'synced' || state == 'pending') return;
     final fresh = Attempt.start(level, const Uuid().v4());
     await repository.write(_key, {
       'attempt_id': fresh.id,
@@ -233,11 +267,13 @@ class ChallengePlayViewModel extends ChangeNotifier {
       });
       session.check();
       receipt = response;
+      latestRoom = null;
+      outcomeStale = false;
       state = 'synced';
       error = null;
     } on ChallengeFailure catch (failure) {
       session.check();
-      error = failure.code.replaceAll('_', ' ');
+      error = challengeFailureMessage(failure.code);
       if (failure.permanent) {
         await repository.write(_key, {
           'attempt_id': attempt!.id,
@@ -255,6 +291,31 @@ class ChallengePlayViewModel extends ChangeNotifier {
     } catch (_) {
       error =
           'Verification pending. Reconnect and retry with this saved result.';
+    }
+  });
+
+  Future<void> refreshOutcome() => _run(() async {
+    if (state != 'synced') return;
+    session.check();
+    try {
+      final snapshot = await session.call('get_challenge_status', {
+        'p_room_id': roomId,
+      });
+      session.check();
+      if (snapshot['room_id'] != roomId ||
+          snapshot['level_id'] != level.id ||
+          snapshot['level_version'] != level.version) {
+        throw const FormatException('Unexpected room status');
+      }
+      await repository.cacheRoom(session.owner, snapshot);
+      session.check();
+      latestRoom = snapshot;
+      outcomeStale = false;
+      error = null;
+    } catch (_) {
+      session.check();
+      outcomeStale = true;
+      error = 'Could not refresh the room. Your verified result is kept. Try again when connected.';
     }
   });
 

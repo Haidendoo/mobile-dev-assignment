@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../viewmodels/story_view_model.dart';
@@ -130,7 +132,10 @@ class StoryArchive extends StatelessWidget {
                       trailing: Icon(
                         available ? Icons.play_arrow : Icons.lock_outline,
                       ),
-                      onTap: available ? () => onReplay(scene.id) : null,
+                      onTap: UiFeedback.wrap(
+                        context,
+                        available ? () => onReplay(scene.id) : null,
+                      ),
                     );
                   },
                 ),

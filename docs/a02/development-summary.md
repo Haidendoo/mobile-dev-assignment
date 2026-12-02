@@ -3,10 +3,38 @@
 The user confirmed the emulator listening test on 2 December. Menu music was
 already active in Android but the emulator had been launched with `-no-audio`.
 Restarting with host audio enabled resolved the reported silence; saved audio
-preferences were preserved. The app remains 0.4.4+8 and the APK is unchanged.
+preferences were preserved. At that audio checkpoint the app remained 0.4.4+8 and its APK was unchanged.
 [Current checkpoint and remaining work](checkpoint.md)
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
+
+## Challenge result and deadline follow-up
+
+Version 0.4.10 adds Refresh result using the current room snapshot while retaining
+the accepted receipt. It restores cached final outcomes, makes closed unfinished
+attempts read-only and shares the approved centered square-map controls. All 118
+host tests and four local deadline/cleanup checks passed.
+[Physical walkthrough and remaining scope](challenge-acceptance.md)
+
+## Online recovery follow-up
+
+Version 0.4.9 adds durable per-account My Rooms pages, guards delayed session/room
+responses across account changes and bounds ranking waits while score publication
+continues. Analysis and 113 host tests passed. On S21+, Wi-Fi enabled real hosted
+publication and L01 personal best displayed 2 steps / 2.423 seconds.
+[Detailed scope and remaining checks](online-hardening.md)
+
+## Physical-device UX follow-up
+
+The S21+ release reached Home offline and the user completed campaign levels
+without network access. Physical feedback identified letterboxing, a small map
+and inconsistent button sounds. Immersive display and shared SFX are implemented.
+The latest user decision rejects horizontal stretching and restores square cells.
+Version 0.4.8 centers the largest complete map below a compact top toolbar, with
+movement swipes accepted on both side margins outside the map. Victory results
+remain above the completed board with an animated reveal; story progression
+waits for the result action. Analysis and 106 host tests pass.
+[Device evidence and remaining acceptance](s21-acceptance.md)
 
 ## Navigation and UX corrections
 

@@ -1,28 +1,55 @@
 # Current checkpoint — 2 December 2026
 
-Current app: **0.4.4+8**, branch `feat/campaign-score-backend`. Analysis and all
-**92 host tests passed**. The hosted database and Edge verifier are deployed;
-scores and a two-user verified Challenge passed real HTTPS checks. Navigation
-Menu exits and Android Back paths passed on the emulator without changing the
-saved campaign or scores. [Navigation audit](navigation-audit.md)
+Current app: **0.4.10+14**, branch `feat/campaign-score-backend`. Analysis and all
+**118 host tests passed**. The hosted database and Edge verifier remain deployed;
+scores and a two-user verified Challenge passed real HTTPS checks. Custom SMTP,
+hosted OTP delivery and full submission acceptance remain pending.
 
-The missing menu audio was traced to the emulator's `-no-audio` launch flag.
-It was reopened with host audio enabled. Android reported active Home music,
-and the user confirmed the listening test succeeded on 2 December. No app-code
-or APK change was needed for this environment correction. Preserve the saved
-audio preferences; menus reuse The Awakening theme.
+The latest S21+ feedback restores square map cells after the user rejected the
+horizontal-stretch iteration. The complete map is centered below a compact top
+toolbar and uses the largest fitting square-cell size. Both side margins accept
+movement swipes; toolbar gestures and paused gameplay do not move the player.
+Level clear reveals above the same completed board after push feedback, and
+chapter story waits for a result action. Immersive fullscreen and shared button
+SFX remain in place. [Physical-device record](s21-acceptance.md)
 
-The current signed hosted APK is
-`app/build/app/outputs/flutter-apk/app-release.apk` (59,076,429 bytes), SHA-256
-`b0c5daad0937e079df5878615be79c32a64cd1312d420a02e81997ab8a008ea7`.
-Its signature was verified. Rebuild from `app` using
+Online follow-up: 0.4.9 persists My Rooms pages per owner, invalidates delayed
+account/room callbacks and bounds ranking waits while publication continues.
+S21+ Wi-Fi was enabled; its hosted L01 best displayed 2 steps / 2.423 seconds.
+All 11 expanded hosted checks passed, including concurrent submissions, three
+Join/Cancel races and expiry recovery; temporary fixtures were removed.
+[Online recovery and verification](online-hardening.md)
+
+Challenge follow-up: 0.4.10 refreshes room outcomes independently from accepted
+receipts, restores cached final results, makes closed unfinished attempts read-only
+and shares campaign's approved square-map controls. Four isolated local
+row-lock/deadline/cleanup checks passed. The actual S21+ APK created an L01 room
+and a separate hosted HTTP participant joined. The phone verified its two-step
+solution, refreshed pending to draw after the partner submitted, and restored
+the saved verified draw after process restart. A second Android device and
+physical offline/reconnect acceptance remain pending. [Challenge evidence](challenge-acceptance.md)
+
+The signed hosted APK is
+`app/build/app/outputs/flutter-apk/app-release.apk` (59,388,017 bytes), SHA-256
+`d45d9e2306ba263beb9e8517d8533fc96e99e6c83fb8a871d72888a9696198e3`.
+APK Signature Scheme v2 verification passed. The 0.4.10 update installed on S21+
+without clearing data; hosted identity, the test room and campaign data were kept. Rebuild from `app` using
 `flutter build apk --release --dart-define-from-file=config/supabase.hosted.json`.
-Keep the existing private signing files outside Git.
+Keep package resolution enabled and preserve the private signing files outside Git.
 
-Next work: custom SMTP and real hosted OTP delivery, complete release acceptance
-on the Samsung S21+, startup/performance and accessibility checks, two-device
-Challenges and deadline-race tests, remote CI and final submission evidence.
-The hosted build can be tested without starting the local Docker stack.
+Initial physical evidence includes first-launch Home offline on 0.4.4 and user
+wins on L02 and L08 without network. The user provisionally accepted the 0.4.8 square centered map. Full
+visual/touch/listening acceptance remains separate from host tests.
+[Navigation routes and regression scope](navigation-audit.md)
+
+The user requested SMTP setup guidance; [smtp-setup.md](smtp-setup.md) records
+the sender fields and OTP-template steps. Credentials and real-inbox testing are
+still pending.
+
+Next work: complete release acceptance on the Samsung S21+, startup/performance
+and accessibility checks, custom SMTP and hosted OTP, two-device Challenges and
+deadline races, remote CI and final submission evidence. The hosted build can be
+tested without starting the local Docker stack.
 
 ## Historical shutdown checkpoint — 29 November 2026
 

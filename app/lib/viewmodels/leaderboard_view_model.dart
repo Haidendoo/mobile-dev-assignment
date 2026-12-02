@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -5,8 +6,13 @@ import 'package:flutter/foundation.dart';
 import '../data/leaderboard_repository.dart';
 
 class LeaderboardViewModel extends ChangeNotifier {
-  LeaderboardViewModel(this.repository);
+  LeaderboardViewModel(
+    this.repository, {
+    this.publicationGrace = const Duration(seconds: 1),
+    this.requestDeadline = const Duration(seconds: 10),
+  });
   final LeaderboardRepository repository;
+  final Duration publicationGrace, requestDeadline;
   int _request = 0;
   String status = 'Loading';
   Leaderboard? board;
@@ -18,7 +24,9 @@ class LeaderboardViewModel extends ChangeNotifier {
 
   Future<void> _loadActivity(int request, String level, int version) async {
     try {
-      final value = await repository.activity(level, version);
+      final value = await repository
+          .activity(level, version)
+          .timeout(requestDeadline);
       if (request == _request) activity = value;
     } catch (_) {
       if (request == _request) statsUnavailable = true;
@@ -27,7 +35,9 @@ class LeaderboardViewModel extends ChangeNotifier {
 
   Future<void> _loadPersonal(int request, String level, int version) async {
     try {
-      final value = await repository.personalBest(level, version);
+      final value = await repository
+          .personalBest(level, version)
+          .timeout(requestDeadline);
       if (request == _request) personalBest = value;
     } catch (_) {
       if (request == _request) personalUnavailable = true;
@@ -48,10 +58,22 @@ class LeaderboardViewModel extends ChangeNotifier {
     insightsLoading = false;
     status = 'Loading';
     notifyListeners();
+    final clock = Stopwatch()..start();
     try {
-      if (afterPublish != null) await afterPublish();
+      // A long offline outbox must not block a public read indefinitely.
+      // Publication continues independently and keeps its original UUIDs.
+      if (afterPublish != null) {
+        try {
+          await afterPublish().timeout(publicationGrace);
+        } catch (_) {
+          // Rankings remain readable when score publication is unavailable.
+        }
+      }
       if (request != _request) return;
-      final fresh = await repository.refresh(level, version);
+      final remaining = requestDeadline - clock.elapsed;
+      final fresh = await repository
+          .refresh(level, version)
+          .timeout(remaining.isNegative ? Duration.zero : remaining);
       if (request != _request) return;
       board = fresh;
       status = fresh.entries.isEmpty ? 'No scores yet' : 'Leaderboard';

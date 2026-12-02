@@ -15,11 +15,14 @@ class FigmaBoard extends StatefulWidget {
     required this.board,
     required this.onMove,
     this.animate = true,
+    this.handleGestures = true,
+    this.padding = 7,
   });
   final Level level;
   final Board board;
   final void Function(Direction) onMove;
-  final bool animate;
+  final bool animate, handleGestures;
+  final double padding;
   static const slideDuration = Duration(milliseconds: 170);
   static const feedbackDuration = Duration(milliseconds: 280);
   @override
@@ -124,16 +127,20 @@ class _FigmaBoardState extends State<FigmaBoard>
     child: GestureDetector(
       key: const ValueKey('puzzle-swipe'),
       behavior: HitTestBehavior.opaque,
-      onPanStart: (_) => _gesture = Offset.zero,
-      onPanUpdate: (details) => _gesture += details.delta,
-      onPanEnd: (_) {
-        if (_gesture.distance < 20) return;
-        widget.onMove(
-          _gesture.dx.abs() > _gesture.dy.abs()
-              ? (_gesture.dx > 0 ? Direction.right : Direction.left)
-              : (_gesture.dy > 0 ? Direction.down : Direction.up),
-        );
-      },
+      onPanStart: widget.handleGestures ? (_) => _gesture = Offset.zero : null,
+      onPanUpdate: widget.handleGestures
+          ? (details) => _gesture += details.delta
+          : null,
+      onPanEnd: widget.handleGestures
+          ? (_) {
+              if (_gesture.distance < 20) return;
+              widget.onMove(
+                _gesture.dx.abs() > _gesture.dy.abs()
+                    ? (_gesture.dx > 0 ? Direction.right : Direction.left)
+                    : (_gesture.dy > 0 ? Direction.down : Direction.up),
+              );
+            }
+          : null,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: Color(
@@ -147,7 +154,7 @@ class _FigmaBoardState extends State<FigmaBoard>
           borderRadius: BorderRadius.circular(7.5),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(7),
+          padding: EdgeInsets.all(widget.padding),
           child: LayoutBuilder(
             builder: (context, constraints) {
               final cell = math.min(
@@ -156,6 +163,7 @@ class _FigmaBoardState extends State<FigmaBoard>
               );
               return Center(
                 child: SizedBox(
+                  key: const ValueKey('rendered-board-grid'),
                   width: cell * level.width,
                   height: cell * level.height,
                   child: Stack(
@@ -273,8 +281,8 @@ class _FigmaBoardState extends State<FigmaBoard>
                         level.goals.contains,
                       ))
                         Positioned(
-                          left: (crate.x + .6) * cell,
-                          top: (crate.y + .6) * cell,
+                          left: crate.x * cell + (cell - cell) / 2 + .6 * cell,
+                          top: crate.y * cell + (cell - cell) / 2 + .6 * cell,
                           width: cell * .34,
                           height: cell * .34,
                           child: FadeTransition(

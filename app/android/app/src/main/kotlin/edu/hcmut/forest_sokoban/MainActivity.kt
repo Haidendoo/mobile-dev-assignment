@@ -4,6 +4,11 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.SoundPool
+import android.os.Bundle
+import android.os.SystemClock
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
@@ -26,9 +31,28 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result -> worker.handle(call, result) }
     }
 
+    private fun immersive() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        immersive()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) immersive()
+    }
+
     override fun onResume() {
         resumed = true
         super.onResume()
+        immersive()
     }
 
     override fun onPause() {
@@ -71,6 +95,10 @@ private class AudioWorker(
                         player?.mix(chapter, call.argument<Double>("music")!!.toFloat(),
                             call.argument<Double>("effects")!!.toFloat())
                     }
+                    "uiTap" -> if (foreground()) {
+                        if (player == null) player = ForestAudio(context, foreground)
+                        player?.effect("tap", (call.arguments as Double).toFloat())
+                    }
                     "effect" -> if (foreground()) player?.effect(call.arguments as String)
                     else -> {
                         main.post { result.notImplemented() }
@@ -110,9 +138,15 @@ private class ForestAudio(private val context: MainActivity, private val foregro
     private var music: MediaPlayer? = null
     private var track = 0
     private var effects = 0f
+    private var pendingTap: Pair<Long, Float>? = null
 
     init {
-        pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) ready.add(id) }
+        pool.setOnLoadCompleteListener { _, id, status ->
+            if (status == 0) {
+                ready.add(id)
+                flushTap(id)
+            }
+        }
         sounds = mapOf(
             "walk" to listOf(R.raw.leaf_step_1, R.raw.leaf_step_2, R.raw.leaf_step_3),
             "push1" to listOf(R.raw.push_seed_crate_1, R.raw.push_seed_crate_2),
@@ -125,6 +159,7 @@ private class ForestAudio(private val context: MainActivity, private val foregro
     }
 
     fun mix(chapter: Int, volume: Float, effectVolume: Float) {
+        if (effectVolume <= 0f) pendingTap = null
         effects = if (chapter == 0) 0f else effectVolume.coerceIn(0f, 1f)
         if (effects == 0f) stopEffects()
         val next = if (volume > 0f && chapter in 1..tracks.size) chapter else 0
@@ -169,11 +204,24 @@ private class ForestAudio(private val context: MainActivity, private val foregro
         }
     }
 
-    fun effect(name: String) {
-        if (effects <= 0f) return
-        val sample = sounds[name]?.filter { it in ready }?.randomOrNull() ?: return
+    private fun flushTap(id: Int) {
+        val pending = pendingTap ?: return
+        if (sounds["tap"]?.contains(id) != true) return
+        pendingTap = null
+        if (foreground() && SystemClock.uptimeMillis() - pending.first <= 250) {
+            effect("tap", pending.second)
+        }
+    }
+
+    fun effect(name: String, volume: Float = effects) {
+        if (volume <= 0f) return
+        val sample = sounds[name]?.filter { it in ready }?.randomOrNull()
+        if (sample == null) {
+            if (name == "tap") pendingTap = SystemClock.uptimeMillis() to volume
+            return
+        }
         if (streams.size == 4) pool.stop(streams.removeFirst())
-        val stream = pool.play(sample, effects, effects, 1, 0, 1f)
+        val stream = pool.play(sample, volume, volume, 1, 0, 1f)
         if (stream != 0) streams.addLast(stream)
     }
 

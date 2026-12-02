@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -162,11 +164,14 @@ class _ProfileEmailFormState extends State<ProfileEmailForm> {
                           runSpacing: 4,
                           children: [
                             FilledButton(
-                              onPressed: vm.busy
-                                  ? null
-                                  : pending
-                                  ? _verify
-                                  : _send,
+                              onPressed: UiFeedback.wrap(
+                                context,
+                                vm.busy
+                                    ? null
+                                    : pending
+                                    ? _verify
+                                    : _send,
+                              ),
                               child: Text(
                                 vm.busy
                                     ? 'Please wait…'
@@ -177,13 +182,17 @@ class _ProfileEmailFormState extends State<ProfileEmailForm> {
                             ),
                             if (pending)
                               TextButton(
-                                onPressed: vm.busy
-                                    ? null
-                                    : () => _send(resend: true),
+                                onPressed: UiFeedback.wrap(
+                                  context,
+                                  vm.busy ? null : () => _send(resend: true),
+                                ),
                                 child: const Text('Resend code'),
                               ),
                             TextButton(
-                              onPressed: vm.busy ? null : widget.onCancel,
+                              onPressed: UiFeedback.wrap(
+                                context,
+                                vm.busy ? null : widget.onCancel,
+                              ),
                               child: const Text('Cancel'),
                             ),
                           ],

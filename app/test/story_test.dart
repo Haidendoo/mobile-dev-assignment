@@ -211,6 +211,10 @@ void main() {
       }
       await tester.pumpAndSettle();
       expect(game.solved, isTrue);
+      expect(find.text('Level clear'), findsOneWidget);
+      expect(stories.cursor, isNull);
+      await tester.tap(find.bySemanticsLabel('Levels'));
+      await tester.pumpAndSettle();
       expect(stories.current!.id, 'ST-03O');
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();

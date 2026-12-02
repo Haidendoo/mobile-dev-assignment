@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -6,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/puzzle.dart';
 import '../viewmodels/challenge_view_model.dart';
 import '../viewmodels/challenge_play_view_model.dart';
-import 'figma_board.dart';
+import 'campaign_stage.dart';
+import 'game_swipe_surface.dart';
 import 'figma_dialog.dart';
 import 'figma_scene.dart';
 
@@ -129,7 +132,10 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                   ),
                   const SizedBox(height: 12),
                   FilledButton(
-                    onPressed: vm.busy ? null : _create,
+                    onPressed: UiFeedback.wrap(
+                      context,
+                      vm.busy ? null : _create,
+                    ),
                     child: const Text('Create room'),
                   ),
                 ],
@@ -165,7 +171,10 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                       child: Text(vm.stale ? 'Saved rooms' : 'My Rooms'),
                     ),
                     TextButton(
-                      onPressed: vm.busy ? null : () => vm.refresh(),
+                      onPressed: UiFeedback.wrap(
+                        context,
+                        vm.busy ? null : () => vm.refresh(),
+                      ),
                       child: const Text('Refresh'),
                     ),
                   ],
@@ -179,22 +188,26 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                             '${room['level_id']} · ${room['status']}',
                           ),
                           subtitle: Text('${room['outcome']}'),
-                          onTap: vm.busy
-                              ? null
-                              : () async {
-                                  if (await vm.select(
-                                        room['room_id'] as String,
-                                      ) &&
-                                      mounted) {
-                                    widget.onRoom();
-                                  }
-                                },
+                          onTap: UiFeedback.wrap(
+                            context,
+                            vm.busy
+                                ? null
+                                : () async {
+                                    if (await vm.select(
+                                          room['room_id'] as String,
+                                        ) &&
+                                        mounted) {
+                                      widget.onRoom();
+                                    }
+                                  },
+                          ),
                         ),
                       if (vm.nextCursor != null)
                         TextButton(
-                          onPressed: vm.busy
-                              ? null
-                              : () => vm.refresh(more: true),
+                          onPressed: UiFeedback.wrap(
+                            context,
+                            vm.busy ? null : () => vm.refresh(more: true),
+                          ),
                           child: const Text('Load more'),
                         ),
                     ],
@@ -233,7 +246,10 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
           children: [
             Text(vm.error ?? 'Open a room from My Rooms.'),
             TextButton(
-              onPressed: () => widget.onAction('My Rooms'),
+              onPressed: UiFeedback.wrap(
+                context,
+                () => widget.onAction('My Rooms'),
+              ),
               child: const Text('My Rooms'),
             ),
           ],
@@ -264,8 +280,11 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                     IconButton(
                       tooltip: 'Copy invite code',
                       icon: const Icon(Icons.copy),
-                      onPressed: () => Clipboard.setData(
-                        ClipboardData(text: room['invite_code'] as String),
+                      onPressed: UiFeedback.wrap(
+                        context,
+                        () => Clipboard.setData(
+                          ClipboardData(text: room['invite_code'] as String),
+                        ),
                       ),
                     ),
                   ],
@@ -291,25 +310,37 @@ class _ChallengeScreensState extends State<ChallengeScreens> {
                   if (active ||
                       const {'completed', 'expired'}.contains(room['status']))
                     FilledButton(
-                      onPressed: vm.busy ? null : widget.onPlay,
+                      onPressed: UiFeedback.wrap(
+                        context,
+                        vm.busy ? null : widget.onPlay,
+                      ),
                       child: Text(
                         active ? 'Open puzzle' : 'Review saved attempt',
                       ),
                     ),
                   OutlinedButton(
-                    onPressed: vm.busy
-                        ? null
-                        : () => vm.select(room['room_id'] as String),
+                    onPressed: UiFeedback.wrap(
+                      context,
+                      vm.busy
+                          ? null
+                          : () => vm.select(room['room_id'] as String),
+                    ),
                     child: const Text('Refresh'),
                   ),
                   if (room['status'] == 'waiting' &&
                       room['invite_code'] != null)
                     OutlinedButton(
-                      onPressed: vm.busy ? null : () => vm.cancel(),
+                      onPressed: UiFeedback.wrap(
+                        context,
+                        vm.busy ? null : () => vm.cancel(),
+                      ),
                       child: const Text('Cancel room'),
                     ),
                   TextButton(
-                    onPressed: () => widget.onAction('My Rooms'),
+                    onPressed: UiFeedback.wrap(
+                      context,
+                      () => widget.onAction('My Rooms'),
+                    ),
                     child: const Text('My Rooms'),
                   ),
                 ],
@@ -356,82 +387,130 @@ class ChallengePlay extends StatelessWidget {
           onCancel: onBack,
         );
       }
-      return Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 3,
-              child: FigmaBoard(
-                key: ValueKey(vm.attempt!.id),
+      final overlay =
+          vm.solved || vm.paused || vm.roomClosed || vm.error != null;
+      final seconds = vm.elapsedMs ~/ 1000;
+      final elapsed =
+          '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
+      Widget action(
+        String label,
+        VoidCallback callback, {
+        bool primary = false,
+      }) => SizedBox(
+        height: 48,
+        child: primary
+            ? FilledButton(
+                onPressed: UiFeedback.wrap(context, vm.busy ? null : callback),
+                child: Text(label),
+              )
+            : OutlinedButton(
+                onPressed: UiFeedback.wrap(context, vm.busy ? null : callback),
+                child: Text(label),
+              ),
+      );
+      return Stack(
+        children: [
+          ExcludeSemantics(
+            excluding: overlay,
+            child: GameSwipeSurface(
+              enabled: !overlay && !vm.busy,
+              playTop: CampaignStage.mapTop,
+              onMove: (direction) => unawaited(vm.move(direction)),
+              child: CampaignStage(
                 level: vm.level,
-                board: vm.attempt!.board,
-                animate: !vm.paused || vm.solved,
+                attempt: vm.attempt!,
+                elapsed: elapsed,
+                busy: vm.busy || vm.solved || vm.roomClosed,
+                paused: vm.paused,
+                modeLabel: 'CHALLENGE',
+                pauseLabel: vm.paused ? 'Resume' : 'Pause',
                 onMove: (direction) => unawaited(vm.move(direction)),
+                onAction: (action) {
+                  switch (action) {
+                    case 'Resume':
+                      vm.resume();
+                    case 'Pause':
+                      unawaited(vm.pause());
+                    case 'Undo':
+                      unawaited(vm.undo());
+                    case 'Restart':
+                      onRestart();
+                  }
+                },
               ),
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              flex: 2,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'Challenge · ${vm.level.id}',
-                      style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          if (overlay) ...[
+            const Positioned.fill(
+              child: ModalBarrier(dismissible: false, color: Color(0x99091711)),
+            ),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Material(
+                    color: const Color(0xff172c23),
+                    borderRadius: BorderRadius.circular(14),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            vm.solved
+                                ? switch (vm.state) {
+                                    'synced' => 'Verified · ${vm.outcome}',
+                                    'rejected' => 'Submission rejected',
+                                    _ =>
+                                      'Solved locally · pending verification',
+                                  }
+                                : vm.roomClosed
+                                ? 'Room ${vm.latestRoom!['status']}'
+                                : 'Challenge paused',
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          Text(
+                            '${vm.level.id} · ${vm.attempt!.steps} steps · $elapsed',
+                          ),
+                          if (!vm.solved && vm.roomClosed)
+                            const Text(
+                              'Your saved attempt is read-only. Start a new room to play again.',
+                            ),
+                          if (vm.state == 'synced' && vm.outcomeStale)
+                            const Text(
+                              'Saved room outcome · Refresh to update',
+                            ),
+                          if (vm.error != null) Text(vm.error!),
+                          if (vm.busy) const LinearProgressIndicator(),
+                          const SizedBox(height: 12),
+                          if (!vm.solved && !vm.roomClosed)
+                            action('Resume', vm.resume, primary: true),
+                          if (vm.solved && vm.state == 'pending')
+                            action('Verify result', onSubmit, primary: true),
+                          if (vm.state == 'synced')
+                            action(
+                              'Refresh result',
+                              () => unawaited(vm.refreshOutcome()),
+                              primary: true,
+                            ),
+                          if (!vm.roomClosed &&
+                              (!vm.solved || vm.state == 'rejected')) ...[
+                            const SizedBox(height: 8),
+                            action('Restart', onRestart),
+                          ],
+                          const SizedBox(height: 8),
+                          action('Back to room', onBack),
+                        ],
+                      ),
                     ),
-                    Text(
-                      '${vm.attempt!.steps} steps · ${vm.elapsedMs ~/ 1000}s',
-                    ),
-                    if (vm.solved)
-                      Text(switch (vm.state) {
-                        'synced' =>
-                          'Verified · ${vm.receipt?['outcome'] ?? 'pending'}',
-                        'rejected' => 'Submission rejected',
-                        _ => 'Solved locally · pending verification',
-                      })
-                    else
-                      Text(vm.paused ? 'Paused' : 'Swipe the board to move'),
-                    if (vm.error != null) Text(vm.error!),
-                    const SizedBox(height: 10),
-                    if (vm.solved && vm.state == 'pending')
-                      FilledButton(
-                        onPressed: vm.busy ? null : onSubmit,
-                        child: const Text('Verify result'),
-                      ),
-                    if (!vm.solved)
-                      FilledButton(
-                        onPressed: vm.busy
-                            ? null
-                            : vm.paused
-                            ? vm.resume
-                            : vm.pause,
-                        child: Text(vm.paused ? 'Resume' : 'Pause'),
-                      ),
-                    if (!vm.solved)
-                      OutlinedButton(
-                        onPressed:
-                            vm.busy || vm.paused || vm.attempt!.history.isEmpty
-                            ? null
-                            : vm.undo,
-                        child: const Text('Undo'),
-                      ),
-                    if (vm.state == 'playing' || vm.state == 'rejected')
-                      OutlinedButton(
-                        onPressed: vm.busy ? null : onRestart,
-                        child: const Text('Restart'),
-                      ),
-                    TextButton(
-                      onPressed: vm.busy ? null : onBack,
-                      child: const Text('Back to room'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
           ],
-        ),
+        ],
       );
     },
   );

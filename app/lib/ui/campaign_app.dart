@@ -6,7 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/puzzle.dart';
 import '../data/account_repository.dart';
 import '../viewmodels/campaign_view_model.dart';
-import 'figma_board.dart';
+import 'campaign_stage.dart';
+import 'campaign_result.dart';
+import 'ui_feedback.dart';
+import 'game_swipe_surface.dart';
 import 'locked_chapter.dart';
 import 'forest_audio_settings.dart';
 import 'story_screen.dart';
@@ -71,6 +74,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         !_foreground ||
         stories == null ||
         _page == 'story' ||
+        _playing ||
         _offeringStory) {
       return;
     }
@@ -100,6 +104,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   void _syncAudio() {
+    vm.audio?.foreground = _foreground;
     vm.audio?.scene(
       !_foreground ||
               (_playing && vm.paused && !vm.solved) ||
@@ -225,8 +230,16 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   Future<void> _leaveChallenge() async {
-    await _challengePlay?.pause();
-    if (mounted) _go('challenge-room');
+    final play = _challengePlay;
+    await play?.pause();
+    if (!mounted || _page != 'challenge-play') return;
+    _go('challenge-room');
+    final challenges = vm.challenges;
+    if (play != null &&
+        challenges?.session?.isCurrent() == true &&
+        challenges?.room?['room_id'] == play.roomId) {
+      unawaited(challenges!.select(play.roomId));
+    }
   }
 
   Future<void> _restartChallenge() async {
@@ -241,10 +254,14 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   Future<void> _submitChallenge() async {
-    await _challengePlay!.submit();
+    final play = _challengePlay!;
+    await play.submit();
     final challenges = vm.challenges!;
-    if (mounted && challenges.session?.isCurrent() == true) {
-      await challenges.select(challenges.room!['room_id'] as String);
+    if (mounted &&
+        identical(play, _challengePlay) &&
+        challenges.session?.isCurrent() == true &&
+        challenges.room?['room_id'] == play.roomId) {
+      await challenges.select(play.roomId);
     }
   }
 
@@ -292,6 +309,11 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     if (page == '13-1305') unawaited(vm.accounts?.refresh());
     if (leavingEmail && !_emailForm) unawaited(vm.publishScores());
     if (page == '24-14544') _refreshRankings();
+    if (page == 'home' || page == '13-103') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _page == page) unawaited(_offerStory());
+      });
+    }
     if (page == '7-12213' && vm.corruptSave && !_recoveryShown) {
       _recoveryShown = true;
       unawaited(_recoverSave());
@@ -367,6 +389,22 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _finishWin(String action) async {
+    if (!vm.solved || !_winVisible || _offeringStory) return;
+    if (action != 'Replay' && vm.stories != null) {
+      _offeringStory = true;
+      try {
+        if (await vm.stories!.offerPending()) {
+          if (mounted && _playing && vm.solved) _go('story');
+          return;
+        }
+      } finally {
+        _offeringStory = false;
+      }
+    }
+    if (mounted) _action(action);
+  }
+
   Future<void> _restart() async {
     setState(() => _confirmingRestart = true);
     await vm.pause();
@@ -398,7 +436,6 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   void _action(String action) {
-    if (action != 'Undo' && action != 'Sound effects') vm.audio?.effect('tap');
     if (action.startsWith('L') && RegExp(r'^L\d{2}\s').hasMatch(action)) {
       if (_page == '24-14302') {
         _leaderboardLevel = action.substring(0, 3);
@@ -543,6 +580,8 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     scaffoldMessengerKey: _messenger,
     title: 'Forest Sokoban: The Lost Seeds',
     theme: forestTheme(),
+    builder: (context, child) =>
+        UiFeedback(onActivate: () => vm.audio?.uiTap(), child: child!),
     debugShowCheckedModeBanner: false,
     home: ListenableBuilder(
       listenable: vm,
@@ -556,6 +595,10 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           body: DecoratedBox(
             decoration: figmaHomeBackground,
             child: SafeArea(
+              top: false,
+              bottom: false,
+              left: false,
+              right: false,
               child: vm.loading
                   ? const Center(child: CircularProgressIndicator())
                   : vm.levels.isEmpty
@@ -568,7 +611,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
                         onCancel: () {},
                       ),
                     )
-                  : _withMenuExit(_view()),
+                  : _withMenuExit(context, _view()),
             ),
           ),
         ),
@@ -576,7 +619,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _withMenuExit(Widget child) {
+  Widget _withMenuExit(BuildContext context, Widget child) {
     if (!const {'24-14544', '24-14302', '16-89'}.contains(_page)) return child;
     return Center(
       child: AspectRatio(
@@ -588,7 +631,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
               top: 8,
               right: 12,
               child: TextButton.icon(
-                onPressed: () => _action('Menu'),
+                onPressed: UiFeedback.wrap(context, () => _action('Menu')),
                 icon: const Icon(Icons.menu),
                 label: const Text('Menu'),
                 style: TextButton.styleFrom(
@@ -852,37 +895,6 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   Widget _gameView() {
     final level = vm.level!;
     final attempt = vm.attempt!;
-    if (vm.solved && _winVisible) {
-      final best = vm.progress[level.key];
-      return FigmaScene(
-        scene: '7-11999',
-        onAction: _action,
-        replacements:
-            vm.scores == null ||
-                vm.resultStatus == 'Score published' ||
-                vm.resultStatus == 'Score rejected by server'
-            ? const {}
-            : {
-                '7:12212': TextButton(
-                  onPressed: vm.publishScores,
-                  child: Text('Saved on this device · ${vm.resultStatus}'),
-                ),
-              },
-        hidden:
-            best?.steps == attempt.steps && best?.elapsedMs == attempt.elapsedMs
-            ? const {}
-            : {'Personal best chip', '7:12202', '7:12204'},
-        text: {
-          '7:12193':
-              'LEVEL ${level.id.substring(1)} · ${level.name.toUpperCase()}',
-          '7:12197': '${attempt.steps}',
-          '7:12200': formatTime(attempt.elapsedMs),
-          '7:12212': vm.scores == null
-              ? 'Saved on this device'
-              : 'Saved on this device · ${vm.resultStatus}',
-        },
-      );
-    }
     return Focus(
       autofocus: true,
       onKeyEvent: (_, event) {
@@ -907,115 +919,86 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         }
         return KeyEventResult.ignored;
       },
-      child: Stack(
-        children: [
-          if (level.chapter > 1)
-            _laterChapterGame()
-          else
-            FigmaScene(
-              scene: '7-11289',
-              onAction: _action,
-              colors: {
-                '7:11637': Color(
-                  attempt.history.isEmpty ? 0xffa0b09d : 0xfffff1d2,
+      child: LayoutBuilder(
+        builder: (context, bounds) {
+          return GameSwipeSurface(
+            playWidth: 1,
+            playTop: CampaignStage.mapTop,
+            enabled: !vm.paused && !vm.solved && !vm.busy,
+            onMove: (direction) => unawaited(vm.move(direction)),
+            child: Stack(
+              children: [
+                ExcludeSemantics(
+                  excluding: vm.solved && _winVisible,
+                  child: CampaignStage(
+                    level: level,
+                    attempt: attempt,
+                    elapsed: formatTime(vm.elapsedMs),
+                    busy: vm.busy || vm.solved,
+                    paused: vm.paused,
+                    onMove: (direction) => unawaited(vm.move(direction)),
+                    onAction: _action,
+                  ),
                 ),
-              },
-              hidden: const {'Drag board to demonstrate right swipe'},
-              text: {
-                '7:11471': 'LEVEL ${level.id.substring(1)}',
-                '7:11472': level.name,
-                '7:11474': '${attempt.steps}',
-                '7:11476': formatTime(vm.elapsedMs),
-              },
-              replacements: {
-                'First Steps · Swipe region': FigmaBoard(
-                  key: ValueKey(attempt.id),
-                  animate: !vm.paused || vm.solved,
-                  level: level,
-                  board: attempt.board,
-                  onMove: (d) => unawaited(vm.move(d)),
-                ),
-              },
-              enabled: {
-                'Pause': !vm.busy,
-                'Restart': !vm.busy,
-                'Undo': !vm.paused && !vm.busy && attempt.history.isNotEmpty,
-              },
+                if (vm.solved && _winVisible)
+                  Positioned.fill(
+                    child: CampaignResult(
+                      key: ValueKey('win-${attempt.id}'),
+                      level: level,
+                      attempt: attempt,
+                      elapsed: formatTime(attempt.elapsedMs),
+                      personalBest:
+                          vm.progress[level.key]?.steps == attempt.steps &&
+                          vm.progress[level.key]?.elapsedMs ==
+                              attempt.elapsedMs,
+                      status: vm.scores == null
+                          ? 'Saved on this device'
+                          : 'Saved on this device · ${vm.resultStatus}',
+                      retryable:
+                          vm.scores != null &&
+                          vm.resultStatus != 'Score published' &&
+                          vm.resultStatus != 'Score rejected by server',
+                      nextAction:
+                          vm.levels.indexOf(level) + 1 < vm.levels.length &&
+                              vm.unlocked(
+                                vm.levels[vm.levels.indexOf(level) + 1].chapter,
+                              )
+                          ? 'Next level'
+                          : 'World Map',
+                      onAction: (action) => unawaited(_finishWin(action)),
+                      onRetry: () => unawaited(vm.publishScores()),
+                    ),
+                  ),
+                if ((vm.paused && !_confirmingRestart && !vm.solved) ||
+                    vm.error != null)
+                  Positioned.fill(
+                    child: FigmaScene(
+                      scene: '7-12632',
+                      dialogOnly: true,
+                      onAction: (action) {
+                        if (action == 'Resume' && vm.error != null) {
+                          unawaited(vm.retrySave());
+                        } else {
+                          _action(action);
+                        }
+                      },
+                      text: {
+                        '7:12991': vm.error != null
+                            ? 'Save interrupted'
+                            : 'Paused',
+                        '7:12992': vm.error != null
+                            ? 'Your last saved board is preserved.'
+                            : level.name,
+                        '7:16440': vm.error != null ? 'Retry save' : 'Resume',
+                      },
+                      enabled: {'Resume': !vm.busy},
+                    ),
+                  ),
+              ],
             ),
-          if ((vm.paused && !_confirmingRestart && !vm.solved) ||
-              vm.error != null)
-            Positioned.fill(
-              child: FigmaScene(
-                scene: '7-12632',
-                dialogOnly: true,
-                onAction: (action) {
-                  if (action == 'Resume' && vm.error != null) {
-                    unawaited(vm.retrySave());
-                  } else {
-                    _action(action);
-                  }
-                },
-                text: {
-                  '7:12991': vm.error != null ? 'Save interrupted' : 'Paused',
-                  '7:12992': vm.error != null
-                      ? 'Your last saved board is preserved.'
-                      : level.name,
-                  '7:16440': vm.error != null ? 'Retry save' : 'Resume',
-                },
-                enabled: {'Resume': !vm.busy},
-              ),
-            ),
-        ],
+          );
+        },
       ),
-    );
-  }
-
-  Widget _laterChapterGame() {
-    final level = vm.level!;
-    final attempt = vm.attempt!;
-    final ruins = level.chapter == 2;
-    return FigmaScene(
-      scene: ruins ? '23-110' : '23-138',
-      onAction: _action,
-      hidden: ruins
-          ? const {
-              'Rune Stone 1',
-              'Rune Stone 2',
-              'Rune Stone 3',
-              'Ruin Owl',
-              'Swipe →',
-            }
-          : const {
-              'Hollow Stump 1',
-              'Hollow Stump 2',
-              'Hollow Stump 3',
-              'Hollow Stump 4',
-              'Heartwood Fox',
-              'Swipe ↑',
-            },
-      replacements: {
-        ruins ? 'Classic board L06 v4' : 'Classic board L10 v4': FigmaBoard(
-          key: ValueKey(attempt.id),
-          animate: !vm.paused || vm.solved,
-          level: level,
-          board: attempt.board,
-          onMove: (d) => unawaited(vm.move(d)),
-        ),
-      },
-      text: {
-        ruins ? '24:2718' : '24:8416':
-            'LEVEL ${level.id.substring(1)}  /  V${level.version}',
-        ruins ? '24:2719' : '24:8417': level.name,
-        ruins ? '24:2750' : '24:8466': 'Steps ${attempt.steps}',
-        ruins ? '27:8672' : '27:8676': 'Time  ${formatTime(vm.elapsedMs)}',
-        ruins ? '38:90261' : '38:90281':
-            '${attempt.board.crates.where(level.goals.contains).length} / ${level.goals.length}',
-      },
-      enabled: {
-        'Pause': !vm.busy,
-        'Restart': !vm.busy,
-        'Undo': !vm.busy && attempt.history.isNotEmpty,
-      },
     );
   }
 }

@@ -69,29 +69,41 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
   });
 
-  testWidgets(
-    'winning push finishes visually before Level clear replaces board',
-    (tester) async {
-      final vm = CampaignViewModel(MemoryRepository(), automaticTimer: false);
-      addTearDown(vm.dispose);
-      await vm.initialize();
-      await vm.start(vm.levels.first);
-      await vm.pause();
-      await tester.pumpWidget(CampaignApp(model: vm));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Continue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Resume'));
-      await tester.pumpAndSettle();
-      await vm.move(Direction.right);
-      await tester.pumpAndSettle();
-      await vm.move(Direction.right);
-      await tester.pump();
-      expect(vm.solved, isTrue);
-      expect(find.text('Level clear'), findsNothing);
-      expect(find.byKey(const ValueKey('puzzle-swipe')), findsOneWidget);
-      await tester.pumpAndSettle();
-      expect(find.text('Level clear'), findsOneWidget);
-    },
-  );
+  testWidgets('winning push settles before result fades over the same board', (
+    tester,
+  ) async {
+    final vm = CampaignViewModel(MemoryRepository(), automaticTimer: false);
+    addTearDown(vm.dispose);
+    await vm.initialize();
+    await vm.start(vm.levels.first);
+    await vm.pause();
+    await tester.pumpWidget(CampaignApp(model: vm));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Resume'));
+    await tester.pumpAndSettle();
+    await vm.move(Direction.right);
+    await tester.pumpAndSettle();
+    await vm.move(Direction.right);
+    await tester.pump();
+    expect(vm.solved, isTrue);
+    expect(find.text('Level clear'), findsNothing);
+    expect(find.byKey(const ValueKey('puzzle-swipe')), findsOneWidget);
+    final boardRect = tester.getRect(
+      find.byKey(const ValueKey('rendered-board-grid')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Level clear'), findsOneWidget);
+    expect(find.byKey(const ValueKey('puzzle-swipe')), findsOneWidget);
+    expect(
+      tester.getRect(find.byKey(const ValueKey('rendered-board-grid'))),
+      boardRect,
+    );
+    expect(vm.attempt!.steps, 2);
+    await tester.tap(find.bySemanticsLabel('Replay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Level clear'), findsNothing);
+    expect(vm.attempt!.steps, 0);
+  });
 }

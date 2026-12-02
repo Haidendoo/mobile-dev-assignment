@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forest_sokoban/data/challenge_repository.dart';
 import 'package:forest_sokoban/viewmodels/challenge_view_model.dart';
+import 'package:forest_sokoban/viewmodels/challenge_play_view_model.dart';
+import 'package:forest_sokoban/ui/forest_theme.dart';
+import 'package:forest_sokoban/ui/campaign_stage.dart';
 import 'package:forest_sokoban/viewmodels/campaign_view_model.dart';
 import 'package:forest_sokoban/ui/campaign_app.dart';
 import 'package:forest_sokoban/ui/challenge_screens.dart';
@@ -29,6 +32,76 @@ class MemoryChallengeStore extends ChallengeRepository {
 }
 
 void main() {
+  for (final size in [const Size(640, 360), const Size(853, 384)]) {
+    testWidgets(
+      'Challenge uses the centered square map and external swipes at $size',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final vm = ChallengePlayViewModel(
+          MemoryChallengeStore(),
+          ChallengeSession(
+            'A',
+            (_, _) async => {},
+            (_) async => {},
+            () => true,
+          ),
+          'room',
+          testLevels().first,
+          automaticTimer: false,
+        );
+        addTearDown(vm.dispose);
+        await vm.initialize();
+        vm.resume();
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: forestTheme(),
+            home: Scaffold(
+              body: ChallengePlay(
+                model: vm,
+                onBack: () {},
+                onSubmit: () {},
+                onRestart: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final grid = tester.getRect(
+          find.byKey(const ValueKey('rendered-board-grid')),
+        );
+        expect(grid.center.dx, closeTo(size.width / 2, .01));
+        expect(
+          grid.width / vm.level.width,
+          closeTo(grid.height / vm.level.height, .01),
+        );
+        expect(grid.top, greaterThanOrEqualTo(CampaignStage.mapTop));
+        expect(grid.contains(const Offset(20, 170)), isFalse);
+        await tester.dragFrom(const Offset(20, 170), const Offset(0, -65));
+        await tester.pumpAndSettle();
+        expect(vm.attempt!.steps, 1);
+        await tester.dragFrom(
+          Offset(size.width - 20, 170),
+          const Offset(0, 65),
+        );
+        await tester.pumpAndSettle();
+        expect(vm.attempt!.steps, 2);
+        await tester.tap(find.bySemanticsLabel('Pause'));
+        await tester.pumpAndSettle();
+        await tester.dragFrom(const Offset(20, 170), const Offset(65, 0));
+        await tester.pumpAndSettle();
+        expect(vm.attempt!.steps, 2);
+        await tester.tap(find.widgetWithText(FilledButton, 'Resume'));
+        await tester.pumpAndSettle();
+        expect(vm.paused, isFalse);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
   testWidgets(
     'challenge Figma entry creates a room and verifies a separate puzzle',
     (tester) async {
@@ -36,13 +109,17 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      var active = false;
+      var active = false, completed = false;
       Map<String, dynamic> snapshot() => {
         'room_id': 'room',
         'level_id': 'L01',
         'level_version': 1,
-        'status': active ? 'active' : 'waiting',
-        'outcome': 'pending',
+        'status': completed
+            ? 'completed'
+            : active
+            ? 'active'
+            : 'waiting',
+        'outcome': completed ? 'win' : 'pending',
         'join_deadline': '2026-12-01T12:00:00Z',
         'play_deadline': '2026-12-02T12:00:00Z',
         'invite_code': 'ABCD1234',
@@ -72,7 +149,7 @@ void main() {
           'submission_id': payload['submission_id'],
           'status': 'accepted',
           'verified_steps': 2,
-          'outcome': 'win',
+          'outcome': 'pending',
         },
         () => true,
       );
@@ -121,9 +198,19 @@ void main() {
       );
       await tester.tap(find.text('Verify result'));
       await tester.pumpAndSettle();
+      expect(find.text('Verified · pending'), findsOneWidget);
+      completed = true;
+      await tester.tap(find.text('Refresh result'));
+      await tester.pumpAndSettle();
       expect(find.text('Verified · win'), findsOneWidget);
       expect(game.attempt, isNull);
       expect(game.progress, isEmpty);
+      await tester.tap(find.text('Back to room'));
+      await tester.pumpAndSettle();
+      expect(find.text('Server outcome · win'), findsOneWidget);
+      await tester.tap(find.text('Review saved attempt'));
+      await tester.pumpAndSettle();
+      expect(find.text('Verified · win'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );

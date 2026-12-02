@@ -9,6 +9,79 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   test(
+    'pending or failed upload never prevents public rankings from loading',
+    () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final db = await SqliteCampaignRepository.open(
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      final pending = Completer<void>();
+      var fetched = 0;
+      final vm = LeaderboardViewModel(
+        LeaderboardRepository(db.database, (level, version) async {
+          fetched++;
+          return {
+            'level_id': level,
+            'level_version': version,
+            'generated_at': '2026-12-02T00:00:00Z',
+            'entries': [],
+          };
+        }),
+        publicationGrace: Duration.zero,
+      );
+      addTearDown(vm.dispose);
+      await vm.load('L01', 1, afterPublish: () => pending.future);
+      expect(vm.status, 'No scores yet');
+      expect(fetched, 1);
+      // A late upload failure is consumed by the detached timeout listener.
+      pending.completeError(const SocketException('offline'));
+      await vm.load(
+        'L02',
+        1,
+        afterPublish: () async => throw const SocketException('offline'),
+      );
+      expect(vm.board!.levelId, 'L02');
+      expect(fetched, 2);
+    },
+  );
+
+  test(
+    'stalled ranking request returns to the version-specific cache',
+    () async {
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+      final db = await SqliteCampaignRepository.open(
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(db.close);
+      final repository = LeaderboardRepository(
+        db.database,
+        (level, version) async => {
+          'level_id': level,
+          'level_version': version,
+          'generated_at': '2026-12-02T00:00:00Z',
+          'entries': [],
+        },
+      );
+      await repository.refresh('L06', 2);
+      final vm = LeaderboardViewModel(
+        LeaderboardRepository(
+          db.database,
+          (_, _) => Completer<Map<String, dynamic>>().future,
+        ),
+        requestDeadline: const Duration(milliseconds: 10),
+      );
+      addTearDown(vm.dispose);
+      await vm.load('L06', 2);
+      expect(vm.status, 'Unable to refresh');
+      expect(vm.board!.levelId, 'L06');
+      expect(vm.board!.version, 2);
+    },
+  );
+
+  test(
     'refresh reads after queued writes and repairs a damaged cache',
     () async {
       sqfliteFfiInit();

@@ -10,6 +10,7 @@ class AudioViewModel extends ChangeNotifier {
   final AndroidAudio player;
   AudioSettings settings = defaultAudio;
   bool ready = false;
+  bool foreground = true;
   String? error;
   Future<void> _pending = Future.value();
   bool _disposed = false;
@@ -43,6 +44,16 @@ class AudioViewModel extends ChangeNotifier {
     if (mix == _last) return;
     _last = mix;
     unawaited(player.mix(mix));
+  }
+
+  void uiTap() {
+    if (ready &&
+        !_disposed &&
+        foreground &&
+        settings.effects &&
+        settings.effectsVolume > 0) {
+      unawaited(player.uiTap(settings.effectsVolume));
+    }
   }
 
   void effect(String name) {

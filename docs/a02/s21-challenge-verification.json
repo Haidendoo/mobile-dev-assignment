@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-02",
+  "device": "Samsung Galaxy S21+ / SM-G996N",
+  "app": "0.4.10+14",
+  "backend": "hosted Supabase",
+  "second_participant": "ordinary guest using the public HTTPS API",
+  "level": "L01/v1",
+  "phone_steps": 2,
+  "partner_verified_steps": 2,
+  "outcome": "draw",
+  "phone_elapsed_display": "00:12",
+  "checks": [
+    "room created through S21+ APK",
+    "same hosted guest and room recovered after APK update",
+    "two swipes outside the map solved L01",
+    "phone trace verified with pending outcome",
+    "second participant submitted and room completed",
+    "Refresh result displayed draw",
+    "Back to room displayed both verified step counts",
+    "Review restored draw without resubmitting",
+    "process restart retained hosted session and restored the saved two-step verified draw"
+  ],
+  "scope_limits": [
+    "second participant is an HTTP client rather than a second Android device",
+    "physical offline/reconnect and complete performance/accessibility acceptance remain pending"
+  ]
+}

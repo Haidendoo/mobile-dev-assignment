@@ -71,6 +71,8 @@ class AndroidAudio {
     'music': mix.music,
     'effects': mix.effects,
   });
+  Future<void> uiTap(double volume) => _send('uiTap', volume);
+
   Future<void> play(String name) => _send('effect', name);
 
   Future<void> _send(String method, Object arguments) async {

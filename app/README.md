@@ -1,6 +1,6 @@
 # Forest Sokoban — Android application
 
-Version 0.4.4 implements twelve bundled puzzles,
+Version 0.4.10 implements twelve bundled puzzles,
 chapter unlocking, movement/pushing, Undo, confirmed Restart, pause, monotonic active
 time, SQLite save/restore, personal bests, and transactional local score outbox.
 

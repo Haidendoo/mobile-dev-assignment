@@ -57,7 +57,7 @@ The Edge Function verifies the bearer through Supabase Auth and derives the acto
 
 The server-role-only finalizer locks the room, looks up accepted receipts before applying expiry to new results, then rechecks membership, deadline and the one-result-per-player constraint. Public client roles have no execute permission for the context or finalizer functions.
 
-The pinned local gateway fails to verify ES256 JWTs. `verify_jwt=false` therefore routes requests to the handler's explicit provider verification. Missing user JWTs, admin-only bearer requests and nonmember requests are rejected by the tested authentication and membership checks. This configuration needs a hosted deployment review. The private service credential is supplied to the Edge Runtime through its server environment.
+The pinned local gateway fails to verify ES256 JWTs. `verify_jwt=false` therefore routes requests to the handler's explicit provider verification. Missing user JWTs, admin-only bearer requests and nonmember requests are rejected by the tested authentication and membership checks. Hosted user-authenticated requests and missing-user rejection passed the deployment review on 1–2 December. The private service credential is supplied to the Edge Runtime through its server environment.
 
 ## Reproduce verification
 
@@ -74,7 +74,7 @@ flutter test --no-pub test/local_challenge_client.dart --dart-define-from-file=.
 
 The HTTP suite exercises concurrent create/join, membership, user-only auth, strict trace validation, payload limits, finalizer permissions, winner/draw, expired duplicates, late new submissions, one-result expiry, cancellation and owner-scoped pagination. The TypeScript suite compares the five maps against the Dart bundle and replays their reference solutions. Flutter tests cover UUID recovery, owner isolation, durable offline traces, disk failure, late rejection and the UI path from room creation through result verification. The explicit client test uses the production SDK with two real local Auth identities and a real Edge submission.
 
-Current Figma MCP calls return an access error. Create/join/list reuse the cached Figma frames. Dynamic room and puzzle views compose the existing Material components, palette and Figma board. Current-file visual review, physical S21+ acceptance, deadline-race stress testing and hosted deployment remain pending.
+Current Figma MCP calls return an access error. Create/join/list reuse the cached Figma frames. Dynamic room and puzzle views compose the existing Material components, palette and Figma board. Current-file visual review, full physical S21+ acceptance and lock-boundary deadline stress remain pending. Hosted deployment and simultaneous submission / Join-versus-Cancel checks passed.
 
 AI assistance was used for the SQL, Edge handler, Flutter implementation, tests and this document. Team review and oral-defence preparation remain required.
 
@@ -88,3 +88,14 @@ The app solved L01 in two swipes. Pausing only the local Edge Runtime caused ver
 The tested flow preserves the independent campaign namespace. Host tests additionally cover local-write failure, account isolation and immutable retry payloads. The two-person physical-device walkthrough and deadline-race stress tests remain pending.
 
 ![Verified draw restored in the Android app](challenge-verified-emulator.png)
+
+
+## Online recovery and concurrency — 2 December 2026
+
+Release 0.4.9 persists loaded room-list pages separately from full room snapshots,
+updates list summaries when a room changes and guards pending operations across
+account transitions. All 113 Flutter host tests passed. The hosted verifier
+passed concurrent duplicate create/submit, simultaneous player finalization,
+three Join-versus-Cancel races and expired-receipt recovery versus new late-result
+rejection. Only its test identities and fixtures were removed.
+[Evidence and remaining acceptance](online-hardening.md)

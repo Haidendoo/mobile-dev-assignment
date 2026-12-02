@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 import '../data/challenge_repository.dart';
 import '../domain/puzzle.dart';
 
+class _StaleChallengeOperation implements Exception {}
+
 class ChallengeViewModel extends ChangeNotifier {
   ChallengeViewModel(this.repository, this.openSession);
   final ChallengeRepository repository;
@@ -24,9 +26,14 @@ class ChallengeViewModel extends ChangeNotifier {
     if (!disposed) notifyListeners();
   }
 
-  Future<bool> _connect({bool allowGuest = false}) async {
+  void _checkRequest(int request) {
+    if (disposed || request != _request) throw _StaleChallengeOperation();
+  }
+
+  Future<bool> _connect(int request, {bool allowGuest = false}) async {
     final current = await openSession(allowGuest: allowGuest);
-    if (disposed) return false;
+    _checkRequest(request);
+    current?.check();
     if (current?.owner != session?.owner) {
       rooms = [];
       room = null;
@@ -43,7 +50,7 @@ class ChallengeViewModel extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      if (!await _connect()) {
+      if (!await _connect(request)) {
         error = 'Create or join a room to start your guest session.';
         return;
       }
@@ -60,8 +67,12 @@ class ChallengeViewModel extends ChangeNotifier {
             ]
           : (result['rooms'] as List).cast<Map<String, dynamic>>();
       nextCursor = result['next_cursor'] as String?;
+      await repository.cacheRooms(active.owner, rooms);
+      _checkRequest(request);
+      active.check();
       stale = false;
     } catch (_) {
+      if (request != _request || disposed) return;
       final active = session;
       if (active != null && active.isCurrent()) {
         List<Map<String, dynamic>> saved;
@@ -74,6 +85,7 @@ class ChallengeViewModel extends ChangeNotifier {
         if (active.isCurrent()) {
           rooms = saved;
           stale = true;
+          nextCursor = null;
         } else {
           rooms = [];
           room = null;
@@ -84,18 +96,22 @@ class ChallengeViewModel extends ChangeNotifier {
       }
       error = 'Could not refresh rooms. Saved rooms may be out of date.';
     } finally {
-      busy = false;
-      _notify();
+      if (request == _request && !disposed) {
+        busy = false;
+        _notify();
+      }
     }
   }
 
-  Future<bool> create(Level level) => _operation(() async {
-    if (!await _connect(allowGuest: true)) {
+  Future<bool> create(Level level) => _operation((request) async {
+    if (!await _connect(request, allowGuest: true)) {
       throw const ChallengeFailure('AUTH_REQUIRED');
     }
     final active = session!;
     final key = 'challenge/create/${active.owner}';
     var pending = await repository.read(key);
+    _checkRequest(request);
+    active.check();
     if (pending != null &&
         pending['done'] != true &&
         pending['p_level_id'] != level.id) {
@@ -110,27 +126,30 @@ class ChallengeViewModel extends ChangeNotifier {
         'p_level_version': level.version,
       };
       await repository.write(key, pending);
+      _checkRequest(request);
+      active.check();
     }
     final payload = {
       for (final entry in pending.entries)
         if (entry.key.startsWith('p_')) entry.key: entry.value,
     };
     final receipt = await active.call('create_challenge', payload);
+    _checkRequest(request);
     active.check();
     await repository.write(key, {
       ...pending,
       'done': false,
       'receipt': receipt,
     });
-    await _select(receipt['room_id'] as String);
+    await _select(receipt['room_id'] as String, request);
     await repository.write(key, {...pending, 'done': true, 'receipt': receipt});
   });
 
-  Future<bool> join(String code) => _operation(() async {
+  Future<bool> join(String code) => _operation((request) async {
     if (!RegExp(r'^[A-Z0-9]{8}$').hasMatch(code.trim().toUpperCase())) {
       throw const ChallengeFailure('Enter an eight-character invite code.');
     }
-    if (!await _connect(allowGuest: true)) {
+    if (!await _connect(request, allowGuest: true)) {
       throw const ChallengeFailure('AUTH_REQUIRED');
     }
     final active = session!;
@@ -138,26 +157,29 @@ class ChallengeViewModel extends ChangeNotifier {
       'p_invite_code': code.trim().toUpperCase(),
     });
     active.check();
-    await _remember(snapshot);
+    await _remember(snapshot, request);
   });
 
-  Future<bool> select(String id) => _operation(() async {
-    if (!await _connect()) throw const ChallengeFailure('AUTH_REQUIRED');
-    await _select(id);
+  Future<bool> select(String id) => _operation((request) async {
+    if (!await _connect(request)) throw const ChallengeFailure('AUTH_REQUIRED');
+    await _select(id, request);
   });
 
-  Future<void> _select(String id) async {
+  Future<void> _select(String id, int request) async {
+    _checkRequest(request);
     final active = session!;
     try {
       final snapshot = await active.call('get_challenge_status', {
         'p_room_id': id,
       });
       active.check();
-      await _remember(snapshot);
+      await _remember(snapshot, request);
     } catch (error) {
+      _checkRequest(request);
       active.check();
       if (error is ChallengeFailure && error.permanent) rethrow;
       final saved = await repository.read(repository.roomKey(active.owner, id));
+      _checkRequest(request);
       active.check();
       if (saved == null) rethrow;
       room = saved;
@@ -165,53 +187,58 @@ class ChallengeViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> _remember(Map<String, dynamic> snapshot) async {
+  Future<void> _remember(Map<String, dynamic> snapshot, int request) async {
+    _checkRequest(request);
     final active = session!;
     active.check();
-    await repository.write(
-      repository.roomKey(active.owner, snapshot['room_id'] as String),
-      snapshot,
-    );
+    await repository.cacheRoom(active.owner, snapshot);
+    _checkRequest(request);
     active.check();
     room = snapshot;
     stale = false;
   }
 
-  Future<bool> cancel() => _operation(() async {
+  Future<bool> cancel() => _operation((request) async {
     final active = session!;
     active.check();
     final snapshot = await active.call('cancel_challenge', {
       'p_room_id': room!['room_id'],
     });
     active.check();
-    await _remember(snapshot);
+    await _remember(snapshot, request);
   });
 
-  Future<bool> _operation(Future<void> Function() action) async {
+  Future<bool> _operation(Future<void> Function(int) action) async {
     if (busy || disposed) return false;
+    final request = ++_request;
     busy = true;
     error = null;
     _notify();
     try {
-      await action();
-      return !disposed;
+      await action(request);
+      _checkRequest(request);
+      return true;
     } catch (failure) {
+      if (request != _request || disposed) return false;
       if (session?.isCurrent() == false) {
         room = null;
         rooms = [];
       }
       error = failure is ChallengeFailure
-          ? failure.code.replaceAll('_', ' ')
+          ? challengeFailureMessage(failure.code)
           : 'Connection unavailable. Retry the same operation.';
       return false;
     } finally {
-      busy = false;
-      _notify();
+      if (request == _request && !disposed) {
+        busy = false;
+        _notify();
+      }
     }
   }
 
   void accountChanged() {
     _request++;
+    busy = false;
     room = null;
     rooms = [];
     session = null;

@@ -1,3 +1,5 @@
+import 'ui_feedback.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/puzzle.dart';
@@ -68,9 +70,12 @@ class LockedChapter extends StatelessWidget {
                                         : Icons.lock_outline,
                                   ),
                                   enabled: isPlayable(level.chapter),
-                                  onTap: isPlayable(level.chapter)
-                                      ? () => onLevel(level)
-                                      : null,
+                                  onTap: UiFeedback.wrap(
+                                    context,
+                                    isPlayable(level.chapter)
+                                        ? () => onLevel(level)
+                                        : null,
+                                  ),
                                 ),
                             ],
                           ),
@@ -81,7 +86,7 @@ class LockedChapter extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton.icon(
-                        onPressed: onWorldMap,
+                        onPressed: UiFeedback.wrap(context, onWorldMap),
                         icon: const Icon(Icons.arrow_back),
                         label: const Text('World Map'),
                         style: TextButton.styleFrom(
