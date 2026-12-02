@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-02",
+  "project_ref": "wziodugphdkdqphedwfa",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": "587",
+  "smtp_configured": true,
+  "sender_matches_username": true,
+  "otp_length": 6,
+  "otp_expiry_seconds": 600,
+  "email_verification_required": true,
+  "secure_email_change_enabled": true,
+  "templates_applied": [
+    "magic_link",
+    "email_change"
+  ],
+  "template_sha256": "9b37c7127fd8d3bdfb3f4f0be35fb7ef53087b7bdab17dcc0dac3679d28a3da8",
+  "real_inbox_delivery": "pending",
+  "physical_apk_verification": "pending",
+  "link_request_accepted": true,
+  "pending_email_matches_requested": true,
+  "pre_link_is_guest": true,
+  "pre_link_owned_counts": {
+    "campaign_receipts": 8,
+    "rooms": 1,
+    "challenge_receipts": 1
+  }
+}

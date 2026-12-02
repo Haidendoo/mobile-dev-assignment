@@ -2,8 +2,8 @@
 
 Current app: **0.4.10+14**, branch `feat/campaign-score-backend`. Analysis and all
 **118 host tests passed**. The hosted database and Edge verifier remain deployed;
-scores and a two-user verified Challenge passed real HTTPS checks. Custom SMTP,
-hosted OTP delivery and full submission acceptance remain pending.
+scores and a two-user verified Challenge passed real HTTPS checks. Gmail SMTP and OTP templates are now configured;
+real-inbox verification and full submission acceptance remain pending.
 
 The latest S21+ feedback restores square map cells after the user rejected the
 horizontal-stretch iteration. The complete map is centered below a compact top
@@ -36,7 +36,8 @@ full useful-Home timing remains unmeasured. An isolated export of commit 6621e61
 built successfully with locked dependencies and development-signer fallback.
 [Physical results and clean-build scope](single-device-acceptance.md)
 
-The user deferred SMTP and testing requiring another phone/number. Offline score
+The user has now saved SMTP and resumed hosted email testing. Testing that
+requires another phone remains deferred. Offline score
 retry remains pending: the last read-only probe showed airplane mode off and
 Wi-Fi on. The phone currently has the paused L03 QA attempt at 5 steps; earlier
 campaign completions and personal bests are retained.
@@ -54,9 +55,10 @@ wins on L02 and L08 without network. The user provisionally accepted the 0.4.8 s
 visual/touch/listening acceptance remains separate from host tests.
 [Navigation routes and regression scope](navigation-audit.md)
 
-The user requested SMTP setup guidance; [smtp-setup.md](smtp-setup.md) records
-the sender fields and OTP-template steps. Credentials and real-inbox testing are
-still pending.
+SMTP follow-up: the user saved Gmail SMTP and authorized its inbox for the
+S21+ link test. Both OTP templates were applied and verified; the real app sent
+one Link email request. Inbox receipt and code verification await the user.
+[Sanitized status](hosted-email-verification.json)
 
 Next work: complete release acceptance on the Samsung S21+, startup/performance
 and accessibility checks, custom SMTP and hosted OTP, two-device Challenges and

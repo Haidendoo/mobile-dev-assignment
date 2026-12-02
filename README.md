@@ -18,7 +18,7 @@ See the [latest development summary](docs/a02/development-summary.md) for comple
 
 The first implementation milestone provides a playable twelve-level offline
 campaign with MVVM, SQLite saves, and automated tests. Configured builds publish
-scores, load casual rankings and contain guest linking and email OTP flows. Hosted OTP delivery still requires SMTP setup and real-inbox acceptance.
+scores, load casual rankings and contain guest linking and email OTP flows. Gmail SMTP and OTP templates are configured; real-inbox verification remains pending.
 Chapter music, gameplay sound effects and independent volume controls work offline. Online rankings also show level activity and your submitted best. See the [APK build and installation guide](docs/a02/android-release.md). Seven story scenes and ending recovery work offline. Configured builds support asynchronous challenges with server-verified solutions. See the [challenge guide](docs/a02/challenges.md). The updated
 report in `rp/A1_Mobile_dev.zip` defines the A02 scope.
 

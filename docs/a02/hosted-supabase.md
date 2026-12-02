@@ -106,24 +106,28 @@ No new migration or function deployment was needed for these existing contracts.
 The current result is in [hosted-verification.json](hosted-verification.json).
 [App changes and physical observations](online-hardening.md)
 
-## Email delivery still pending
+## SMTP and hosted email — 2 December 2026
 
-The user requested setup instructions on 2 December. [SMTP setup guide](smtp-setup.md)
-provides a Gmail/app-password path for the course demo and the exact OTP templates.
-No SMTP credential has been supplied or applied.
+The user saved Gmail custom SMTP in the Dashboard and authorized using that inbox
+for the email-link test. Management API inspection confirmed smtp.gmail.com:587,
+matching sender/username, six-digit codes, 600-second expiry, required email
+verification and secure email changes. Credentials and inbox addresses are not
+included in this repository or the app configuration.
 
-The project has no custom SMTP provider. Supabase rejected the custom OTP email
-templates with `entitlement_required`: template editing is unavailable on this
-Free project while it uses the default email provider. The rejected template
-request was not treated as a successful deployment. The approved Auth settings
-were applied separately and verified.
+The checked-in `supabase/templates/code.html` was applied successfully to Magic
+Link and Change Email templates and read back to verify the saved content. This
+unblocks the earlier `entitlement_required` template failure from the default
+email-provider setup. No Auth security flag was disabled.
 
-Configure a custom SMTP provider in Dashboard → Authentication → Email → SMTP,
-then apply `supabase/templates/code.html` to the Magic Link and Change Email
-templates and verify delivery to a real inbox. Keep both email verification
-and secure email changes enabled. Profile's in-app email OTP flow is not yet
-accepted for the hosted APK. Rankings and anonymous challenges passed without
-email delivery. See [Supabase SMTP documentation](https://supabase.com/docs/guides/auth/auth-smtp).
+The actual S21+ Profile → Link email form requested one code to the user-approved
+inbox. Supabase recorded a matching pending email and send timestamp, and the APK
+presented its six-digit verification form. Inbox receipt and verification remain
+pending the user's direct entry on the device. The pre-link guest owns eight
+campaign receipts, one Challenge room and one Challenge receipt; same-ID and
+ownership preservation will be checked after verification.
+
+[Configuration and verification status](hosted-email-verification.json) ·
+[Setup guide](smtp-setup.md)
 
 ## Redeploy
 

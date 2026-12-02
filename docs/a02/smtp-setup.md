@@ -1,7 +1,8 @@
 # Hosted SMTP setup for the demo — 2 December 2026
 
-Status: instructions prepared; SMTP and real-inbox OTP acceptance are not yet
-configured. The existing hosted APK already supports guest linking and six-digit
+Status: the user configured Gmail SMTP on 2 December. The SMTP host/port and
+OTP templates were verified through the Management API. The S21+ accepted a Link
+email request; inbox receipt and direct verification remain pending. The existing hosted APK already supports guest linking and six-digit
 email sign-in. SMTP is configured in Supabase; its password does not belong in
 the app, Dart defines, repository or chat.
 

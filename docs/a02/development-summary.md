@@ -8,6 +8,15 @@ preferences were preserved. At that audio checkpoint the app remained 0.4.4+8 an
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Hosted SMTP follow-up
+
+The user saved Gmail SMTP and authorized that inbox for testing. The two English
+OTP templates were applied and read back; six digits, 600 seconds and required
+verification remain enabled. S21+ requested a Link email code successfully.
+Real-inbox confirmation and same-ID verification await user entry. The original
+guest currently owns eight campaign receipts and the existing verified Challenge.
+[Sanitized configuration and test status](hosted-email-verification.json)
+
 ## Challenge result and deadline follow-up
 
 Version 0.4.10 adds Refresh result using the current room snapshot while retaining

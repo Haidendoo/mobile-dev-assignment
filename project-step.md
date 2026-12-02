@@ -15,7 +15,7 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. Version 0.4.10 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; hosted email delivery and custom OTP templates still require SMTP. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
+The offline campaign is playable across all 12 levels. Version 0.4.10 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Gmail SMTP and both OTP-code templates are configured; real-inbox verification is in progress. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
 **All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, hosted email, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 
@@ -23,9 +23,9 @@ The offline campaign is playable across all 12 levels. Version 0.4.10 connects t
 
 **Challenge follow-up:** 0.4.10 adds fresh room outcomes on result review, read-only closed attempts and the approved shared square-map controls. All 118 host tests and four local deadline/cleanup checks passed. The S21+ completed a verified draw against a hosted HTTP partner and restored its saved result after process restart. [Challenge device follow-up](docs/a02/challenge-acceptance.md)
 
-**Single-device acceptance:** floor/wall/single- and double-crate controls, Undo, Restart and nonzero-history process recovery passed on the S21+. Twenty process-cold Activity starts measured median 252 ms / p95 304 ms; full useful-Home timing remains open. The clean committed-source release build also passed. SMTP and a second-device test are deferred at the user's request. [Evidence and scope](docs/a02/single-device-acceptance.md)
+**Single-device acceptance:** floor/wall/single- and double-crate controls, Undo, Restart and nonzero-history process recovery passed on the S21+. Twenty process-cold Activity starts measured median 252 ms / p95 304 ms; full useful-Home timing remains open. The clean committed-source release build also passed. The second-device test remains deferred; the user has now saved SMTP and resumed email verification. [Evidence and scope](docs/a02/single-device-acceptance.md)
 
-**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Add custom SMTP and accept hosted OTP delivery. The device walkthrough should also cover an offline win followed by a retry. The manual checklist now has **4 of 15 scenarios with passing S21+ evidence** (M-02–M-05; M-03 uses an expanded equivalent sequence). Other cases remain partial or pending. [Manual test checklist](docs/a02/manual-tests.csv)
+**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Complete real-inbox OTP verification using the configured Gmail SMTP. The device walkthrough should also cover an offline win followed by a retry. The manual checklist now has **4 of 15 scenarios with passing S21+ evidence** (M-02–M-05; M-03 uses an expanded equivalent sequence). Other cases remain partial or pending. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
 |---|---|
@@ -42,7 +42,7 @@ The offline campaign is playable across all 12 levels. Version 0.4.10 connects t
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
 | Story and ending | Seven bundled English scenes; intro, Next/Skip, Archive replay, persisted cursor and pending ending recovery implemented. Visual and S21+ acceptance pending |
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
-| Supabase/Auth/OTP | Hosted project linked and migrated; guest Auth enabled with approved six-digit OTP settings. Local Profile flows passed with Mailpit. Hosted templates and email delivery require custom SMTP; Android Keystore acceptance on the S21+ is pending |
+| Supabase/Auth/OTP | Hosted project linked and migrated; guest Auth enabled with approved six-digit OTP settings. Local Profile flows passed with Mailpit. Gmail SMTP and both OTP templates configured; S21+ Link email request accepted; real-inbox confirmation and complete Keystore acceptance pending |
 | Rankings/challenges | Campaign submission, top-20 ranking, public level activity, private personal best and server-verified Challenges passed real hosted HTTP checks. See [hosted backend](docs/a02/hosted-supabase.md) |
 | Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.10 release includes immersive display, the largest centered square-cell map below the toolbar, in-place results and button SFX; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
 
@@ -64,7 +64,8 @@ The offline campaign is playable across all 12 levels. Version 0.4.10 connects t
 - [ ] Complete emulator manual acceptance and physical-device validation.
 - [x] Create the local Supabase environment and verify same-ID linking and sign-in using local OTP email.
 - [x] Deploy the database RPCs and verifier to the supplied hosted project and verify scores and a two-user Challenge.
-- [ ] Configure custom SMTP and verify real hosted email delivery.
+- [x] Configure Gmail SMTP and apply/read back the Magic Link and Change Email OTP templates.
+- [ ] Verify real-inbox receipt, same-ID linking and hosted OTP sign-in on S21+.
 - [ ] Team review of foundation artwork, architecture and baseline changes.
 
 ## Week 2 — Campaign completion and online scores
