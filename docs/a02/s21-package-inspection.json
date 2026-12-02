@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-02",
+  "app_version": "0.4.10",
+  "debuggable": false,
+  "version_code": 14,
+  "min_sdk": 29,
+  "target_sdk": 36,
+  "apk_sha256": "d45d9e2306ba263beb9e8517d8533fc96e99e6c83fb8a871d72888a9696198e3",
+  "private_signing_or_env_files_in_apk": [],
+  "requested_permissions": [
+    "android.permission.INTERNET",
+    "edu.hcmut.forest_sokoban.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "scope_limit": "Manifest/archive inspection only; does not prove that no secret exists in all compiled code."
+}

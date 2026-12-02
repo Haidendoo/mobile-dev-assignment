@@ -29,6 +29,18 @@ solution, refreshed pending to draw after the partner submitted, and restored
 the saved verified draw after process restart. A second Android device and
 physical offline/reconnect acceptance remain pending. [Challenge evidence](challenge-acceptance.md)
 
+Single-device follow-up: M-02–M-05 have passing S21+ evidence, including a
+nonzero pushed board, frozen timer, restored Undo history and both Restart
+branches. Twenty process-cold Activity starts measured median 252 ms / p95 304 ms;
+full useful-Home timing remains unmeasured. An isolated export of commit 6621e61
+built successfully with locked dependencies and development-signer fallback.
+[Physical results and clean-build scope](single-device-acceptance.md)
+
+The user deferred SMTP and testing requiring another phone/number. Offline score
+retry remains pending: the last read-only probe showed airplane mode off and
+Wi-Fi on. The phone currently has the paused L03 QA attempt at 5 steps; earlier
+campaign completions and personal bests are retained.
+
 The signed hosted APK is
 `app/build/app/outputs/flutter-apk/app-release.apk` (59,388,017 bytes), SHA-256
 `d45d9e2306ba263beb9e8517d8533fc96e99e6c83fb8a871d72888a9696198e3`.

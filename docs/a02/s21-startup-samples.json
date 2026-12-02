@@ -1,0 +1,123 @@
+{
+  "recorded_at": "2026-12-02T16:19:16.998245+00:00",
+  "device": {
+    "model": "SM-G996N",
+    "android": "15",
+    "api": "35",
+    "build": "AP3A.240905.015.A2.G996NKSSBHYK5"
+  },
+  "app": "0.4.10",
+  "metric": "Android am start -S -W Activity cold launch",
+  "scope_limit": "Does not measure first-useful-Home interactivity or move/render latency.",
+  "data_policy": "Existing installation, game data and hosted identity retained.",
+  "samples": [
+    {
+      "run": 1,
+      "total_ms": 644,
+      "wait_ms": 647
+    },
+    {
+      "run": 2,
+      "total_ms": 240,
+      "wait_ms": 244
+    },
+    {
+      "run": 3,
+      "total_ms": 239,
+      "wait_ms": 243
+    },
+    {
+      "run": 4,
+      "total_ms": 256,
+      "wait_ms": 260
+    },
+    {
+      "run": 5,
+      "total_ms": 243,
+      "wait_ms": 246
+    },
+    {
+      "run": 6,
+      "total_ms": 235,
+      "wait_ms": 237
+    },
+    {
+      "run": 7,
+      "total_ms": 258,
+      "wait_ms": 262
+    },
+    {
+      "run": 8,
+      "total_ms": 232,
+      "wait_ms": 238
+    },
+    {
+      "run": 9,
+      "total_ms": 236,
+      "wait_ms": 238
+    },
+    {
+      "run": 10,
+      "total_ms": 232,
+      "wait_ms": 234
+    },
+    {
+      "run": 11,
+      "total_ms": 240,
+      "wait_ms": 246
+    },
+    {
+      "run": 12,
+      "total_ms": 251,
+      "wait_ms": 253
+    },
+    {
+      "run": 13,
+      "total_ms": 253,
+      "wait_ms": 256
+    },
+    {
+      "run": 14,
+      "total_ms": 292,
+      "wait_ms": 296
+    },
+    {
+      "run": 15,
+      "total_ms": 254,
+      "wait_ms": 257
+    },
+    {
+      "run": 16,
+      "total_ms": 285,
+      "wait_ms": 289
+    },
+    {
+      "run": 17,
+      "total_ms": 304,
+      "wait_ms": 308
+    },
+    {
+      "run": 18,
+      "total_ms": 290,
+      "wait_ms": 293
+    },
+    {
+      "run": 19,
+      "total_ms": 248,
+      "wait_ms": 251
+    },
+    {
+      "run": 20,
+      "total_ms": 271,
+      "wait_ms": 272
+    }
+  ],
+  "summary": {
+    "count": 20,
+    "minimum_ms": 232,
+    "median_ms": 252.0,
+    "p95_nearest_rank_ms": 304,
+    "maximum_ms": 644,
+    "activity_samples_at_most_3000_ms": 20
+  }
+}

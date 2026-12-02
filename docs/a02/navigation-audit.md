@@ -117,3 +117,12 @@ the selected room; Review saved attempt restores its cached final outcome.
 Closed unfinished attempts expose a read-only view and Back to room. The shared
 square-map stage accepts margin swipes and separates top-toolbar gestures.
 [Tests and physical walkthrough scope](challenge-acceptance.md)
+
+
+## Single-device campaign route evidence — 2 December 2026
+
+The S21+ passed gameplay → Pause, Restart → Cancel/Confirm, Android Home →
+process restart → Continue, and Resume → restored Undo. The nonzero board,
+3-step counter, paused 02:18 timer and Undo history survived process restart.
+L03 additionally confirmed that pushing two adjacent crates is blocked without
+incrementing Steps. [Full observations and limits](single-device-acceptance.md)

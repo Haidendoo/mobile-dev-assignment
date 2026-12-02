@@ -23,7 +23,9 @@ The offline campaign is playable across all 12 levels. Version 0.4.10 connects t
 
 **Challenge follow-up:** 0.4.10 adds fresh room outcomes on result review, read-only closed attempts and the approved shared square-map controls. All 118 host tests and four local deadline/cleanup checks passed. The S21+ completed a verified draw against a hosted HTTP partner and restored its saved result after process restart. [Challenge device follow-up](docs/a02/challenge-acceptance.md)
 
-**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Add custom SMTP and accept hosted OTP delivery. The device walkthrough should also cover an offline win followed by a retry. The manual checklist currently has **0 of 15 scenarios fully accepted on the physical demo device**. [Manual test checklist](docs/a02/manual-tests.csv)
+**Single-device acceptance:** floor/wall/single- and double-crate controls, Undo, Restart and nonzero-history process recovery passed on the S21+. Twenty process-cold Activity starts measured median 252 ms / p95 304 ms; full useful-Home timing remains open. The clean committed-source release build also passed. SMTP and a second-device test are deferred at the user's request. [Evidence and scope](docs/a02/single-device-acceptance.md)
+
+**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Add custom SMTP and accept hosted OTP delivery. The device walkthrough should also cover an offline win followed by a retry. The manual checklist now has **4 of 15 scenarios with passing S21+ evidence** (M-02–M-05; M-03 uses an expanded equivalent sequence). Other cases remain partial or pending. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
 |---|---|
@@ -96,7 +98,8 @@ The offline campaign is playable across all 12 levels. Version 0.4.10 connects t
 - [ ] Execute all Must/Should acceptance cases and 21 NFR checks.
 - [ ] Use the Samsung Galaxy S21+ demo device for release performance samples; record its actual Android version, build and device details before measuring.
 - [ ] Complete two-size layout, enlarged text, TalkBack and permission review.
-- [ ] Produce final signed release APK/checksum and perform clean-checkout build/run.
+- [x] Build a release APK from isolated committed source with locked dependencies and verify its signature. [Clean-build evidence](docs/a02/clean-build-verification.json)
+- [ ] Complete the final signed submission APK/checksum and final clean-install run.
 - [ ] Complete manual results, traceability, asset sources, contribution and AI declarations.
 - [ ] Rehearse offline campaign, story/audio, score retry, OTP and verified challenge demo.
 

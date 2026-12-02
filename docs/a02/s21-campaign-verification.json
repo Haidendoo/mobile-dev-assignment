@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-02",
+  "app": "0.4.10+14",
+  "device": "Samsung Galaxy S21+ / SM-G996N",
+  "scope": "existing-install single-device campaign controls and process recovery",
+  "observations": [
+    {
+      "label": "initial",
+      "steps": 1,
+      "elapsed_seconds": 105,
+      "player_column": 3,
+      "player_row": 2,
+      "paused": false
+    },
+    {
+      "label": "before U",
+      "steps": 1,
+      "elapsed_seconds": 109,
+      "player_column": 3,
+      "player_row": 2,
+      "paused": false
+    },
+    {
+      "label": "blocked by wall",
+      "steps": 1,
+      "elapsed_seconds": 114,
+      "player_column": 3,
+      "player_row": 2,
+      "paused": false
+    },
+    {
+      "label": "Undo costs one step",
+      "steps": 2,
+      "elapsed_seconds": 121,
+      "player_column": 3,
+      "player_row": 3,
+      "paused": false
+    },
+    {
+      "label": "before R",
+      "steps": 2,
+      "elapsed_seconds": 126,
+      "player_column": 3,
+      "player_row": 3,
+      "paused": false
+    },
+    {
+      "label": "one crate push",
+      "steps": 3,
+      "elapsed_seconds": 132,
+      "player_column": 4,
+      "player_row": 3,
+      "paused": false
+    },
+    {
+      "label": "paused before wait",
+      "steps": 3,
+      "elapsed_seconds": 138,
+      "player_column": 4,
+      "player_row": 3,
+      "paused": true
+    },
+    {
+      "label": "paused after wait",
+      "steps": 3,
+      "elapsed_seconds": 138,
+      "player_column": 4,
+      "player_row": 3,
+      "paused": true
+    },
+    {
+      "label": "restored after process restart",
+      "steps": 3,
+      "elapsed_seconds": 138,
+      "player_column": 4,
+      "player_row": 3,
+      "paused": true
+    },
+    {
+      "label": "Undo after restore",
+      "steps": 4,
+      "elapsed_seconds": 146,
+      "player_column": 3,
+      "player_row": 3,
+      "paused": false
+    },
+    {
+      "label": "Restart canceled",
+      "steps": 4,
+      "elapsed_seconds": 155,
+      "player_column": 3,
+      "player_row": 3,
+      "paused": false
+    },
+    {
+      "label": "Restart confirmed then paused",
+      "steps": 0,
+      "elapsed_seconds": 0,
+      "player_column": 3,
+      "player_row": 3,
+      "paused": true
+    }
+  ],
+  "passed": [
+    "floor move increments Steps; wall collision leaves Steps and player unchanged",
+    "Undo restores the player and costs one step without rewinding time",
+    "Pause freezes the displayed elapsed time",
+    "background and process restart restore the acknowledged board and timer paused",
+    "Undo history survives process restart",
+    "Cancel Restart preserves the board and Steps",
+    "Confirm Restart resets the board and Steps; clock sampled within its first second"
+  ],
+  "setup_note": "One floor move was already recorded before this probe; the runner continued from that acknowledged state.",
+  "status": "passed"
+}

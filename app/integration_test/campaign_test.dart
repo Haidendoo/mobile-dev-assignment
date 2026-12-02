@@ -14,9 +14,14 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.bySemanticsLabel('Play'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('The Awakening'));
+    await tester.tap(find.bySemanticsLabel('The Awakening'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('First Steps'));
+    // A fresh install presents the chapter intro before its level cards.
+    if (find.bySemanticsLabel('Skip').evaluate().isNotEmpty) {
+      await tester.tap(find.bySemanticsLabel('Skip'));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.bySemanticsLabel('L01   First Steps'));
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const ValueKey('puzzle-swipe')),

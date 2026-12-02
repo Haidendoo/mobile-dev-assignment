@@ -1,6 +1,6 @@
 # Forest Sokoban: The Lost Seeds
 
-**Current work: A02 Android implementation has started.**
+**Current A02 release candidate: Android 0.4.10+14.**
 
 See the [latest development summary](docs/a02/development-summary.md) for completed changes, verification and remaining A02 work.
 
@@ -9,6 +9,7 @@ See the [latest development summary](docs/a02/development-summary.md) for comple
 - [WSL + VS Code development](docs/a02/wsl-development.md)
 - [Android application and alternative Windows setup](app/README.md)
 - [Current progress and next tasks](project-step.md)
+- [Physical S21+ checks and clean-source build evidence](docs/a02/single-device-acceptance.md)
 - [UX audit and screen navigation map](docs/a02/navigation-audit.md)
 - [Current Figma UI and feature availability](docs/a02/figma-ui-migration.md)
 - [Foundation verification and gameplay preview](docs/a02/verification.md)
@@ -17,7 +18,7 @@ See the [latest development summary](docs/a02/development-summary.md) for comple
 
 The first implementation milestone provides a playable twelve-level offline
 campaign with MVVM, SQLite saves, and automated tests. Configured builds publish
-scores, load casual rankings and support guest linking and email OTP sign-in.
+scores, load casual rankings and contain guest linking and email OTP flows. Hosted OTP delivery still requires SMTP setup and real-inbox acceptance.
 Chapter music, gameplay sound effects and independent volume controls work offline. Online rankings also show level activity and your submitted best. See the [APK build and installation guide](docs/a02/android-release.md). Seven story scenes and ending recovery work offline. Configured builds support asynchronous challenges with server-verified solutions. See the [challenge guide](docs/a02/challenges.md). The updated
 report in `rp/A1_Mobile_dev.zip` defines the A02 scope.
 
