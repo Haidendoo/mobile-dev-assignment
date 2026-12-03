@@ -12,9 +12,9 @@ Candidate: **0.4.13+17**. Source fix: `7e43efa`, branch
   signing files or previous app output, in 113.0 seconds. SDK caches were reused.
 - The clean-export release was re-signed using the existing private project key;
   signature v2 and certificate compatibility verified. [Build](submission-build.json)
-- Signed update installed on S21+ and retained Heartwood Passage. Final
-  same-process reconnect is pending unlock; the guarded attempt sent no UI input
-  or network change after detecting the lock.
+- Signed update installed on S21+. Same-process offline/reconnect Refresh passed,
+  linked Profile and Heartwood Passage were retained, and network settings restored.
+  [Physical result](s21-auth-recovery.json)
 
 ## Start here
 
@@ -49,7 +49,9 @@ the same client without changing owner. [Fix/evidence](auth-recovery.md)
 
 [54-row matrix](acceptance-matrix.csv) · [Test report](test-report.md) ·
 [Manual scenarios](manual-tests.csv). All 27 Must have implementation paths;
-full acceptance is not claimed. Four core manual scenarios passed on S21+;
+full acceptance is not claimed. Source and handoff were pushed to
+`origin/feat/campaign-score-backend`. The first remote CI run failed during
+obsolete SDK tools installation; a workflow fix is being pushed/rechecked. Four core manual scenarios passed on S21+;
 email/rankings/Challenge have additional partial physical evidence. A second
 Android client, full useful-Home/move/audio timing, production TalkBack, real OTP
 expiry/account switch, whole-campaign fresh install and ending remain incomplete.

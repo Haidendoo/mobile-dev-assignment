@@ -11,9 +11,9 @@ baseline: 27 Must, four Should refinements, two excluded Could and 21 NFRs.
   a hung connection; two concurrent refresh callers preserve the original owner.
 - Score publisher: an explicit Retry during a failing request gets a new pass
   with the identical submission ID/payload and owner. No polling was introduced.
-- Exact source clean-build and signed S21+ update passed. The final physical
-  reconnect check stopped before network changes because the device was locked;
-  see [build](submission-build.json) and [Auth recovery](auth-recovery.md).
+- Exact source clean-build and signed S21+ update passed. Physical same-process reconnect passed after unlock: private Refresh, linked
+  Profile, network restoration and the existing save were retained. See
+  [build](submission-build.json) and [Auth recovery](auth-recovery.md).
 
 [Full requirement/AC/component/test/evidence matrix](acceptance-matrix.csv)
 contains **54 rows**: 29 FRs, four Should refinements and 21 NFRs. A linked test

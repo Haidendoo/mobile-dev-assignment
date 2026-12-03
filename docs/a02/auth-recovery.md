@@ -31,7 +31,10 @@ bound queue. Temporary network errors do not delete local progress or credential
 - All 130 host tests and analysis passed. [Full results](test-report.md)
 - Exact committed source 7e43efa built from a clean archive. The delivery was
   re-signed with the existing project key. [Build record](submission-build.json)
-- The 0.4.13 update installed successfully and retained the existing Heartwood
-  Passage save. The physical follow-up stopped before any network change because
-  the phone locked; it remains pending unlock. The original 0.4.11 observation
-  remains historical evidence in offline-score-acceptance.md.
+- Physical S21+ follow-up passed: public cached rankings remained available
+  without an active network; after reconnect, Refresh restored private best in
+  the same Android process. Profile remained linked, Heartwood Passage remained
+  available through Continue, and original Wi-Fi/mobile-data settings were restored.
+- No new campaign attempt was created and no phone token expiry was forced. The
+  expired-token case is proven by the controlled SDK fixture, not by a forced
+  phone expiry. [Structured physical result](s21-auth-recovery.json)

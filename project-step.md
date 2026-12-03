@@ -47,7 +47,8 @@ exact source commit 7e43efa built from a clean archive in 113.0 seconds. The
 54-row [acceptance matrix](docs/a02/acceptance-matrix.csv) and
 [test report](docs/a02/test-report.md) separate implementation from actual
 acceptance. Signed APK update passed and retained Heartwood Passage. The final physical
-reconnect check is pending device unlock.
+same-process reconnect check passed, with linked Profile and the existing save
+retained; network settings were restored.
 
 **Next milestone:** rehearse the [demo route](docs/a02/demo-runbook.md), confirm
 actual member contributions/AI review and finish remaining NFR/manual cases.
@@ -87,7 +88,7 @@ partial/pending. They are not converted to PASS by the host-test count.
 - [x] Supply a Windows Flutter installation/check script and setup guide.
 - [x] Configure WSL + VS Code SDK paths, terminal environment, analysis/test/build and emulator tasks.
 - [x] Build a signed debug arm64 APK and repeat the build from a clean source copy in WSL.
-- [ ] Verify CI on the remote repository (workflow has not been run remotely).
+- [ ] Verify remote CI after correcting obsolete SDK tools installation; initial push triggered a real run that failed before app checks.
 - [x] Verify WSL build → Windows emulator installation and activity launch without Android Studio.
 - [ ] Complete emulator manual acceptance and physical-device validation.
 - [x] Create the local Supabase environment and verify same-ID linking and sign-in using local OTP email.
@@ -131,7 +132,8 @@ partial/pending. They are not converted to PASS by the host-test count.
 - [x] Package the final signed demo APK/checksum from exact clean-source build.
 - [ ] Complete the final fresh-install physical walkthrough on an isolated installation.
 - [ ] Complete manual results, traceability, asset sources, contribution and AI declarations.
-- [ ] Rehearse offline campaign, story/audio, score retry, OTP and verified challenge demo.
+- [x] Prepare English demo route, commands, defence notes and team/AI declaration.
+- [ ] Both members rehearse and confirm actual contributions/review.
 
 ## Change and evidence policy
 

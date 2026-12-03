@@ -22,7 +22,8 @@
 
 ## Remaining acceptance; not hidden as PASS
 
-- [ ] Final physical same-process reconnect check (device was locked at attempt).
+- [x] Final physical same-process reconnect: private best, linked Profile and
+  existing save retained; network restored. Phone token expiry was not forced.
 - [ ] Whole-campaign fresh install, ending interruption and physical OTP negative matrix.
 - [ ] Full useful-Home/input/audio/room timing thresholds and TalkBack/contrast review.
 - [ ] Second Android client and full physical Challenge offline/clock-skew walkthrough.

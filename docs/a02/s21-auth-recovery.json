@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.13+17",
+  "device": "Samsung Galaxy S21+ / SM-G996N",
+  "existing_campaign": "Heartwood Passage",
+  "new_campaign_attempt_created": false,
+  "expired_token_on_phone_forced": false,
+  "expired_session_scope": "Controlled GoTrue SDK fixture; phone token expiry not modified",
+  "initial_private_best": "passed",
+  "disconnected_request": "passed",
+  "private_best_after_reconnect": "passed",
+  "same_android_process": true,
+  "linked_profile_retained": true,
+  "existing_campaign_preserved": true,
+  "network_settings_restored": true
+}
