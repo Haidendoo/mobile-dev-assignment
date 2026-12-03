@@ -1,8 +1,8 @@
 # Forest Sokoban: The Lost Seeds
 
-**Current A02 release candidate: Android 0.4.11+15.**
+**Current A02 release candidate: Android 0.4.12+16.**
 
-Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.11.apk),
+Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.12.apk),
 [checksum](deliverables/a02/SHA256SUMS) and [six-minute runbook](docs/a02/demo-runbook.md).
 The APK is a local delivery artifact excluded from Git; build instructions remain
 in [the Android release guide](docs/a02/android-release.md).

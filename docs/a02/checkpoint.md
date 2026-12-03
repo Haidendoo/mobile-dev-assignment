@@ -1,7 +1,7 @@
 # Current checkpoint — 3 December 2026
 
-Current app: **0.4.11+15**, branch `feat/campaign-score-backend`. Analysis and all
-**124 host tests passed**. The hosted database and Edge verifier remain deployed;
+Current app: **0.4.12+16**, branch `feat/campaign-score-backend`. Analysis and all
+**126 host tests passed**. The hosted database and Edge verifier remain deployed;
 scores and a two-user verified Challenge passed real HTTPS checks. Hosted Gmail linking and OTP sign-in passed on S21+;
 full submission acceptance and remaining negative cases are still pending.
 
@@ -49,16 +49,16 @@ receipt IDs.
 [Physical offline record](offline-score-acceptance.md) [Input fix and verification](checkpoint-input.md)
 
 The signed hosted APK is
-`app/build/app/outputs/flutter-apk/app-release.apk` (59,388,017 bytes), SHA-256
-`5680b0fbd6c74f3d9780cb8946e466bf855ff46274bdd3897181a1526fe1e538`.
-APK Signature Scheme v2 verification passed. Version 0.4.11+15 installed on S21+.
+`deliverables/a02/Forest-Sokoban-0.4.12.apk` (59,405,197 bytes), SHA-256
+`789d33c2c5dd73004d0a1154d537f9daa09efa6a047fe1d0058b0ded550baccb`. Its v2 signature verified. Release assembly passed with bounded
+Gradle memory and two workers in 99.3 seconds; the update installed on S21+ without clearing data. The physical ranking
+and personal-best layout were visually reviewed. [Leaderboard update](leaderboard-ui.md)
+
 Rebuild from `app` using
 `flutter build apk --release --dart-define-from-file=config/supabase.hosted.json`.
-Keep package resolution enabled and preserve the private signing files outside Git.
-An isolated export of source commit 7fb2b7b also built successfully (81.2 s)
-without private signing configuration; its fallback signature verified. That
-artifact was not installed over the signed phone candidate.
-[Current clean-source build](clean-build-0411.json)
+Keep package resolution enabled and preserve private signing files outside Git.
+The isolated export of 7fb2b7b validates 0.4.11, not the later 0.4.12 layout/config
+changes. [Historical clean-source build](clean-build-0411.json)
 
 Initial physical evidence includes first-launch Home offline on 0.4.4 and user
 wins on L02 and L08 without network. The user provisionally accepted the 0.4.8 square centered map. Full
@@ -79,7 +79,7 @@ tested without starting the local Docker stack.
 
 ## Tomorrow's demo
 
-Use the signed delivery APK at `deliverables/a02/Forest-Sokoban-0.4.11.apk` and
+Use the signed delivery APK at `deliverables/a02/Forest-Sokoban-0.4.12.apk` and
 [the six-minute runbook](demo-runbook.md). The phone retains its existing account,
 progress and verified Challenge. Avoid reinstalling or switching accounts before
 the presentation. The final candidate is a demo build with documented acceptance

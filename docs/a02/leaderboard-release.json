@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.12+16",
+  "apk": "deliverables/a02/Forest-Sokoban-0.4.12.apk",
+  "bytes": 59405197,
+  "sha256": "789d33c2c5dd73004d0a1154d537f9daa09efa6a047fe1d0058b0ded550baccb",
+  "host_tests_passed": 126,
+  "analysis": "passed",
+  "release_build": "passed",
+  "gradle_seconds": 99.3,
+  "gradle_heap": "2G",
+  "gradle_workers": 2,
+  "physical_visual_review": "passed",
+  "signature_v2_verified": true,
+  "installed_on_s21": true,
+  "picker_back_and_menu_return": "passed",
+  "app_data_cleared": false,
+  "screenshot": "s21-leaderboard-0412.png"
+}

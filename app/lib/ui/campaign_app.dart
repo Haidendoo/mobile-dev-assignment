@@ -620,6 +620,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   );
 
   Widget _withMenuExit(BuildContext context, Widget child) {
+    if (_page == '24-14544' && vm.rankings != null) return child;
     if (!const {'24-14544', '24-14302', '16-89'}.contains(_page)) return child;
     return Center(
       child: AspectRatio(
@@ -756,6 +757,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
       return CasualLeaderboard(
         model: vm.rankings!,
         level: level.id,
+        levelName: level.name,
         version: level.version,
         onAction: _action,
       );

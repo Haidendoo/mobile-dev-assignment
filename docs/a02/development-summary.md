@@ -8,6 +8,15 @@ preferences were preserved. At that audio checkpoint the app remained 0.4.4+8 an
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Leaderboard presentation
+
+Version 0.4.12 replaces the oversized empty-state layout with a compact header,
+level/personal-best card and aligned rank/player/steps/time columns. The existing
+Dusk forest art and app palette are retained; first place has a gold accent.
+Analysis and all 126 host tests passed. The signed update built in 99.3 seconds
+with bounded Gradle memory and installed on S21+ without clearing data.
+[Layout and verification](leaderboard-ui.md)
+
 ## Timer-save input follow-up
 
 Version 0.4.11 keeps active swipes alive during timer-only saves and applies a

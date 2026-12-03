@@ -15,7 +15,7 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. Version 0.4.11 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
+The offline campaign is playable across all 12 levels. Version 0.4.12 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
 **All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, remaining email negative cases, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 
@@ -35,6 +35,12 @@ recovery after long offline use remains a known limitation with an online-restar
 workaround. [Demo runbook](docs/a02/demo-runbook.md) ·
 [Offline acceptance](docs/a02/offline-score-acceptance.md)
 
+**Leaderboard polish:** 0.4.12+16 is installed on S21+ with a compact action
+header, personal-best card and aligned ranking columns using existing forest
+assets. All 126 host tests passed, including 20-row scrolling at two landscape
+sizes with 1.3x text. Release assembly passed with two Gradle workers and bounded
+memory. [Presentation and evidence](docs/a02/leaderboard-ui.md)
+
 **Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Complete physical offline score/reconnect acceptance and the remaining negative OTP/account-switch cases. The device walkthrough should also cover an offline win followed by a retry. The manual checklist now has **4 of 15 scenarios with passing S21+ evidence** (M-02–M-05; M-03 uses an expanded equivalent sequence). Other cases remain partial or pending. [Manual test checklist](docs/a02/manual-tests.csv)
 
 | Area | Status |
@@ -46,7 +52,7 @@ workaround. [Demo runbook](docs/a02/demo-runbook.md) ·
 | Architecture | Flutter views use ChangeNotifier view models. Puzzle rules run in Dart, campaign and ranking caches use SQLite, and the score gateway calls Supabase Auth and PostgreSQL RPCs |
 | Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI. Locked chapters list missing prerequisite levels with direct play links; completed level cards show a gold star. Ranking screens have Menu exits; UI and Android Back share parent routes |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | 124 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Automated checks | 126 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
 | Android build | Release signing supports a private project keystore. See the [release guide](docs/a02/android-release.md) for the APK and verification scope. |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
@@ -54,7 +60,7 @@ workaround. [Demo runbook](docs/a02/demo-runbook.md) ·
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
 | Supabase/Auth/OTP | Hosted project linked and migrated; guest Auth enabled with approved six-digit OTP settings. Local Profile flows passed with Mailpit. Hosted Gmail linking and OTP sign-in passed on S21+ with unchanged Auth ID and owned records; restart/private API reads passed; full Keystore and alternate-account acceptance pending |
 | Rankings/challenges | Campaign submission, top-20 ranking, public level activity, private personal best and server-verified Challenges passed real hosted HTTP checks. See [hosted backend](docs/a02/hosted-supabase.md) |
-| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.11 release includes immersive display, the largest centered square-cell map below the toolbar, in-place results and button SFX; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
+| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.12 release includes immersive display, the largest centered square-cell map below the toolbar, in-place results and button SFX; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
 
 ## Week 1 — Foundation
 

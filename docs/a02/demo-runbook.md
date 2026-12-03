@@ -1,6 +1,6 @@
 # S21+ demo runbook — 4 December 2026
 
-Candidate: **0.4.11+15**. Use the already installed, signed release on the
+Candidate: **0.4.12+16**. Use the already installed, signed release on the
 Samsung Galaxy S21+. Keep this demo to about six minutes. Do not uninstall,
 clear storage or switch accounts immediately before presenting.
 
