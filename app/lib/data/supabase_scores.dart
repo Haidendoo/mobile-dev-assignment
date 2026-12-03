@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'account_repository.dart';
 import 'challenge_repository.dart';
+import 'deadline_http_client.dart';
 import 'score_publisher.dart';
 
 class _SecureSessionStore extends LocalStorage {
@@ -214,6 +215,7 @@ class SupabaseScores implements AccountRepository {
       url: url,
       publishableKey: key,
       debug: false,
+      httpClient: DeadlineHttpClient(deadline: deadline),
       authOptions: FlutterAuthClientOptions(
         localStorage: storage,
         detectSessionInUri: false,

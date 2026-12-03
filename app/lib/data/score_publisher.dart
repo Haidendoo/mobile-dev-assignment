@@ -47,57 +47,67 @@ class ScorePublisher {
   Future<void> _drain() async {
     while (_requested && _canPublish) {
       _requested = false;
-      final pending = await database.rawQuery(
-        "SELECT count(*) AS total, count(owner_id) AS bound FROM score_outbox WHERE state = 'pending'",
-      );
-      final total = pending.single['total'] as int;
-      if (!_canPublish || total == 0) continue;
-      final session = await openSession(
-        allowGuest: total > (pending.single['bound'] as int),
-      );
-      if (session == null) continue;
-      final rows = await database.query(
-        'score_outbox',
-        where: "state = 'pending' AND (owner_id IS NULL OR owner_id = ?)",
-        whereArgs: [session.owner],
-        orderBy: 'rowid',
-      );
-      for (final row in rows) {
-        if (!_canPublish) return;
-        final id = row['submission_id'] as String;
-        // Bind before any network write. The condition also handles competing flushes.
-        final bound = await database.update(
-          'score_outbox',
-          {'owner_id': session.owner},
-          where: "submission_id = ? AND state = 'pending' AND (owner_id IS NULL OR owner_id = ?)",
-          whereArgs: [id, session.owner],
-        );
-        if (!_canPublish) return;
-        if (bound == 0) continue;
-        final parts = (row['level_key'] as String).split('/v');
-        var nextState = 'synced';
-        try {
-          final receipt = await session.submit({
-            'p_submission_id': id,
-            'p_level_id': parts.first,
-            'p_level_version': int.parse(parts.last),
-            'p_steps': row['steps'],
-            'p_elapsed_ms': row['elapsed_ms'],
-          });
-          if (receipt['submission_id'] != id ||
-              !const {'accepted', 'duplicate'}.contains(receipt['status'])) {
-            throw const FormatException('Unexpected score receipt.');
-          }
-        } on ScoreRejected {
-          nextState = 'rejected';
-        }
-        await database.update(
-          'score_outbox',
-          {'state': nextState},
-          where: "submission_id = ? AND owner_id = ? AND state = 'pending'",
-          whereArgs: [id, session.owner],
-        );
+      try {
+        await _publishOnce();
+      } catch (_) {
+        // A user Retry received during an older failed request must get its own
+        // pass. No automatic polling: only an explicit flush sets _requested.
+        if (!_requested || !_canPublish) rethrow;
       }
+    }
+  }
+
+  Future<void> _publishOnce() async {
+    final pending = await database.rawQuery(
+      "SELECT count(*) AS total, count(owner_id) AS bound FROM score_outbox WHERE state = 'pending'",
+    );
+    final total = pending.single['total'] as int;
+    if (!_canPublish || total == 0) return;
+    final session = await openSession(
+      allowGuest: total > (pending.single['bound'] as int),
+    );
+    if (session == null) return;
+    final rows = await database.query(
+      'score_outbox',
+      where: "state = 'pending' AND (owner_id IS NULL OR owner_id = ?)",
+      whereArgs: [session.owner],
+      orderBy: 'rowid',
+    );
+    for (final row in rows) {
+      if (!_canPublish) return;
+      final id = row['submission_id'] as String;
+      // Bind before any network write. The condition also handles competing flushes.
+      final bound = await database.update(
+        'score_outbox',
+        {'owner_id': session.owner},
+        where: "submission_id = ? AND state = 'pending' AND (owner_id IS NULL OR owner_id = ?)",
+        whereArgs: [id, session.owner],
+      );
+      if (!_canPublish) return;
+      if (bound == 0) continue;
+      final parts = (row['level_key'] as String).split('/v');
+      var nextState = 'synced';
+      try {
+        final receipt = await session.submit({
+          'p_submission_id': id,
+          'p_level_id': parts.first,
+          'p_level_version': int.parse(parts.last),
+          'p_steps': row['steps'],
+          'p_elapsed_ms': row['elapsed_ms'],
+        });
+        if (receipt['submission_id'] != id ||
+            !const {'accepted', 'duplicate'}.contains(receipt['status'])) {
+          throw const FormatException('Unexpected score receipt.');
+        }
+      } on ScoreRejected {
+        nextState = 'rejected';
+      }
+      await database.update(
+        'score_outbox',
+        {'state': nextState},
+        where: "submission_id = ? AND owner_id = ? AND state = 'pending'",
+        whereArgs: [id, session.owner],
+      );
     }
   }
 }

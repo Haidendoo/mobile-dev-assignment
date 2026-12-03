@@ -87,6 +87,45 @@ void main() {
       expect(sent, ['fixed', 'second']);
     },
   );
+  test(
+    'Retry during an old failing request gets a fresh pass without restart',
+    () async {
+      await enqueue();
+      final started = Completer<void>();
+      final failedRequest = Completer<void>();
+      var sessions = 0;
+      final recovering = ScorePublisher(repo.database, ({
+        required allowGuest,
+      }) async {
+        sessions++;
+        return ScoreSession(owner, (payload) async {
+          requests.add(Map.of(payload));
+          if (sessions == 1) {
+            started.complete();
+            await failedRequest.future;
+          }
+          return {
+            'submission_id': payload['p_submission_id'],
+            'status': 'accepted',
+          };
+        });
+      });
+      final first = recovering.flush();
+      await started.future;
+      final retry = recovering.flush();
+      failedRequest.completeError(TimeoutException('old connection'));
+      await Future.wait([first, retry]);
+      expect(sessions, 2);
+      expect(requests, hasLength(2));
+      expect(requests.first, requests.last);
+      expect(await recovering.stateFor('attempt'), 'synced');
+      expect(
+        (await repo.database.query('score_outbox')).single['owner_id'],
+        owner,
+      );
+    },
+  );
+
   test('startup with no pending score does not create an identity', () async {
     await publisher.flush();
     expect(signIns, 0);
