@@ -1,6 +1,6 @@
 # S21+ demo runbook — 4 December 2026
 
-Candidate: **0.4.12+16**. Use the already installed, signed release on the
+Candidate: **0.4.13+17**. Start with [the tested commands](demo-commands.md). Use the already installed, signed release on the
 Samsung Galaxy S21+. Keep this demo to about six minutes. Do not uninstall,
 clear storage or switch accounts immediately before presenting.
 
@@ -11,7 +11,7 @@ clear storage or switch accounts immediately before presenting.
    Refresh. Return through Menu → Back to Home. Avoid depending on receiving a fresh
    email during the live presentation; the linked session is already verified.
 3. In Settings, keep music low and effects audible. Return to Home. Check the
-   installed candidate is 0.4.11. Close personal email and notifications.
+   installed candidate is 0.4.13. Close personal email and notifications.
 4. Keep the APK, README and this runbook available locally. The hosted backend
    must remain available for rankings and Challenge verification.
 
@@ -32,9 +32,10 @@ If the starting attempt exists, Resume it or use a replacement confirmation only
 when intentionally selecting the demo level. Do not overwrite an unexpected
 player save without checking it. Replay does not erase the best score.
 
-If personal best remains unavailable after reconnect while public rankings load,
-close and reopen the app online, then Refresh. This recovered the expired-session
-path during the physical acceptance run. Do not sign out or clear storage.
+After reconnect, tap Refresh and allow the Auth retry to finish. Version 0.4.13
+bounds Auth connections and preserves Retry intent. If the service remains
+unavailable, use the offline fallback; do not sign out or clear storage. The
+older online-restart workaround belongs to the historical 0.4.11 evidence.
 
 ## Offline fallback
 

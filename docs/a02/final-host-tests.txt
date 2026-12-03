@@ -1,0 +1,355 @@
+00:00 +0: loading app/test/leaderboard_test.dart
+00:00 +0: app/test/leaderboard_test.dart: pending or failed upload never prevents public rankings from loading
+00:00 +1: app/test/leaderboard_test.dart: stalled ranking request returns to the version-specific cache
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +2: app/test/leaderboard_test.dart: refresh reads after queued writes and repairs a damaged cache
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +3: app/test/leaderboard_test.dart: a late result cannot replace the selected level and offline cache is version-specific
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +4: app/test/leaderboard_test.dart: optional API failure preserves public ranking and clears previous private best
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +5: loading app/test/challenge_test.dart
+00:00 +5: app/test/challenge_test.dart: Challenge checkpoint retains a move unless paused: false
+00:00 +6: app/test/challenge_test.dart: Challenge checkpoint retains a move unless paused: true
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +7: app/test/challenge_test.dart: an unfinished attempt becomes read-only when the room has expired
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +8: app/test/challenge_test.dart: room outcome refresh preserves the receipt and survives offline reopening
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +9: app/test/challenge_test.dart: outcome refresh ignores a response after the owner changes
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +10: app/test/challenge_test.dart: room list survives offline reopening with loaded pages and owner isolation
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +11: app/test/challenge_test.dart: late session initialization cannot repopulate a cleared account
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +12: app/test/challenge_test.dart: old create response cannot select a room or clear a newer busy operation
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +13: app/test/challenge_test.dart: known backend failures give actionable player messages
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +14: app/test/challenge_test.dart: opening a room updates its list summary without dropping other cached pages
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +15: app/test/challenge_test.dart: paused challenge checkpoints do not toggle controls or write storage
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +16: app/test/challenge_test.dart: create retry keeps the UUID after a lost server ACK and isolates account caches
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +17: app/test/challenge_test.dart: offline solved trace survives reopening and retries the identical submission
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +18: app/test/challenge_test.dart: failed disk write retains acknowledged board and forces pause
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +19: app/test/challenge_test.dart: late result becomes rejected and account switch cannot publish old-owner trace
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +20: loading app/test/auth_transport_test.dart
+00:01 +20: app/test/auth_transport_test.dart: Auth headers timeout closes the request; next call recovers
+00:01 +21: app/test/auth_transport_test.dart: Auth body timeout closes the request; next call recovers
+00:01 +22: app/test/auth_transport_test.dart: expired SDK refresh recovers in the same client after a hung offline request
+00:01 +23: loading app/test/navigation_audit_test.dart
+00:05 +23: app/test/navigation_audit_test.dart: ranking loading and picker always have a menu exit
+00:07 +24: app/test/navigation_audit_test.dart: ranking empty and picker always have a menu exit
+00:07 +25: app/test/navigation_audit_test.dart: ranking error and picker always have a menu exit
+00:07 +26: app/test/navigation_audit_test.dart: ranking offline and picker always have a menu exit
+00:07 +27: app/test/navigation_audit_test.dart: ranking cached and picker always have a menu exit
+00:08 +28: app/test/navigation_audit_test.dart: ranking populated and picker always have a menu exit
+00:08 +29: app/test/navigation_audit_test.dart: UI Back follows menu hierarchy
+00:08 +30: app/test/navigation_audit_test.dart: Android Back follows menu hierarchy
+00:08 +31: app/test/navigation_audit_test.dart: Android Back pauses gameplay then returns home without losing the save
+00:09 +32: loading app/test/widget_test.dart
+00:09 +32: app/test/widget_test.dart: Home artwork background also covers system insets
+00:10 +33: app/test/widget_test.dart: Figma fresh Home and More use the current navigation
+00:10 +34: app/test/widget_test.dart: Figma Continue names and restores the actual saved level
+00:10 +35: app/test/widget_test.dart: Home controls remain separate in a short landscape viewport
+00:10 +36: app/test/widget_test.dart: first launch uses Play and starts an offline campaign
+00:10 +37: app/test/widget_test.dart: play, win and replay at Size(640.0, 360.0) with 1.3x text
+00:11 +38: app/test/widget_test.dart: play, win and replay at Size(800.0, 360.0) with 1.3x text
+00:11 +39: app/test/widget_test.dart: play, win and replay at Size(800.0, 450.0) with 1.3x text
+00:11 +40: app/test/widget_test.dart: play, win and replay at Size(960.0, 432.0) with 1.3x text
+00:11 +41: app/test/widget_test.dart: restart dialog Cancel preserves board and Confirm resets it
+00:12 +42: app/test/widget_test.dart: background pauses and foreground does not auto-resume
+00:12 +43: loading app/test/puzzle_test.dart
+00:12 +43: app/test/puzzle_test.dart: L01/v1 reference solution is legal and wins
+00:12 +44: app/test/puzzle_test.dart: L02/v1 reference solution is legal and wins
+00:12 +45: app/test/puzzle_test.dart: L03/v1 reference solution is legal and wins
+00:12 +46: app/test/puzzle_test.dart: L04/v1 reference solution is legal and wins
+00:12 +47: app/test/puzzle_test.dart: L05/v1 reference solution is legal and wins
+00:12 +48: app/test/puzzle_test.dart: L06/v2 reference solution is legal and wins
+00:12 +49: app/test/puzzle_test.dart: L07/v2 reference solution is legal and wins
+00:12 +50: app/test/puzzle_test.dart: L08/v2 reference solution is legal and wins
+00:12 +51: app/test/puzzle_test.dart: L09/v2 reference solution is legal and wins
+00:12 +52: app/test/puzzle_test.dart: L10/v2 reference solution is legal and wins
+00:12 +53: app/test/puzzle_test.dart: L11/v2 reference solution is legal and wins
+00:12 +54: app/test/puzzle_test.dart: L12/v2 reference solution is legal and wins
+00:12 +55: app/test/puzzle_test.dart: blocked move leaves board, history and Steps unchanged
+00:12 +56: app/test/puzzle_test.dart: cannot push two crates or push into a wall
+00:12 +57: app/test/puzzle_test.dart: Undo restores board, costs one Step and preserves elapsed time
+00:12 +58: app/test/puzzle_test.dart: restoration validates map/version, history chain and counter parity
+00:12 +59: app/test/puzzle_test.dart: chapter unlock depends on current version completions
+00:12 +60: app/test/puzzle_test.dart: best comparison keeps a whole Steps/time pair
+00:12 +61: loading app/test/leaderboard_layout_test.dart
+00:13 +61: app/test/leaderboard_layout_test.dart: ranking fits Size(640.0, 360.0) with large text and scrolls all 20 scores
+00:13 +62: app/test/leaderboard_layout_test.dart: ranking fits Size(853.0, 384.0) with large text and scrolls all 20 scores
+00:14 +63: loading app/test/audio_test.dart
+00:14 +63: app/test/audio_test.dart: independent preferences survive reopening, mute and lifecycle transitions
+00:14 +64: app/test/audio_test.dart: only acknowledged moves play the matching effects
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:14 +65: app/test/audio_test.dart: UI clicks work during pause and respect SFX mute volume and foreground
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:14 +66: loading app/test/startup_test.dart
+00:15 +66: app/test/startup_test.dart: first Flutter frame does not wait for orientation acknowledgement
+00:15 +67: loading app/test/campaign_view_model_test.dart
+00:15 +67: app/test/campaign_view_model_test.dart: a move arriving during a timer checkpoint waits and is retained
+00:16 +68: app/test/campaign_view_model_test.dart: pausing during a checkpoint cancels a waiting move
+00:16 +69: app/test/campaign_view_model_test.dart: checkpoint failure preserves the board and rejects the waiting move
+00:16 +70: app/test/campaign_view_model_test.dart: idle campaign checkpoints do not toggle busy or rebuild paused screens
+00:16 +71: app/test/campaign_view_model_test.dart: start, pause, resume, checkpoint use only active monotonic time
+00:16 +72: app/test/campaign_view_model_test.dart: restored campaign is paused with Undo history intact
+00:16 +73: app/test/campaign_view_model_test.dart: failed save preserves acknowledged board and requires explicit resume
+00:16 +74: app/test/campaign_view_model_test.dart: intents are serialized and ACK happens after commit
+00:16 +75: app/test/campaign_view_model_test.dart: background during an in-flight start finishes paused
+00:16 +76: app/test/campaign_view_model_test.dart: completion freezes once and clears unfinished save
+00:16 +77: app/test/campaign_view_model_test.dart: failed completion keeps prior board and no progress
+00:16 +78: app/test/campaign_view_model_test.dart: restart generates a new ID and resets all attempt counters
+00:16 +79: app/test/campaign_view_model_test.dart: invalid save is retained until explicit discard
+00:16 +80: loading app/test/chapter_progress_test.dart
+00:16 +80: app/test/chapter_progress_test.dart: locked chapter names the missing campaign level and links to it
+00:17 +81: app/test/chapter_progress_test.dart: completed cards have top-right stars and remain playable
+00:17 +82: app/test/chapter_progress_test.dart: all missing prerequisites stay scrollable on a small landscape screen
+00:18 +83: loading app/test/profile_test.dart
+00:18 +83: app/test/profile_test.dart: Profile links the guest by email and allows correcting an invalid code
+00:19 +84: loading app/test/story_test.dart
+00:20 +84: app/test/story_test.dart: intro availability derives from completed boards, independently of seen state
+00:20 +85: app/test/story_test.dart: cursor survives process replacement and only completed or skipped scenes are handled
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:20 +86: app/test/story_test.dart: last board in any order offers outro then ending and survives a kill between them
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:20 +87: app/test/story_test.dart: failed or overlapping writes cannot skip a line or acknowledge an ending
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:20 +88: app/test/story_test.dart: chapter intro can be skipped and replayed without starting a board
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:21 +89: app/test/story_test.dart: final campaign completion routes through outro and ending to World Map
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:21 +90: loading app/test/challenge_widget_test.dart
+00:22 +90: app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(640.0, 360.0)
+00:22 +91: app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(853.0, 384.0)
+00:23 +92: app/test/challenge_widget_test.dart: challenge Figma entry creates a room and verifies a separate puzzle
+00:23 +93: app/test/challenge_widget_test.dart: Challenge forms and rooms exit using UI Back
+00:24 +94: app/test/challenge_widget_test.dart: Challenge forms and rooms exit using Android Back
+00:24 +95: app/test/challenge_widget_test.dart: missing room snapshot still offers a visible exit
+00:24 +96: loading app/test/campaign_result_test.dart
+00:24 +96: app/test/campaign_result_test.dart: result actions fit and score publication does not shift the card at Size(640.0, 360.0)
+00:25 +97: app/test/campaign_result_test.dart: result actions fit and score publication does not shift the card at Size(853.0, 384.0)
+00:25 +98: loading app/test/figma_navigation_test.dart
+00:25 +98: app/test/figma_navigation_test.dart: ranking picker uses real versions without starting a game
+00:26 +99: app/test/figma_navigation_test.dart: world map and chapter cards reflect restored progress
+00:26 +100: app/test/figma_navigation_test.dart: later chapters use their own Figma gameplay themes
+00:27 +101: app/test/figma_navigation_test.dart: Figma buttons expose an accessibility tap action
+00:27 +102: app/test/figma_navigation_test.dart: Back from More returns to Home
+00:27 +103: app/test/figma_navigation_test.dart: More uses the Figma screen and navigates through chapters
+00:27 +104: loading app/test/score_publisher_test.dart
+00:27 +104: app/test/score_publisher_test.dart: (setUpAll)
+00:27 +104: app/test/score_publisher_test.dart: unexpected receipt stays pending while an explicit validation failure is terminal
+00:27 +105: app/test/score_publisher_test.dart: background pause leaves the next score queued until foreground retry
+00:27 +106: app/test/score_publisher_test.dart: Retry during an old failing request gets a fresh pass without restart
+00:27 +107: app/test/score_publisher_test.dart: startup with no pending score does not create an identity
+00:27 +108: app/test/score_publisher_test.dart: timeout retains owner and payload across retry and account switch
+00:27 +109: app/test/score_publisher_test.dart: (tearDownAll)
+00:27 +109: loading app/test/board_motion_test.dart
+00:28 +109: app/test/board_motion_test.dart: pushed crate slides between cells and Undo slides it back
+00:28 +110: app/test/board_motion_test.dart: reduced motion places the crate immediately
+00:28 +111: app/test/board_motion_test.dart: winning push settles before result fades over the same board
+00:29 +112: loading app/test/touch_feedback_test.dart
+00:29 +112: app/test/touch_feedback_test.dart: an active swipe survives a timer-only checkpoint rebuild
+00:30 +113: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 1
+00:31 +114: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 6
+00:31 +115: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 8
+00:31 +116: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 10
+00:31 +117: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 1
+00:31 +118: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 6
+00:31 +119: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 8
+00:31 +120: app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 10
+00:31 +121: app/test/touch_feedback_test.dart: native Menu and paused Resume receive the app sound scope
+00:31 +122: app/test/touch_feedback_test.dart: scenery swipes move once; controls and pause stay independent
+00:31 +123: app/test/touch_feedback_test.dart: Figma saved Home and dialogs emit one click per enabled activation
+00:32 +124: loading app/test/campaign_repository_test.dart
+00:32 +124: app/test/campaign_repository_test.dart: (setUpAll)
+00:32 +124: app/test/campaign_repository_test.dart: save roundtrip keeps board, history, counters and version
+00:32 +125: app/test/campaign_repository_test.dart: completion commits progress, outbox and save removal together
+00:32 +126: app/test/campaign_repository_test.dart: failed completion rolls back every change
+00:32 +127: app/test/campaign_repository_test.dart: best result remains one pair and improves by Steps then time
+00:32 +128: app/test/campaign_repository_test.dart: completion retry does not duplicate the outbox
+00:32 +129: app/test/campaign_repository_test.dart: discarding save preserves completed progress and outbox
+00:32 +130: app/test/campaign_repository_test.dart: (tearDownAll)
+00:32 +130: All tests passed!

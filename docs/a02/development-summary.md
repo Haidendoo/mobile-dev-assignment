@@ -1,5 +1,12 @@
 # A02 development summary — 3 December 2026
 
+Current candidate: **0.4.13+17**. Auth transport and explicit queued Retry are
+hardened; all 130 host tests and analysis passed. Exact committed source built
+from a clean archive. [Current checkpoint](checkpoint.md),
+[acceptance/test report](test-report.md), [demo commands](demo-commands.md) and
+[team/AI declaration](contributions-and-ai.md) contain the final handoff status.
+The following sections retain historical observations with their original versions.
+
 The user confirmed the emulator listening test on 2 December. Menu music was
 already active in Android but the emulator had been launched with `-no-audio`.
 Restarting with host audio enabled resolved the reported silence; saved audio

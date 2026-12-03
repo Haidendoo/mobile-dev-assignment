@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.13+17",
+  "source_commit": "7e43efaa0f694e94df8178ea0011a21898201fda",
+  "clean_source": "git archive; no ignored signing files or previous build output",
+  "commands": [
+    "flutter pub get --enforce-lockfile",
+    "flutter build apk --release --dart-define-from-file=config/supabase.hosted.json"
+  ],
+  "clean_build": "passed",
+  "gradle_seconds": 113.0,
+  "clean_export_apk_sha256": "ad9f6ac2c5f15d354d6d6334481fbc8c17bffe6be64e9e1d66be1342db2f70ff",
+  "clean_export_signature_v2_verified": true,
+  "delivery_signing": "Clean-export release re-signed using existing private submission key; source and Android release configuration unchanged",
+  "same_signer_as_installed_candidate": true,
+  "delivery_signature_v2_verified": true,
+  "delivery_apk_bytes": 59404241,
+  "delivery_apk_sha256": "1b56736eb57a8017b12ae61843810722e475c019702812c1c356caa3a80c5493",
+  "scope_limits": [
+    "Existing WSL SDKs and dependency caches reused",
+    "Physical first-install run remains pending; update preserves S21+ data"
+  ]
+}

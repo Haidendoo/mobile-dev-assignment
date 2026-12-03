@@ -1,0 +1,41 @@
+# A02 verification report — final demo candidate
+
+Candidate source: 0.4.13+17, commit 7e43efa. The updated A01 v1.1-r1 report is the
+baseline: 27 Must, four Should refinements, two excluded Could and 21 NFRs.
+
+- Flutter analysis: passed. [Output](final-analysis.txt)
+- Host tests: **130 passed**, one test worker, 32 seconds. [Output](final-host-tests.txt)
+- New Auth regression: stalled response headers and stalled bodies time out;
+  the next call succeeds using the same transport wrapper.
+- Actual GoTrue SDK fixture: an expired session recovers in the same client after
+  a hung connection; two concurrent refresh callers preserve the original owner.
+- Score publisher: an explicit Retry during a failing request gets a new pass
+  with the identical submission ID/payload and owner. No polling was introduced.
+- Exact source clean-build and signed S21+ update passed. The final physical
+  reconnect check stopped before network changes because the device was locked;
+  see [build](submission-build.json) and [Auth recovery](auth-recovery.md).
+
+[Full requirement/AC/component/test/evidence matrix](acceptance-matrix.csv)
+contains **54 rows**: 29 FRs, four Should refinements and 21 NFRs. A linked test
+file does not imply every clause of an AC passed on a phone. Implementation,
+automated coverage and physical acceptance remain distinct. Explicit local_score_client.dart/local_challenge_client.dart suites have separate
+historical local-backend evidence and are not counted in the default 130 tests.
+The separate
+[manual checklist](manual-tests.csv) retains scenario-level physical limits.
+
+## Existing real-device and service evidence
+
+Campaign controls, Undo, Restart and saved nonzero history passed on S21+.
+Real Gmail linking/sign-in retained the same identity and existing records.
+An offline L03 completion survived process restart and uploaded exactly one new
+receipt; repeated Refresh did not duplicate it. A S21+ Challenge was verified
+against a second HTTP participant and restored its draw. This is not a
+second-Android-device walkthrough. Leaderboard 0.4.12 was reviewed physically.
+
+## Remaining acceptance
+
+Full useful-Home/input/audio/room timing, production TalkBack/contrast, physical
+whole-campaign first launch and ending, different-account/real OTP expiry,
+Challenge offline/clock-skew and a second Android client remain partial/pending.
+Archive thumbnails/chapter filtering are incomplete; no approved Should deferral
+is fabricated. Team contribution/review and AI declarations need confirmation.

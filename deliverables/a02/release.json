@@ -1,0 +1,10 @@
+{
+  "version": "0.4.13+17",
+  "apk": "deliverables/a02/Forest-Sokoban-0.4.13.apk",
+  "bytes": 59404241,
+  "sha256": "1b56736eb57a8017b12ae61843810722e475c019702812c1c356caa3a80c5493",
+  "signature_v2_verified": true,
+  "private_signing_config_present": true,
+  "source_commit": "7e43efaa0f694e94df8178ea0011a21898201fda",
+  "tracked_source_dirty": true
+}

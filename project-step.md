@@ -2,20 +2,20 @@
 
 **Baseline:** updated A01 report in `rp/A1_Mobile_dev.zip`, v1.1-r1.
 **Platform:** Android 10+, landscape, Flutter/Dart.
-**Language:** English. **Team:** two members; names not yet supplied.
+**Language:** English. **Team:** two members; Trần Hải Đăng (2352254), Võ Hoàng Sơn (2353057).
 **Schedule:** four relative weeks; actual mid-term/final dates not supplied.
 **Last updated:** 3 December 2026 (Asia/Bangkok).
 **Development environment:** WSL Ubuntu + VS Code, using the existing Linux toolchain.
 **Demo device:** Samsung Galaxy S21+ (confirmed by the user on 16 November 2026).
 See [the WSL guide](docs/a02/wsl-development.md).
 
-The physical S21+ connected over USB on 2 December. The initial 0.4.4 release reached Home offline and the user completed L02 offline. The user reported display, touch-area and click-sound issues. The latest layout decision restores square cells: center the largest complete map beneath a compact top toolbar, with swipes accepted on the background outside the map. Release 0.4.8 implements this layout and retains the in-place victory overlay; physical retest is in progress. [Device record and test sequence](docs/a02/s21-acceptance.md)
+The physical S21+ connected over USB on 2 December. The initial 0.4.4 release reached Home offline and the user completed L02 offline. The user reported display, touch-area and click-sound issues. The latest layout decision restores square cells: center the largest complete map beneath a compact top toolbar, with swipes accepted on the background outside the map. Release 0.4.8 implements this layout and retains the in-place victory overlay; later physical layout checks are recorded with the 0.4.12 leaderboard update. [Device record and test sequence](docs/a02/s21-acceptance.md)
 
 Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a02/checkpoint.md).
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. Version 0.4.12 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
+The offline campaign is playable across all 12 levels. Version 0.4.13 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
 **All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, remaining email negative cases, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 
@@ -41,7 +41,19 @@ assets. All 126 host tests passed, including 20-row scrolling at two landscape
 sizes with 1.3x text. Release assembly passed with two Gradle workers and bounded
 memory. [Presentation and evidence](docs/a02/leaderboard-ui.md)
 
-**Next milestone:** validate the hosted build and measure startup, Profile, scores and two-user challenges on the Samsung Galaxy S21+. Complete physical offline score/reconnect acceptance and the remaining negative OTP/account-switch cases. The device walkthrough should also cover an offline win followed by a retry. The manual checklist now has **4 of 15 scenarios with passing S21+ evidence** (M-02–M-05; M-03 uses an expanded equivalent sequence). Other cases remain partial or pending. [Manual test checklist](docs/a02/manual-tests.csv)
+**Final verification:** 0.4.13 adds bounded Auth transport and services Retry
+following an older failed request. All 130 host tests and analysis passed. The
+exact source commit 7e43efa built from a clean archive in 113.0 seconds. The
+54-row [acceptance matrix](docs/a02/acceptance-matrix.csv) and
+[test report](docs/a02/test-report.md) separate implementation from actual
+acceptance. Signed APK update passed and retained Heartwood Passage. The final physical
+reconnect check is pending device unlock.
+
+**Next milestone:** rehearse the [demo route](docs/a02/demo-runbook.md), confirm
+actual member contributions/AI review and finish remaining NFR/manual cases.
+Physical first-install whole-campaign, full useful-Home/move/audio timing,
+TalkBack, remaining OTP negatives and two-Android-client Challenge tests remain
+partial/pending. They are not converted to PASS by the host-test count.
 
 | Area | Status |
 |---|---|
@@ -52,7 +64,7 @@ memory. [Presentation and evidence](docs/a02/leaderboard-ui.md)
 | Architecture | Flutter views use ChangeNotifier view models. Puzzle rules run in Dart, campaign and ranking caches use SQLite, and the score gateway calls Supabase Auth and PostgreSQL RPCs |
 | Campaign UI | Active screens use the supplied Figma designs; Play/Continue, full More, map/chapters, swipe gameplay with three themes, animated pushes/altar feedback, dialogs and result UI. Locked chapters list missing prerequisite levels with direct play links; completed level cards show a gold star. Ranking screens have Menu exits; UI and Android Back share parent routes |
 | Local persistence | Save/resume, personal best pairs, atomic completion and pending score outbox |
-| Automated checks | 126 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
+| Automated checks | 130 host tests passed. The separate Flutter-to-Supabase test verified invalid-code handling, same-ID linking, account switching and receipt ownership with Mailpit. See [verification](docs/a02/local-scores.md). Device acceptance pending |
 | Android build | Release signing supports a private project keystore. See the [release guide](docs/a02/android-release.md) for the APK and verification scope. |
 | Windows setup/runtime | User reported successful x86_64 APK build and game launch on Android API 37 emulator on 15 November; full manual acceptance remains pending |
 | Research/Figma | Updated report/mockups used as references; viewer/runtime and user-study evidence not revalidated |
@@ -60,7 +72,7 @@ memory. [Presentation and evidence](docs/a02/leaderboard-ui.md)
 | Music/SFX/settings | Three looping chapter tracks, 14 effects and independent saved switches/volumes. Physical listening and timing tests pending. |
 | Supabase/Auth/OTP | Hosted project linked and migrated; guest Auth enabled with approved six-digit OTP settings. Local Profile flows passed with Mailpit. Hosted Gmail linking and OTP sign-in passed on S21+ with unchanged Auth ID and owned records; restart/private API reads passed; full Keystore and alternate-account acceptance pending |
 | Rankings/challenges | Campaign submission, top-20 ranking, public level activity, private personal best and server-verified Challenges passed real hosted HTTP checks. See [hosted backend](docs/a02/hosted-supabase.md) |
-| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.12 release includes immersive display, the largest centered square-cell map below the toolbar, in-place results and button SFX; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
+| Release/device acceptance | Local debug APK completed a real two-user Challenge with timeout/retry and saved-result recovery on API 37. Signed hosted 0.4.13 release includes immersive display, the largest centered square-cell map below the toolbar, in-place results and button SFX; emulator update preserved the campaign and scores. Physical S21+ acceptance and startup performance targets pending |
 
 ## Week 1 — Foundation
 
@@ -115,8 +127,9 @@ memory. [Presentation and evidence](docs/a02/leaderboard-ui.md)
 - [ ] Execute all Must/Should acceptance cases and 21 NFR checks.
 - [ ] Use the Samsung Galaxy S21+ demo device for release performance samples; record its actual Android version, build and device details before measuring.
 - [ ] Complete two-size layout, enlarged text, TalkBack and permission review.
-- [x] Build a release APK from isolated committed source with locked dependencies and verify its signature. [Clean-build evidence](docs/a02/clean-build-verification.json)
-- [ ] Complete the final signed submission APK/checksum and final clean-install run.
+- [x] Build the final source from an isolated Git archive with locked dependencies and verify release/signing compatibility. [Clean-build evidence](docs/a02/submission-build.json)
+- [x] Package the final signed demo APK/checksum from exact clean-source build.
+- [ ] Complete the final fresh-install physical walkthrough on an isolated installation.
 - [ ] Complete manual results, traceability, asset sources, contribution and AI declarations.
 - [ ] Rehearse offline campaign, story/audio, score retry, OTP and verified challenge demo.
 

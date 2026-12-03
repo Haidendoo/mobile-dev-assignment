@@ -1,90 +1,64 @@
 # Current checkpoint — 3 December 2026
 
-Current app: **0.4.12+16**, branch `feat/campaign-score-backend`. Analysis and all
-**126 host tests passed**. The hosted database and Edge verifier remain deployed;
-scores and a two-user verified Challenge passed real HTTPS checks. Hosted Gmail linking and OTP sign-in passed on S21+;
-full submission acceptance and remaining negative cases are still pending.
+Candidate: **0.4.13+17**. Source fix: `7e43efa`, branch
+`feat/campaign-score-backend`. **130 host tests passed**, analysis clean.
 
-The latest S21+ feedback restores square map cells after the user rejected the
-horizontal-stretch iteration. The complete map is centered below a compact top
-toolbar and uses the largest fitting square-cell size. Both side margins accept
-movement swipes; toolbar gestures and paused gameplay do not move the player.
-Level clear reveals above the same completed board after push feedback, and
-chapter story waits for a result action. Immersive fullscreen and shared button
-SFX remain in place. [Physical-device record](s21-acceptance.md)
+## Current delivery
 
-Online follow-up: 0.4.9 persists My Rooms pages per owner, invalidates delayed
-account/room callbacks and bounds ranking waits while publication continues.
-S21+ Wi-Fi was enabled; its hosted L01 best displayed 2 steps / 2.423 seconds.
-All 11 expanded hosted checks passed, including concurrent submissions, three
-Join/Cancel races and expiry recovery; temporary fixtures were removed.
-[Online recovery and verification](online-hardening.md)
+- APK: `deliverables/a02/Forest-Sokoban-0.4.13.apk`.
+- Size: 59,404,241 bytes.
+- SHA-256: `1b56736eb57a8017b12ae61843810722e475c019702812c1c356caa3a80c5493`.
+- Exact committed source built from an isolated Git archive with no ignored
+  signing files or previous app output, in 113.0 seconds. SDK caches were reused.
+- The clean-export release was re-signed using the existing private project key;
+  signature v2 and certificate compatibility verified. [Build](submission-build.json)
+- Signed update installed on S21+ and retained Heartwood Passage. Final
+  same-process reconnect is pending unlock; the guarded attempt sent no UI input
+  or network change after detecting the lock.
 
-Challenge follow-up: 0.4.10 refreshes room outcomes independently from accepted
-receipts, restores cached final results, makes closed unfinished attempts read-only
-and shares campaign's approved square-map controls. Four isolated local
-row-lock/deadline/cleanup checks passed. The actual S21+ APK created an L01 room
-and a separate hosted HTTP participant joined. The phone verified its two-step
-solution, refreshed pending to draw after the partner submitted, and restored
-the saved verified draw after process restart. A second Android device and
-physical offline/reconnect acceptance remain pending. [Challenge evidence](challenge-acceptance.md)
+## Start here
 
-Single-device follow-up: M-02–M-05 have passing S21+ evidence, including a
-nonzero pushed board, frozen timer, restored Undo history and both Restart
-branches. Twenty process-cold Activity starts measured median 252 ms / p95 304 ms;
-full useful-Home timing remains unmeasured. An isolated export of commit 6621e61
-built successfully with locked dependencies and development-signer fallback.
-[Physical results and clean-build scope](single-device-acceptance.md)
+```sh
+cd /home/haiden/bku/mobile
+bash tools/s21-demo.sh open
+```
 
-Offline follow-up: cached rankings passed with no active default network. A
-physical swipe sequence exposed dropped input; controlled regression tests
-reproduced cancellation during timer-only autosaves. Version 0.4.11 keeps the
-swipe active and waits for the serialized save before applying the move. Pause
-and failed writes still reject waiting input. All 124 host tests passed. The
-S21+ update succeeded without clearing data; offline completion and
-restart passed. Reconnect uploaded exactly one new 19-step L03 receipt after
-an online process restart; same-process private-session recovery remains a
-known limitation. Two further online Refresh operations kept the same nine
-receipt IDs.
-[Physical offline record](offline-score-acceptance.md) [Input fix and verification](checkpoint-input.md)
+Use `bash tools/s21-demo.sh install` for the packaged update and
+`bash tools/s21-demo.sh build` after source edits. Do not build/test concurrently.
+[All commands](demo-commands.md) · [Six-minute demo](demo-runbook.md) ·
+[Oral defence](oral-defence.md)
 
-The signed hosted APK is
-`deliverables/a02/Forest-Sokoban-0.4.12.apk` (59,405,197 bytes), SHA-256
-`789d33c2c5dd73004d0a1154d537f9daa09efa6a047fe1d0058b0ded550baccb`. Its v2 signature verified. Release assembly passed with bounded
-Gradle memory and two workers in 99.3 seconds; the update installed on S21+ without clearing data. The physical ranking
-and personal-best layout were visually reviewed. [Leaderboard update](leaderboard-ui.md)
+## Implemented and observed
 
-Rebuild from `app` using
-`flutter build apk --release --dart-define-from-file=config/supabase.hosted.json`.
-Keep package resolution enabled and preserve private signing files outside Git.
-The isolated export of 7fb2b7b validates 0.4.11, not the later 0.4.12 layout/config
-changes. [Historical clean-source build](clean-build-0411.json)
+Twelve offline boards, square centered swipe gameplay, chapter unlock/stars,
+seven story scenes, three BGM tracks, fourteen SFX and independent persisted audio
+settings. MVVM/ChangeNotifier, pure Dart rules and atomic SQLite save/progress/outbox.
+Hosted Supabase Auth/RPC/RLS and Edge replay verification are deployed.
 
-Initial physical evidence includes first-launch Home offline on 0.4.4 and user
-wins on L02 and L08 without network. The user provisionally accepted the 0.4.8 square centered map. Full
-visual/touch/listening acceptance remains separate from host tests.
-[Navigation routes and regression scope](navigation-audit.md)
+Gmail linking and sign-in preserved the original user and data on S21+. Campaign
+controls/Undo/Restart/process recovery passed. An offline 19-step L03 completion
+survived restart and uploaded one receipt; subsequent Refresh did not duplicate it.
+A S21+ Challenge restored its verified draw against a second HTTP participant.
+Leaderboard 0.4.12 layout, picker and Menu were reviewed on the physical phone.
 
-SMTP follow-up: the user received and verified both link/sign-in emails. The
-same Auth ID retained eight campaign receipts, one room and one Challenge receipt;
-exactly one account matched the inbox. A new server sign-in event was recorded.
-After process restart, linked Profile, the original personal best and saved draw
-remained available. Resend cooldown and incomplete-code rejection also passed.
-[Email acceptance and limits](hosted-email-acceptance.md)
+Version 0.4.13 bounds actual Auth connections and retains explicit Retry through
+an older failed upload. Real GoTrue SDK fixtures recovered an expired session in
+the same client without changing owner. [Fix/evidence](auth-recovery.md)
 
-Next work: complete release acceptance on the Samsung S21+, startup/performance
-and accessibility checks, remaining OTP negative cases, two-device Challenges and
-deadline races, remote CI and final submission evidence. The hosted build can be
-tested without starting the local Docker stack.
+## Acceptance and limits
 
-## Tomorrow's demo
+[54-row matrix](acceptance-matrix.csv) · [Test report](test-report.md) ·
+[Manual scenarios](manual-tests.csv). All 27 Must have implementation paths;
+full acceptance is not claimed. Four core manual scenarios passed on S21+;
+email/rankings/Challenge have additional partial physical evidence. A second
+Android client, full useful-Home/move/audio timing, production TalkBack, real OTP
+expiry/account switch, whole-campaign fresh install and ending remain incomplete.
+Archive thumbnails/chapter filtering are an incomplete Should refinement.
 
-Use the signed delivery APK at `deliverables/a02/Forest-Sokoban-0.4.12.apk` and
-[the six-minute runbook](demo-runbook.md). The phone retains its existing account,
-progress and verified Challenge. Avoid reinstalling or switching accounts before
-the presentation. The final candidate is a demo build with documented acceptance
-limits: same-process private Auth reconnect, full useful-Home/move-latency NFRs,
-physical accessibility, remaining OTP negatives and a second Android device.
+Team: Trần Hải Đăng (2352254), Võ Hoàng Sơn (2353057). Names are confirmed; actual
+contributions/review must still be entered by the members. AI assistance is
+recorded in [the team declaration](contributions-and-ai.md). No PR review or
+independent authorship is fabricated.
 
 ## Historical shutdown checkpoint — 29 November 2026
 

@@ -1,11 +1,23 @@
 # Forest Sokoban: The Lost Seeds
 
-**Current A02 release candidate: Android 0.4.12+16.**
+**Current A02 release candidate: Android 0.4.13+17.**
 
-Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.12.apk),
+Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.13.apk),
 [checksum](deliverables/a02/SHA256SUMS) and [six-minute runbook](docs/a02/demo-runbook.md).
 The APK is a local delivery artifact excluded from Git; build instructions remain
 in [the Android release guide](docs/a02/android-release.md).
+
+Quick start on the connected USB S21+ from the WSL repository root:
+
+```sh
+bash tools/s21-demo.sh open
+```
+
+Use `bash tools/s21-demo.sh install` to install the packaged signed APK, or
+`bash tools/s21-demo.sh build` to build/verify/package after editing. See
+[all commands](docs/a02/demo-commands.md), [acceptance matrix](docs/a02/acceptance-matrix.csv),
+[test report](docs/a02/test-report.md), [oral defence](docs/a02/oral-defence.md) and
+[team/AI declaration](docs/a02/contributions-and-ai.md).
 
 See the [latest development summary](docs/a02/development-summary.md) for completed changes, verification and remaining A02 work.
 

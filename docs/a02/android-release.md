@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.12 (build 16) targets Android 10 and later. The current candidate
+Forest Sokoban 0.4.13 (build 17) targets Android 10 and later. The current candidate
 uses the deployed hosted Supabase project. From the repository root in WSL:
 
 ```sh
@@ -16,21 +16,19 @@ The universal APK is `app/build/app/outputs/flutter-apk/app-release.apk` relativ
 
 ## Demo candidate — 4 December 2026
 
-The signed 0.4.12+16 delivery copy is
-`deliverables/a02/Forest-Sokoban-0.4.12.apk`, 59,405,197 bytes. Its SHA-256 is
-`789d33c2c5dd73004d0a1154d537f9daa09efa6a047fe1d0058b0ded550baccb`.
-The v2 signature verified. Analysis and all 126 host tests passed. Release
-assembly passed with a 2 GB Gradle heap and two workers in 99.3 seconds.
-[Leaderboard layout and checks](leaderboard-ui.md)
+The signed 0.4.13+17 delivery copy is
+`deliverables/a02/Forest-Sokoban-0.4.13.apk`, 59,404,241 bytes.
+SHA-256: `1b56736eb57a8017b12ae61843810722e475c019702812c1c356caa3a80c5493`.
+Signature v2 and the original signing certificate verified. Analysis and 130 host
+tests passed. Exact source `7e43efa` built from a clean archive in 113.0 seconds;
+the release was then re-signed with the private submission key so S21+ data can be
+preserved. [Build evidence](submission-build.json)
 
-The earlier source commit 7fb2b7b (0.4.11) built from an isolated archive with
-the development-signer fallback. A new isolated export of 0.4.12 has not been
-built. [Historical clean-source check](clean-build-0411.json)
-
-Use [the six-minute demo route](demo-runbook.md). Physical offline completion
-survived restart and uploaded one 19-step L03 receipt after restarting online.
-If private data remains unavailable immediately after reconnect, reopen online
-and Refresh. [Evidence and known limits](offline-score-acceptance.md)
+Use [the run/install/build commands](demo-commands.md) and
+[the six-minute demo](demo-runbook.md). The Auth reconnect fix is covered by
+same-client SDK/transport tests; final physical follow-up is recorded separately
+in [Auth recovery](auth-recovery.md). Historical results below retain their
+original app versions and are not treated as new candidate measurements.
 
 ## Signing the submission
 
