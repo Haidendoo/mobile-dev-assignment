@@ -1,9 +1,9 @@
-# Current checkpoint — 2 December 2026
+# Current checkpoint — 3 December 2026
 
-Current app: **0.4.10+14**, branch `feat/campaign-score-backend`. Analysis and all
-**118 host tests passed**. The hosted database and Edge verifier remain deployed;
-scores and a two-user verified Challenge passed real HTTPS checks. Gmail SMTP and OTP templates are now configured;
-real-inbox verification and full submission acceptance remain pending.
+Current app: **0.4.11+15**, branch `feat/campaign-score-backend`. Analysis and all
+**124 host tests passed**. The hosted database and Edge verifier remain deployed;
+scores and a two-user verified Challenge passed real HTTPS checks. Hosted Gmail linking and OTP sign-in passed on S21+;
+full submission acceptance and remaining negative cases are still pending.
 
 The latest S21+ feedback restores square map cells after the user rejected the
 horizontal-stretch iteration. The complete map is centered below a compact top
@@ -36,34 +36,55 @@ full useful-Home timing remains unmeasured. An isolated export of commit 6621e61
 built successfully with locked dependencies and development-signer fallback.
 [Physical results and clean-build scope](single-device-acceptance.md)
 
-The user has now saved SMTP and resumed hosted email testing. Testing that
-requires another phone remains deferred. Offline score
-retry remains pending: the last read-only probe showed airplane mode off and
-Wi-Fi on. The phone currently has the paused L03 QA attempt at 5 steps; earlier
-campaign completions and personal bests are retained.
+Offline follow-up: cached rankings passed with no active default network. A
+physical swipe sequence exposed dropped input; controlled regression tests
+reproduced cancellation during timer-only autosaves. Version 0.4.11 keeps the
+swipe active and waits for the serialized save before applying the move. Pause
+and failed writes still reject waiting input. All 124 host tests passed. The
+S21+ update succeeded without clearing data; offline completion and
+restart passed. Reconnect uploaded exactly one new 19-step L03 receipt after
+an online process restart; same-process private-session recovery remains a
+known limitation. Two further online Refresh operations kept the same nine
+receipt IDs.
+[Physical offline record](offline-score-acceptance.md) [Input fix and verification](checkpoint-input.md)
 
 The signed hosted APK is
 `app/build/app/outputs/flutter-apk/app-release.apk` (59,388,017 bytes), SHA-256
-`d45d9e2306ba263beb9e8517d8533fc96e99e6c83fb8a871d72888a9696198e3`.
-APK Signature Scheme v2 verification passed. The 0.4.10 update installed on S21+
-without clearing data; hosted identity, the test room and campaign data were kept. Rebuild from `app` using
+`5680b0fbd6c74f3d9780cb8946e466bf855ff46274bdd3897181a1526fe1e538`.
+APK Signature Scheme v2 verification passed. Version 0.4.11+15 installed on S21+.
+Rebuild from `app` using
 `flutter build apk --release --dart-define-from-file=config/supabase.hosted.json`.
 Keep package resolution enabled and preserve the private signing files outside Git.
+An isolated export of source commit 7fb2b7b also built successfully (81.2 s)
+without private signing configuration; its fallback signature verified. That
+artifact was not installed over the signed phone candidate.
+[Current clean-source build](clean-build-0411.json)
 
 Initial physical evidence includes first-launch Home offline on 0.4.4 and user
 wins on L02 and L08 without network. The user provisionally accepted the 0.4.8 square centered map. Full
 visual/touch/listening acceptance remains separate from host tests.
 [Navigation routes and regression scope](navigation-audit.md)
 
-SMTP follow-up: the user saved Gmail SMTP and authorized its inbox for the
-S21+ link test. Both OTP templates were applied and verified; the real app sent
-one Link email request. Inbox receipt and code verification await the user.
-[Sanitized status](hosted-email-verification.json)
+SMTP follow-up: the user received and verified both link/sign-in emails. The
+same Auth ID retained eight campaign receipts, one room and one Challenge receipt;
+exactly one account matched the inbox. A new server sign-in event was recorded.
+After process restart, linked Profile, the original personal best and saved draw
+remained available. Resend cooldown and incomplete-code rejection also passed.
+[Email acceptance and limits](hosted-email-acceptance.md)
 
 Next work: complete release acceptance on the Samsung S21+, startup/performance
-and accessibility checks, custom SMTP and hosted OTP, two-device Challenges and
+and accessibility checks, remaining OTP negative cases, two-device Challenges and
 deadline races, remote CI and final submission evidence. The hosted build can be
 tested without starting the local Docker stack.
+
+## Tomorrow's demo
+
+Use the signed delivery APK at `deliverables/a02/Forest-Sokoban-0.4.11.apk` and
+[the six-minute runbook](demo-runbook.md). The phone retains its existing account,
+progress and verified Challenge. Avoid reinstalling or switching accounts before
+the presentation. The final candidate is a demo build with documented acceptance
+limits: same-process private Auth reconnect, full useful-Home/move-latency NFRs,
+physical accessibility, remaining OTP negatives and a second Android device.
 
 ## Historical shutdown checkpoint — 29 November 2026
 

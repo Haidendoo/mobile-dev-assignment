@@ -14,8 +14,8 @@
     "email_change"
   ],
   "template_sha256": "9b37c7127fd8d3bdfb3f4f0be35fb7ef53087b7bdab17dcc0dac3679d28a3da8",
-  "real_inbox_delivery": "pending",
-  "physical_apk_verification": "pending",
+  "real_inbox_delivery": "link and sign-in confirmed by user",
+  "physical_apk_verification": "link email and sign-in passed",
   "link_request_accepted": true,
   "pending_email_matches_requested": true,
   "pre_link_is_guest": true,
@@ -23,5 +23,44 @@
     "campaign_receipts": 8,
     "rooms": 1,
     "challenge_receipts": 1
-  }
+  },
+  "post_link": {
+    "is_anonymous": false,
+    "email_verified": true,
+    "email_matches": true,
+    "campaign_receipts": 8,
+    "rooms": 1,
+    "challenge_receipts": 1,
+    "accounts_for_email": 1,
+    "same_auth_user_id": true,
+    "owned_counts_preserved": true
+  },
+  "sign_in_verification": "passed",
+  "physical_sign_in_request_accepted": true,
+  "physical_resend_cooldown": "passed",
+  "physical_short_code_validation": "passed",
+  "test_code_field_cleared": true,
+  "post_sign_in": {
+    "is_anonymous": false,
+    "email_verified": true,
+    "email_matches": true,
+    "campaign_receipts": 8,
+    "rooms": 1,
+    "challenge_receipts": 1,
+    "accounts_for_email": 1,
+    "same_auth_user_id": true,
+    "owned_counts_preserved": true,
+    "new_sign_in_event_recorded": true
+  },
+  "linked_session_after_process_restart": "passed",
+  "linked_session_personal_best_api": "passed",
+  "public_display_name_unchanged": true,
+  "linked_session_original_room_and_attempt": "passed",
+  "campaign_continue_after_restart": "Two Deliveries save present",
+  "app": "0.4.10+14",
+  "device": "Samsung Galaxy S21+ / SM-G996N",
+  "scope_limits": [
+    "same-account sign-in on the existing install; different-account switch not physically exercised",
+    "actual ten-minute code expiry and clean-install/new-device recovery remain pending"
+  ]
 }

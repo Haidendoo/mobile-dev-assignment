@@ -160,3 +160,13 @@ through Review saved attempt after process restart, without replaying.
 
 This is a physical APK plus a hosted API partner. It does not claim a completed
 two-Android-device walkthrough or a physical offline/reconnect test.
+
+
+## Hosted email core flow
+
+The user received and directly entered real Gmail codes for guest linking and
+same-account sign-in. Backend checks confirmed one account, the original Auth ID,
+confirmed email and preserved record counts. Linked Profile and the original
+personal-best/Challenge APIs worked after process restart. The local L03 Continue
+entry remained present. Resend cooldown and short-code validation passed.
+[Evidence and untested negative/new-device cases](hosted-email-acceptance.md)

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.11+15",
+  "device": "Samsung Galaxy S21+ / SM-G996N",
+  "version_name": "0.4.11",
+  "version_code": 15,
+  "debuggable": false,
+  "private_config_or_keystore_entries": [],
+  "requested_permissions": [
+    "edu.hcmut.forest_sokoban.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+    "android.permission.INTERNET"
+  ]
+}

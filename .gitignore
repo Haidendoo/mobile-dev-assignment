@@ -13,3 +13,5 @@ key.properties
 .env.*
 !.env.example
 /.vscode/settings.json
+
+/deliverables/a02/*.apk

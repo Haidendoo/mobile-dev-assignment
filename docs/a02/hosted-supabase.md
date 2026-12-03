@@ -119,12 +119,15 @@ Link and Change Email templates and read back to verify the saved content. This
 unblocks the earlier `entitlement_required` template failure from the default
 email-provider setup. No Auth security flag was disabled.
 
-The actual S21+ Profile → Link email form requested one code to the user-approved
-inbox. Supabase recorded a matching pending email and send timestamp, and the APK
-presented its six-digit verification form. Inbox receipt and verification remain
-pending the user's direct entry on the device. The pre-link guest owns eight
-campaign receipts, one Challenge room and one Challenge receipt; same-ID and
-ownership preservation will be checked after verification.
+The user received and verified Link email and Sign in codes in the actual S21+
+APK. Management API checks confirmed the same Auth ID, confirmed/non-anonymous
+account, one account for the inbox and preserved counts: eight campaign receipts,
+one Challenge room and one Challenge receipt. A new server sign-in event was
+recorded. Resend cooldown and local rejection of incomplete code passed.
+
+After process restart, the linked Profile restored correctly. Authenticated reads
+still returned the original personal best and completed Challenge; Review restored
+the original accepted draw. [Detailed acceptance scope](hosted-email-acceptance.md)
 
 [Configuration and verification status](hosted-email-verification.json) ·
 [Setup guide](smtp-setup.md)
@@ -148,5 +151,6 @@ not require placing it in the APK. Keep the existing private APK signer for
 future release updates.
 
 AI assisted with deployment, configuration, verification and documentation.
-Physical Samsung S21+ acceptance, email delivery, remote CI and the remaining
-performance and accessibility checks are pending.
+Full physical acceptance, remote CI and remaining performance/accessibility
+checks are pending. Hosted email core flows passed; physical alternate-account
+switching, new-device recovery and real-time expiry remain separate checks.

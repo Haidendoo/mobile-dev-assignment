@@ -1,6 +1,11 @@
 # Forest Sokoban: The Lost Seeds
 
-**Current A02 release candidate: Android 0.4.10+14.**
+**Current A02 release candidate: Android 0.4.11+15.**
+
+Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.11.apk),
+[checksum](deliverables/a02/SHA256SUMS) and [six-minute runbook](docs/a02/demo-runbook.md).
+The APK is a local delivery artifact excluded from Git; build instructions remain
+in [the Android release guide](docs/a02/android-release.md).
 
 See the [latest development summary](docs/a02/development-summary.md) for completed changes, verification and remaining A02 work.
 
@@ -18,7 +23,7 @@ See the [latest development summary](docs/a02/development-summary.md) for comple
 
 The first implementation milestone provides a playable twelve-level offline
 campaign with MVVM, SQLite saves, and automated tests. Configured builds publish
-scores, load casual rankings and contain guest linking and email OTP flows. Gmail SMTP and OTP templates are configured; real-inbox verification remains pending.
+scores, load casual rankings and contain guest linking and email OTP flows. Hosted Gmail delivery, same-ID email linking and OTP sign-in passed on the S21+. See [email acceptance scope](docs/a02/hosted-email-acceptance.md).
 Chapter music, gameplay sound effects and independent volume controls work offline. Online rankings also show level activity and your submitted best. See the [APK build and installation guide](docs/a02/android-release.md). Seven story scenes and ending recovery work offline. Configured builds support asynchronous challenges with server-verified solutions. See the [challenge guide](docs/a02/challenges.md). The updated
 report in `rp/A1_Mobile_dev.zip` defines the A02 scope.
 

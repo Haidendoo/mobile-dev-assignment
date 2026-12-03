@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.11+15",
+  "source_commit": "7fb2b7bbb76e2115a7de2ac7062d2bbc7636ed9f",
+  "source": "isolated git archive export; no prior build output or private signing files",
+  "commands": [
+    "flutter pub get --enforce-lockfile",
+    "flutter build apk --release --dart-define-from-file=config/supabase.hosted.json"
+  ],
+  "result": "passed",
+  "gradle_release_seconds": 81.2,
+  "apk_bytes": 59388017,
+  "apk_sha256": "86605ce0b7463f5ebe06058140c60d64b4e5bce594246fb78bc92869e36bc2c5",
+  "signature_v2_verified": true,
+  "signer": "development fallback; delivery APK uses existing private submission signer",
+  "scope_limits": [
+    "Existing WSL SDKs and dependency caches reused",
+    "Clean-export artifact was not installed over the signed S21+ candidate"
+  ]
+}

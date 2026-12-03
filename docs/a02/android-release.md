@@ -1,6 +1,6 @@
 # Android release and grading walkthrough
 
-Forest Sokoban 0.4.10 (build 14) targets Android 10 and later. The current candidate
+Forest Sokoban 0.4.11 (build 15) targets Android 10 and later. The current candidate
 uses the deployed hosted Supabase project. From the repository root in WSL:
 
 ```sh
@@ -13,6 +13,21 @@ flutter build apk --release --dart-define-from-file=config/supabase.hosted.json
 ```
 
 The universal APK is `app/build/app/outputs/flutter-apk/app-release.apk` relative to the repository root. Run the release command with package resolution enabled so Flutter regenerates the production plugin registry after tests. A fresh checkout without a private keystore uses local development signing for testing.
+
+## Demo candidate — 4 December 2026
+
+The signed 0.4.11+15 delivery copy is
+`deliverables/a02/Forest-Sokoban-0.4.11.apk`, 59,388,017 bytes. Its SHA-256 is
+`5680b0fbd6c74f3d9780cb8946e466bf855ff46274bdd3897181a1526fe1e538`.
+The v2 signature verified; this update is already installed on S21+ and retains
+its linked account and progress. Analysis and all 124 host tests passed.
+The exact source commit 7fb2b7b also built successfully from an isolated archive
+with the development-signer fallback. [Clean build](clean-build-0411.json)
+
+Use [the six-minute demo route](demo-runbook.md). Physical offline completion
+survived restart and uploaded one 19-step L03 receipt after restarting online.
+If private data remains unavailable immediately after reconnect, reopen online
+and Refresh. [Evidence and known limits](offline-score-acceptance.md)
 
 ## Signing the submission
 
@@ -43,8 +58,9 @@ For a grading APK with live rankings, score retry and email OTP, apply the repos
 flutter build apk --release --dart-define=SUPABASE_URL=https://YOUR_PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_PUBLISHABLE_KEY
 ```
 
-The 0.4.3 candidate uses `config/supabase.hosted.json`; its migrations and verifier
-are deployed. Hosted OTP email delivery still requires custom SMTP. The emulator's
+The current candidate uses `config/supabase.hosted.json`; its migrations and verifier
+are deployed. Gmail SMTP delivery, same-ID linking and OTP sign-in passed on S21+.
+[Email acceptance and remaining cases](hosted-email-acceptance.md). The emulator's
 loopback URL works only in the local debug setup. Publish a new result, then open
 More → Leaderboard to compare the public top twenty, level participation and your
 own uploaded best. Existing local-backend scores are separate. To build an

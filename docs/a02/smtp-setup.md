@@ -1,8 +1,8 @@
 # Hosted SMTP setup for the demo — 2 December 2026
 
 Status: the user configured Gmail SMTP on 2 December. The SMTP host/port and
-OTP templates were verified through the Management API. The S21+ accepted a Link
-email request; inbox receipt and direct verification remain pending. The existing hosted APK already supports guest linking and six-digit
+OTP templates were verified through the Management API. The user received both messages and verified Link email and Sign in on the S21+.
+Same-ID ownership and session restoration passed. [Acceptance record](hosted-email-acceptance.md) The existing hosted APK already supports guest linking and six-digit
 email sign-in. SMTP is configured in Supabase; its password does not belong in
 the app, Dart defines, repository or chat.
 
@@ -65,5 +65,5 @@ send/resend cooldown and review the SMTP/email rate limit before repeated tests.
 Check spam and Supabase Auth logs for a failed delivery. If Google returns a
 credential error, verify the full username, matching sender and generated app
 password. If App passwords is unavailable, use an eligible mailbox or another
-SMTP provider; do not disable account protection. Hosted delivery remains pending
-until a real inbox and the APK complete this walkthrough.
+SMTP provider; do not disable account protection. For another deployment, accept delivery only after a real inbox and the APK
+complete this walkthrough.

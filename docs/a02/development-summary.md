@@ -1,4 +1,4 @@
-# A02 development summary — 2 December 2026
+# A02 development summary — 3 December 2026
 
 The user confirmed the emulator listening test on 2 December. Menu music was
 already active in Android but the emulator had been launched with `-no-audio`.
@@ -8,14 +8,26 @@ preferences were preserved. At that audio checkpoint the app remained 0.4.4+8 an
 
 [Shutdown checkpoint and next-session instructions](checkpoint.md) record the earlier 0.4.0 state before the Android startup and Challenge work below.
 
+## Timer-save input follow-up
+
+Version 0.4.11 keeps active swipes alive during timer-only saves and applies a
+waiting move after the save, with Pause and storage-error guards retained.
+Analysis and all 124 host tests passed. The signed update installed on S21+
+without clearing data. The preserved ten-step L03 attempt completed offline in
+19 steps after all nine remaining swipes outside the map were accepted.
+Restart reopened Home and cached rankings; no new server receipt was present
+while disconnected. After an online app restart, publication added one L03/v1 receipt (19 steps /
+355744 ms); same-process private Auth recovery remains a limitation.
+[Regression details](checkpoint-input.md)
+
 ## Hosted SMTP follow-up
 
-The user saved Gmail SMTP and authorized that inbox for testing. The two English
-OTP templates were applied and read back; six digits, 600 seconds and required
-verification remain enabled. S21+ requested a Link email code successfully.
-Real-inbox confirmation and same-ID verification await user entry. The original
-guest currently owns eight campaign receipts and the existing verified Challenge.
-[Sanitized configuration and test status](hosted-email-verification.json)
+The user received and verified real Gmail codes for linking and sign-in on the
+S21+. The same Auth ID retained all eight original campaign receipts, the existing
+room and its verified result. A new server sign-in event and restored linked
+session were confirmed. Private best/room APIs and saved Challenge review still
+worked after restart. Resend cooldown and local short-code rejection passed.
+[Detailed acceptance and remaining scope](hosted-email-acceptance.md)
 
 ## Challenge result and deadline follow-up
 
@@ -121,6 +133,6 @@ The APK is generated under `app/build/app/outputs/flutter-apk/` and is not commi
 
 ## Remaining A02 work
 
-Hosted email delivery and custom OTP templates remain pending SMTP configuration. Challenge deadline-race stress testing and two-device acceptance remain pending. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance and remote CI verification remain pending.
+Hosted Gmail delivery, OTP templates, linking and sign-in passed on S21+; remaining negative email/account cases are documented separately. Challenge deadline-race stress testing and two-device acceptance remain pending. Physical Samsung Galaxy S21+ acceptance, release performance, full manual acceptance and remote CI verification remain pending.
 
 These commits consolidate actual local work; they do not represent completed participant research, a final A02 submission or separate team-member contributions. Review [project progress](../../project-step.md) for the remaining milestones.
