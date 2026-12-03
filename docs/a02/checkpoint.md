@@ -38,7 +38,9 @@ Hosted Supabase Auth/RPC/RLS and Edge replay verification are deployed.
 Gmail linking and sign-in preserved the original user and data on S21+. Campaign
 controls/Undo/Restart/process recovery passed. An offline 19-step L03 completion
 survived restart and uploaded one receipt; subsequent Refresh did not duplicate it.
-A S21+ Challenge restored its verified draw against a second HTTP participant.
+A fresh 0.4.13 S21+ Challenge completed against the laptop API participant: two
+verified steps each, pending → draw, duplicate retry and saved review passed.
+[Repeat live](one-phone-challenge-demo.md).
 Leaderboard 0.4.12 layout, picker and Menu were reviewed on the physical phone.
 
 Version 0.4.13 bounds actual Auth connections and retains explicit Retry through
@@ -51,7 +53,8 @@ the same client without changing owner. [Fix/evidence](auth-recovery.md)
 [Manual scenarios](manual-tests.csv). All 27 Must have implementation paths;
 full acceptance is not claimed. Source and handoff were pushed to
 `origin/feat/campaign-score-backend`. The first remote CI run failed during
-obsolete SDK tools installation; a workflow fix is being pushed/rechecked. Four core manual scenarios passed on S21+;
+obsolete SDK tools installation; the corrected workflow passed at d2f1fb3.
+[Remote CI evidence](remote-ci.md) Four core manual scenarios passed on S21+;
 email/rankings/Challenge have additional partial physical evidence. A second
 Android client, full useful-Home/move/audio timing, production TalkBack, real OTP
 expiry/account switch, whole-campaign fresh install and ending remain incomplete.

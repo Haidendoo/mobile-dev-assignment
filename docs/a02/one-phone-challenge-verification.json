@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-03",
+  "app": "0.4.13+17",
+  "phone": "Samsung Galaxy S21+ / SM-G996N",
+  "second_player": "Separate anonymous Auth identity via laptop HTTPS API client",
+  "phone_created_room": "passed",
+  "level": "L01/v1",
+  "api_join": "passed",
+  "phone_verified_steps": 2,
+  "phone_pending_before_partner_finish": true,
+  "api_verified_steps": 2,
+  "server_room_status": "completed",
+  "server_outcome": "draw",
+  "repeated_api_submission": "duplicate",
+  "phone_refreshed_outcome": "Verified \u00b7 draw",
+  "back_to_room_and_saved_review": "passed",
+  "second_android_device_tested": false,
+  "campaign_replaced": false,
+  "screenshots": [
+    "s21-live-challenge-pending.png",
+    "s21-live-challenge-draw.png"
+  ]
+}

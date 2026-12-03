@@ -37,6 +37,14 @@ bounds Auth connections and preserves Retry intent. If the service remains
 unavailable, use the offline fallback; do not sign out or clear storage. The
 older online-restart workaround belongs to the historical 0.4.11 evidence.
 
+## Optional live one-phone Challenge
+
+To demonstrate a new room instead of reviewing history, follow
+[the one-phone live guide](one-phone-challenge-demo.md). The S21+ creates/solves
+L01; `python3 tools/challenge-demo.py join` supplies a separate API opponent and
+`python3 tools/challenge-demo.py finish` submits its solution. Allow one or two
+extra minutes. Clearly identify the laptop as an API client, not a second phone.
+
 ## Offline fallback
 
 If venue Wi-Fi fails, show campaign, Undo, Pause/Continue, Settings and Story

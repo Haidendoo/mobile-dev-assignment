@@ -30,7 +30,10 @@ Real Gmail linking/sign-in retained the same identity and existing records.
 An offline L03 completion survived process restart and uploaded exactly one new
 receipt; repeated Refresh did not duplicate it. A S21+ Challenge was verified
 against a second HTTP participant and restored its draw. This is not a
-second-Android-device walkthrough. Leaderboard 0.4.12 was reviewed physically.
+second-Android-device walkthrough. Leaderboard 0.4.12 was reviewed physically. A fresh live 0.4.13 L01 Challenge
+also completed on S21+ with a separate API opponent: pending → draw, two verified
+steps each, duplicate API retry and saved-result review passed.
+[Live walkthrough](one-phone-challenge-demo.md).
 
 ## Remaining acceptance
 

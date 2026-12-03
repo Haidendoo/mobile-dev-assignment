@@ -50,6 +50,12 @@ acceptance. Signed APK update passed and retained Heartwood Passage. The final p
 same-process reconnect check passed, with linked Profile and the existing save
 retained; network settings were restored.
 
+**Live one-phone Challenge:** on 0.4.13, S21+ created/solved L01 and a separate
+API guest joined/submitted through the hosted Edge verifier. Both counted two
+steps; pending changed to draw. Repeated API submission returned duplicate and
+saved-result review passed. The new CLI helper makes this repeatable without a
+second phone. [Demo guide](docs/a02/one-phone-challenge-demo.md)
+
 **Next milestone:** rehearse the [demo route](docs/a02/demo-runbook.md), confirm
 actual member contributions/AI review and finish remaining NFR/manual cases.
 Physical first-install whole-campaign, full useful-Home/move/audio timing,
@@ -88,7 +94,7 @@ partial/pending. They are not converted to PASS by the host-test count.
 - [x] Supply a Windows Flutter installation/check script and setup guide.
 - [x] Configure WSL + VS Code SDK paths, terminal environment, analysis/test/build and emulator tasks.
 - [x] Build a signed debug arm64 APK and repeat the build from a clean source copy in WSL.
-- [ ] Verify remote CI after correcting obsolete SDK tools installation; initial push triggered a real run that failed before app checks.
+- [x] Verify remote CI: corrected SDK setup passed at d2f1fb3. [Run evidence](docs/a02/remote-ci.md)
 - [x] Verify WSL build → Windows emulator installation and activity launch without Android Studio.
 - [ ] Complete emulator manual acceptance and physical-device validation.
 - [x] Create the local Supabase environment and verify same-ID linking and sign-in using local OTP email.

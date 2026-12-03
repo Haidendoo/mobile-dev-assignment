@@ -10,4 +10,8 @@ The workflow now explicitly requests platform-tools, Android 36, Build-Tools 36
 and NDK 28.2.13676358 instead of the removed tools package. Tests use one worker.
 This CI-only correction does not change the installed APK. Local formatting,
 analysis, 130 tests, exact clean-source build and signed S21+ installation passed.
-The corrected remote run is pending confirmation; it is not reported as green.
+The corrected remote run **passed** at commit d2f1fb3:
+https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/47144843511
+Analysis, formatting, tests and Android build completed successfully. This run
+uses the workflow debug arm64 build; the signed hosted release has separate
+local clean-source and S21+ evidence.

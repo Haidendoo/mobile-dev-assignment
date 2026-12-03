@@ -77,3 +77,14 @@ Use [demo-runbook.md](demo-runbook.md) for the six-minute route,
 and acceptance-matrix.csv/test-report.md for evidence. If venue Wi-Fi is unavailable,
 use the offline fallback. Avoid live dependency installation and a fresh OTP request
 unless specifically asked. The linked session and saved Challenge are already present.
+
+## Live Challenge opponent on the laptop
+
+```sh
+python3 tools/challenge-demo.py join
+python3 tools/challenge-demo.py finish
+python3 tools/challenge-demo.py status
+```
+
+Join prompts for the code shown on S21+. Run finish after the phone displays
+Verified · pending. [Full sequence and privacy](one-phone-challenge-demo.md).
