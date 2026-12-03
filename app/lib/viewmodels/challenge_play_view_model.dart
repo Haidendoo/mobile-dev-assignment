@@ -36,6 +36,8 @@ class ChallengePlayViewModel extends ChangeNotifier {
   Timer? _timer;
   int _base = 0;
   Future<void>? _pending;
+  Future<void>? _checkpointDone;
+  bool get inputBusy => busy && _checkpointDone == null;
   bool get solved => attempt != null && level.solved(attempt!.board);
   bool get roomClosed => const {
     'completed',
@@ -102,62 +104,66 @@ class ChallengePlayViewModel extends ChangeNotifier {
   });
   Future<void> undo() => _change({'type': 'undo'});
 
-  Future<void> _change(Map<String, dynamic> action) => _run(() async {
-    if (paused ||
-        solved ||
-        roomClosed ||
-        attempt == null ||
-        state != 'playing') {
-      return;
-    }
-    session.check();
-    if (actions.length >= 5000) {
-      await pauseClock();
-      error = 'The 5000-action limit was reached. Restart this attempt.';
-      return;
-    }
-    final next = action['type'] == 'undo'
-        ? GameRules.undo(level, attempt!)
-        : GameRules.move(
-            level,
-            attempt!,
-            Direction.fromCode(action['direction'] as String),
-          );
-    if (next == null) {
-      onEffect?.call('blocked');
-      return;
-    }
-    final trace = [...actions, action];
-    final nextState = level.solved(next.board) ? 'pending' : 'playing';
-    final pushed = next.board.crates.difference(attempt!.board.crates);
-    await _save(next, trace, nextState);
-    session.check();
-    attempt = next;
-    actions = trace;
-    state = nextState;
-    error = null;
-    onEffect?.call(
-      solved
-          ? 'win'
-          : action['type'] == 'undo'
-          ? 'undo'
-          : pushed.isEmpty
-          ? 'walk'
-          : 'push1',
-    );
-    if (!solved &&
-        action['type'] != 'undo' &&
-        pushed.any(level.goals.contains)) {
-      onEffect?.call('target');
-    }
-    if (solved) {
-      _base = elapsedMs;
-      _clock
-        ..stop()
-        ..reset();
-      paused = true;
-    }
-  });
+  Future<void> _change(Map<String, dynamic> action) async {
+    final checkpoint = _checkpointDone;
+    if (checkpoint != null) await checkpoint;
+    await _run(() async {
+      if (paused ||
+          solved ||
+          roomClosed ||
+          attempt == null ||
+          state != 'playing') {
+        return;
+      }
+      session.check();
+      if (actions.length >= 5000) {
+        await pauseClock();
+        error = 'The 5000-action limit was reached. Restart this attempt.';
+        return;
+      }
+      final next = action['type'] == 'undo'
+          ? GameRules.undo(level, attempt!)
+          : GameRules.move(
+              level,
+              attempt!,
+              Direction.fromCode(action['direction'] as String),
+            );
+      if (next == null) {
+        onEffect?.call('blocked');
+        return;
+      }
+      final trace = [...actions, action];
+      final nextState = level.solved(next.board) ? 'pending' : 'playing';
+      final pushed = next.board.crates.difference(attempt!.board.crates);
+      await _save(next, trace, nextState);
+      session.check();
+      attempt = next;
+      actions = trace;
+      state = nextState;
+      error = null;
+      onEffect?.call(
+        solved
+            ? 'win'
+            : action['type'] == 'undo'
+            ? 'undo'
+            : pushed.isEmpty
+            ? 'walk'
+            : 'push1',
+      );
+      if (!solved &&
+          action['type'] != 'undo' &&
+          pushed.any(level.goals.contains)) {
+        onEffect?.call('target');
+      }
+      if (solved) {
+        _base = elapsedMs;
+        _clock
+          ..stop()
+          ..reset();
+        paused = true;
+      }
+    });
+  }
 
   Future<void> _save(
     Attempt value,
@@ -204,11 +210,24 @@ class ChallengePlayViewModel extends ChangeNotifier {
     });
   }
 
-  Future<void> checkpoint() {
-    if (paused) return Future.value();
-    return _run(() async {
-      if (!paused && attempt != null) await _save(attempt!, actions, state);
-    });
+  Future<void> checkpoint() async {
+    if (paused ||
+        busy ||
+        disposed ||
+        _checkpointDone != null ||
+        attempt == null) {
+      return;
+    }
+    final done = Completer<void>();
+    _checkpointDone = done.future;
+    try {
+      await _run(() async {
+        if (!paused && attempt != null) await _save(attempt!, actions, state);
+      });
+    } finally {
+      _checkpointDone = null;
+      done.complete();
+    }
   }
 
   Future<void> restart() => _run(() async {

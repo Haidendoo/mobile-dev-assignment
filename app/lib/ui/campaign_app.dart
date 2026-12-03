@@ -924,7 +924,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           return GameSwipeSurface(
             playWidth: 1,
             playTop: CampaignStage.mapTop,
-            enabled: !vm.paused && !vm.solved && !vm.busy,
+            enabled: !vm.paused && !vm.solved && !vm.inputBusy,
             onMove: (direction) => unawaited(vm.move(direction)),
             child: Stack(
               children: [
@@ -934,7 +934,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
                     level: level,
                     attempt: attempt,
                     elapsed: formatTime(vm.elapsedMs),
-                    busy: vm.busy || vm.solved,
+                    busy: vm.inputBusy || vm.solved,
                     paused: vm.paused,
                     onMove: (direction) => unawaited(vm.move(direction)),
                     onAction: _action,

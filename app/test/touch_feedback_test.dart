@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forest_sokoban/ui/campaign_app.dart';
@@ -38,6 +40,38 @@ class _Clicks implements AndroidAudio {
 }
 
 void main() {
+  testWidgets('an active swipe survives a timer-only checkpoint rebuild', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = MemoryRepository();
+    final vm = CampaignViewModel(repository, automaticTimer: false);
+    addTearDown(vm.dispose);
+    await vm.initialize();
+    await tester.pumpWidget(CampaignApp(model: vm));
+    await tester.pumpAndSettle();
+    for (final label in ['Play', 'The Awakening', 'L01   First Steps']) {
+      await tester.tap(find.bySemanticsLabel(label));
+      await tester.pumpAndSettle();
+    }
+    final gesture = await tester.startGesture(const Offset(20, 170));
+    await gesture.moveBy(const Offset(0, -30));
+    await tester.pump();
+    repository.writeGate = Completer<void>();
+    final checkpoint = vm.checkpoint();
+    await tester.pump();
+    repository.writeGate!.complete();
+    await checkpoint;
+    await tester.pump();
+    await gesture.moveBy(const Offset(0, -35));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(vm.attempt!.steps, 1);
+    expect(vm.attempt!.board.player.y, 1);
+  });
   for (final size in [const Size(640, 360), const Size(853, 384)]) {
     for (final index in [0, 5, 7, 9]) {
       testWidgets(

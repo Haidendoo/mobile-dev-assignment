@@ -14,8 +14,10 @@ import 'support.dart';
 class FailingChallengeStore extends ChallengeRepository {
   FailingChallengeStore(super.db);
   bool fail = false;
+  Completer<void>? writeGate;
   @override
   Future<void> write(String key, Map<String, dynamic> value) async {
+    if (writeGate != null) await writeGate!.future;
     if (fail) throw const FileSystemException('injected failure');
     await super.write(key, value);
   }
@@ -32,6 +34,30 @@ void main() {
     store = FailingChallengeStore(db.database);
   });
   tearDown(() => db.close());
+
+  for (final pause in [false, true]) {
+    test('Challenge checkpoint retains a move unless paused: $pause', () async {
+      final vm = ChallengePlayViewModel(
+        store,
+        ChallengeSession('A', (_, _) async => {}, (_) async => {}, () => true),
+        'room',
+        testLevels().first,
+        automaticTimer: false,
+      );
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      vm.resume();
+      store.writeGate = Completer<void>();
+      final checkpoint = vm.checkpoint();
+      expect(vm.inputBusy, isFalse);
+      final moving = vm.move(Direction.right);
+      final pausing = pause ? vm.pause() : Future<void>.value();
+      store.writeGate!.complete();
+      await Future.wait([checkpoint, moving, pausing]);
+      expect(vm.attempt!.steps, pause ? 0 : 1);
+      expect(vm.actions, hasLength(pause ? 0 : 1));
+    });
+  }
 
   test(
     'an unfinished attempt becomes read-only when the room has expired',

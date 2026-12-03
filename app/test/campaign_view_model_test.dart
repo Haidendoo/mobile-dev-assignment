@@ -19,6 +19,50 @@ void main() {
   tearDown(() => vm.dispose());
 
   test(
+    'a move arriving during a timer checkpoint waits and is retained',
+    () async {
+      await vm.start(vm.levels.first);
+      repository.writeGate = Completer<void>();
+      final checkpoint = vm.checkpoint();
+      final moving = vm.move(Direction.right);
+      expect(vm.attempt!.steps, 0);
+      repository.writeGate!.complete();
+      await checkpoint;
+      await moving;
+      expect(vm.attempt!.steps, 1);
+    },
+  );
+
+  test('pausing during a checkpoint cancels a waiting move', () async {
+    await vm.start(vm.levels.first);
+    repository.writeGate = Completer<void>();
+    final checkpoint = vm.checkpoint();
+    expect(vm.inputBusy, isFalse);
+    final moving = vm.move(Direction.right);
+    final pausing = vm.pause();
+    repository.writeGate!.complete();
+    await Future.wait([checkpoint, moving, pausing]);
+    expect(vm.attempt!.steps, 0);
+    expect(vm.paused, isTrue);
+  });
+
+  test(
+    'checkpoint failure preserves the board and rejects the waiting move',
+    () async {
+      await vm.start(vm.levels.first);
+      repository.writeGate = Completer<void>();
+      repository.failWrites = true;
+      final checkpoint = vm.checkpoint();
+      final moving = vm.move(Direction.right);
+      repository.writeGate!.complete();
+      await Future.wait([checkpoint, moving]);
+      expect(vm.attempt!.steps, 0);
+      expect(vm.paused, isTrue);
+      expect(vm.error, isNotNull);
+    },
+  );
+
+  test(
     'idle campaign checkpoints do not toggle busy or rebuild paused screens',
     () async {
       var notifications = 0;

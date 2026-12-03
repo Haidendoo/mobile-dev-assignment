@@ -413,14 +413,14 @@ class ChallengePlay extends StatelessWidget {
           ExcludeSemantics(
             excluding: overlay,
             child: GameSwipeSurface(
-              enabled: !overlay && !vm.busy,
+              enabled: !overlay && !vm.inputBusy,
               playTop: CampaignStage.mapTop,
               onMove: (direction) => unawaited(vm.move(direction)),
               child: CampaignStage(
                 level: vm.level,
                 attempt: vm.attempt!,
                 elapsed: elapsed,
-                busy: vm.busy || vm.solved || vm.roomClosed,
+                busy: vm.inputBusy || vm.solved || vm.roomClosed,
                 paused: vm.paused,
                 modeLabel: 'CHALLENGE',
                 pauseLabel: vm.paused ? 'Resume' : 'Pause',

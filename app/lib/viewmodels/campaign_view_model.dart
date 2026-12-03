@@ -79,6 +79,8 @@ class CampaignViewModel extends ChangeNotifier {
   bool _disposed = false;
   int _baseMs = 0;
   Future<void>? _pending;
+  Future<void>? _checkpointDone;
+  bool get inputBusy => busy && _checkpointDone == null;
 
   bool get solved => attempt != null && level!.solved(attempt!.board);
   int get elapsedMs => _baseMs + _clock.elapsedMilliseconds;
@@ -171,63 +173,67 @@ class CampaignViewModel extends ChangeNotifier {
   Future<void> _act(
     Attempt? Function(Level, Attempt) change, {
     bool undoing = false,
-  }) => _exclusive(() async {
-    if (attempt == null || paused || solved || error != null) return;
-    final previous = attempt!.board;
-    final candidate = change(level!, attempt!.withTime(elapsedMs));
-    if (candidate == null) {
-      audio?.effect('blocked');
-      feedback = 'Blocked. Try another direction or Undo.';
-      return;
-    }
-    if (level!.solved(candidate.board)) {
-      _clock.stop();
-      final finished = candidate.withTime(elapsedMs);
-      try {
-        await repository.complete(finished, _uuid.v4());
-      } catch (_) {
-        // Keep the last acknowledged board, rather than displaying a win
-        // that the database has not committed.
-        rethrow;
+  }) async {
+    final checkpoint = _checkpointDone;
+    if (checkpoint != null) await checkpoint;
+    await _exclusive(() async {
+      if (attempt == null || paused || solved || error != null) return;
+      final previous = attempt!.board;
+      final candidate = change(level!, attempt!.withTime(elapsedMs));
+      if (candidate == null) {
+        audio?.effect('blocked');
+        feedback = 'Blocked. Try another direction or Undo.';
+        return;
       }
-      attempt = finished;
-      final best = progress[finished.levelKey];
-      if (best == null ||
-          betterScore(
-            finished.steps,
-            finished.elapsedMs,
-            best.steps,
-            best.elapsedMs,
-          )) {
-        progress = {
-          ...progress,
-          finished.levelKey: BestScore(finished.steps, finished.elapsedMs),
-        };
-      }
-      _baseMs = finished.elapsedMs;
-      _clock.reset();
-      paused = true;
-      hasSave = false;
-      resultStatus = 'Score awaiting upload';
-      unawaited(publishScores());
-      stories?.progress(levels, completed);
-      audio?.effect('win');
-      feedback = 'Forest restored! Your result is saved on this device.';
-    } else {
-      await repository.save(candidate);
-      attempt = candidate;
-      final pushed = candidate.board.crates.difference(previous.crates);
-      if (undoing) {
-        audio?.effect('undo');
-      } else if (pushed.isEmpty) {
-        audio?.effect('walk');
+      if (level!.solved(candidate.board)) {
+        _clock.stop();
+        final finished = candidate.withTime(elapsedMs);
+        try {
+          await repository.complete(finished, _uuid.v4());
+        } catch (_) {
+          // Keep the last acknowledged board, rather than displaying a win
+          // that the database has not committed.
+          rethrow;
+        }
+        attempt = finished;
+        final best = progress[finished.levelKey];
+        if (best == null ||
+            betterScore(
+              finished.steps,
+              finished.elapsedMs,
+              best.steps,
+              best.elapsedMs,
+            )) {
+          progress = {
+            ...progress,
+            finished.levelKey: BestScore(finished.steps, finished.elapsedMs),
+          };
+        }
+        _baseMs = finished.elapsedMs;
+        _clock.reset();
+        paused = true;
+        hasSave = false;
+        resultStatus = 'Score awaiting upload';
+        unawaited(publishScores());
+        stories?.progress(levels, completed);
+        audio?.effect('win');
+        feedback = 'Forest restored! Your result is saved on this device.';
       } else {
-        audio?.effect('push${level!.chapter}');
-        if (level!.goals.contains(pushed.single)) audio?.effect('target');
+        await repository.save(candidate);
+        attempt = candidate;
+        final pushed = candidate.board.crates.difference(previous.crates);
+        if (undoing) {
+          audio?.effect('undo');
+        } else if (pushed.isEmpty) {
+          audio?.effect('walk');
+        } else {
+          audio?.effect('push${level!.chapter}');
+          if (level!.goals.contains(pushed.single)) audio?.effect('target');
+        }
+        feedback = 'Saved on this device';
       }
-      feedback = 'Saved on this device';
-    }
-  });
+    });
+  }
 
   Future<void> pause() async {
     // Freeze immediately, even when an action transaction is in flight.
@@ -257,14 +263,30 @@ class CampaignViewModel extends ChangeNotifier {
     if (level != null) await start(level!);
   }
 
-  Future<void> checkpoint() {
-    if (paused) return Future.value();
-    return _exclusive(() async {
-      if (paused || solved || attempt == null || error != null) return;
-      final updated = attempt!.withTime(elapsedMs);
-      await repository.save(updated);
-      attempt = updated;
-    });
+  Future<void> checkpoint() async {
+    if (paused ||
+        busy ||
+        _disposed ||
+        _checkpointDone != null ||
+        solved ||
+        attempt == null ||
+        error != null) {
+      return;
+    }
+    // Timer-only saves share the write lock without cancelling an active swipe.
+    final done = Completer<void>();
+    _checkpointDone = done.future;
+    try {
+      await _exclusive(() async {
+        if (paused || solved || attempt == null || error != null) return;
+        final updated = attempt!.withTime(elapsedMs);
+        await repository.save(updated);
+        attempt = updated;
+      });
+    } finally {
+      _checkpointDone = null;
+      done.complete();
+    }
   }
 
   Future<void> retrySave() => _exclusive(() async {
