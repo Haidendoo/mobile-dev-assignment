@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-04",
+  "purpose": "Synthetic display/demo fixtures, not real participant achievements or test-user research",
+  "levels": [
+    "L01/v1",
+    "L02/v1",
+    "L03/v1"
+  ],
+  "demo_players": [
+    "Demo · Fern",
+    "Demo · Moss",
+    "Demo · Cedar"
+  ],
+  "score_rows": 9,
+  "original_phone_scores_unchanged": true,
+  "public_leaderboard_checks": {
+    "L01": {
+      "rows": 4,
+      "demo_rows": 3
+    },
+    "L02": {
+      "rows": 4,
+      "demo_rows": 3
+    },
+    "L03": {
+      "rows": 4,
+      "demo_rows": 3
+    }
+  },
+  "private_fixture_state": ".toolchains/supabase/demo-leaderboard-seed.json (ignored; retains only these fixtures for targeted cleanup)"
+}

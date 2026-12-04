@@ -644,6 +644,12 @@ from a clean Git archive. The signed 0.4.13 APK installed on S21+ without cleari
 data. The corrected remote workflow passed at d2f1fb3:
 https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/47144843511
 
+Leaderboard display fixtures: L01–L03 include **Demo · Fern**, **Demo · Moss**
+and **Demo · Cedar** (nine synthetic score rows in total, added on 4 December).
+These are labelled demo data, not real player achievements or usability evidence.
+The original phone scores were preserved. Refresh the selected level to load them.
+Fixture ownership is recorded privately for targeted removal after the demo.
+
 OpenAI Codex assisted with implementation/refactoring, UI adaptation, SQL/Edge
 integration, tests, guarded device checks and documentation. The user supplied
 requirements/assets/configuration, device feedback and manually entered real
