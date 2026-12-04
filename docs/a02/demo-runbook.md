@@ -236,33 +236,406 @@ progress requirements. Do not claim the optional Archive thumbnails/filter are c
 
 ## 8. Oral defence — short answers
 
-| Question | Answer |
+**Preparation order:** learn Q4–Q10, Q15, Q19, Q22–Q30 and Q35–Q42 first.
+Answer in 20–40 seconds, then open the relevant code or demonstrate the behavior.
+These are project-specific answers; each member must understand and confirm them.
+
+### A. Product, scope and technology
+
+**Q1. What problem does your application solve?**
+
+“Forest Sokoban provides short puzzle sessions that work without Internet. The
+player restores the forest by pushing every Light Seed onto a target. Progress
+is saved locally; optional online services add rankings and verified challenges.”
+
+**Q2. What is the accepted scope, and how does it relate to A01?**
+
+“Our implementation follows the updated A01 v1.1-r1 report: twelve levels, three
+chapters, story/audio, persistent gameplay, rankings, email identity and
+asynchronous challenges. It contains 27 Must requirements, four Should
+refinements and two excluded Could features. The older five-level A01 files are
+historical, so they are not our current implementation baseline.”
+
+**Q3. Which features need Internet? Does login restore campaign progress?**
+
+“Campaign, story, audio, settings and save/Continue work locally. Creating or
+joining rooms, verifying Challenge results, sending scores, refreshing rankings
+and email OTP need Internet. Email restores online identity and ownership;
+campaign cloud synchronization is excluded, so it does not restore local progress
+on another phone. A previously downloaded Challenge can be played offline, but
+its new result still needs timely server acceptance.”
+
+**Q4. What is the technology stack?**
+
+“Flutter/Dart implements the Android UI and game logic. SQLite stores local
+state, and OS-backed secure storage holds the Auth session. Supabase supplies
+Auth, PostgreSQL and RPCs with access controls. A TypeScript/Deno Edge Function
+replays Challenge actions. Native Android audio is controlled through a platform
+adapter. We develop in WSL/VS Code and demonstrate on Samsung S21+.”
+
+**Q5. Why Flutter, and why no dedicated game engine?**
+
+“The game has small fixed tile boards, simple animations and conventional menu
+screens. Flutter widgets can render these directly, and pure Dart rules are easy
+to test. This keeps the technology manageable for a two-person course project.”
+
+### B. Architecture and design patterns
+
+**Q6. Explain MVVM in your project.**
+
+“The View renders state and forwards actions. A ChangeNotifier ViewModel manages
+presentation state, coordinates game rules and repositories, and notifies the
+View when state changes. Repositories own persistence or remote access. Puzzle
+rules have no dependency on widgets or the database.”
+
+**Q7. Which design patterns are actually used?**
+
+“MVVM structures presentation. ChangeNotifier provides Observer-style updates.
+Repository separates data access, and constructor injection supplies dependencies.
+Undo uses immutable board snapshots, similar to Memento. A durable outbox holds
+pending remote writes. We do not claim a full Command hierarchy or another
+pattern just because the app has buttons.”
+
+**Q8. What belongs in a ViewModel instead of a View?**
+
+“The ViewModel coordinates state such as paused, busy, solved, elapsed time,
+feedback and pending publication. The View handles layout, rendering, navigation
+presentation and gestures. SQLite and network operations are reached through
+repositories/services rather than being embedded in widget rendering.”
+
+**Q9. Why use ChangeNotifier and constructor injection?**
+
+“ChangeNotifier is sufficient for this small state model and fits the planned
+architecture. Constructor injection lets tests replace persistence and network
+services with controlled implementations. We can exercise storage failures,
+delayed responses and account changes without depending on a live phone.”
+
+**Q10. Trace one swipe from the finger to the saved board.**
+
+“GameSwipeSurface converts the gesture into a direction. The ViewModel checks
+whether input is allowed and calls the pure rules. For a valid action it waits
+for local persistence, then exposes the acknowledged attempt and notifies the
+View. The View animates the new state. A blocked action keeps the board and
+step count unchanged and provides feedback.”
+
+**Q11. Why keep immutable board state and snapshots for Undo?**
+
+“Each acknowledged action produces a new attempt and history state. Undo restores
+the previous board snapshot. This makes transitions predictable and prevents
+widgets from mutating an object that is also being used as saved history.”
+
+**Q12. What happens if a user taps repeatedly while saving?**
+
+“State-changing writes use an exclusive operation guard. A timer-only checkpoint
+is handled separately: it keeps an active swipe alive and lets a waiting action
+continue after the checkpoint. Pause and storage-error conditions are checked
+again before that action can change the acknowledged board.”
+
+Code for this group: `app/lib/ui/game_swipe_surface.dart`,
+`app/lib/viewmodels/campaign_view_model.dart`, `app/lib/domain/puzzle.dart`, and
+`app/lib/data/campaign_repository.dart`.
+
+### C. Rules, local data and lifecycle
+
+**Q13. Explain movement, pushing, blocked input and Undo scoring.**
+
+“A valid direction moves one tile. One crate can be pushed only if the tile behind
+it is free; pulling and pushing two crates are disallowed. A valid move adds one
+step, blocked input adds none, and a successful Undo adds one step while restoring
+the board. Undo does not rewind elapsed time.”
+
+**Q14. Can a player get stuck? How do you know every level is solvable?**
+
+“Sokoban allows deadlocks, so Undo and confirmed Restart are available. The app
+does not include an automatic deadlock detector or solver assistant. The bundled
+maps have canonical solutions, which automated tests replay. We claim a known
+valid solution, not that every reference solution is globally optimal.”
+
+**Q15. Why SQLite, and what exactly is atomic at completion?**
+
+“SQLite gives us durable offline state and transactions. Completion updates the
+best score if appropriate, records progress, inserts the pending score and removes
+the unfinished save in one transaction. A partial write must not show a completed
+level without its associated progress/outbox state.”
+
+**Q16. What happens if a local write fails or the process is killed?**
+
+“The UI retains the last acknowledged board if persistence fails and provides a
+recovery path. A stored unfinished attempt includes board, history, steps, elapsed
+time and level/version. Reopening restores it paused. Campaign and Challenge
+attempts use separate namespaces. Save/restore behavior has host tests and selected
+physical process-recovery evidence; the full fault matrix remains partial.”
+
+**Q17. How do chapter unlocks work?**
+
+“Chapter 2 requires completion of L01–L05. Chapter 3 requires L01–L09. Completion
+is read from persisted progress for the correct level/version. Locked chapters
+show missing levels, and completed cards have a star. Reading or replaying story
+does not mark a puzzle completed.”
+
+**Q18. How are time and audio handled when the app goes to the background?**
+
+“Active time uses a monotonic clock. Pause/background stops active gameplay time
+and input; restoring a save starts paused. Music and effects obey lifecycle stop
+behavior, with independent persisted settings. Server Challenge deadlines continue
+regardless of whether the phone is paused. Exact physical audio-stop latency
+still needs the planned timing measurements.”
+
+Code: `app/lib/data/campaign_repository.dart`, `app/lib/ui/locked_chapter.dart`,
+`app/lib/viewmodels/campaign_view_model.dart`, and
+`app/lib/viewmodels/audio_view_model.dart`.
+
+### D. APIs, synchronization and security
+
+**Q19. Explain the durable outbox and the lost-response case.**
+
+“A completion is stored with a fixed submission UUID and payload. The publisher
+binds it to the authenticated owner before sending. If the server accepts it but
+the response is lost, Retry sends the same UUID and payload. The server returns
+the original receipt as duplicate; local state becomes synced only after a valid
+ACK. A different payload under the same ID is a conflict.”
+
+**Q20. Which APIs did you implement, and what does the backend do?**
+
+“Auth handles anonymous identity, linking and OTP. PostgreSQL RPCs expose the game
+data operations below. The Edge endpoint verifies a Challenge trace before the
+privileged finalizer can commit it.”
+
+| Interface | Purpose |
 |---|---|
-| Why Flutter? | A small native Android tile game with testable Dart rules; no extra game engine is needed. |
-| What architecture/patterns? | MVVM with ChangeNotifier/Observer, constructor injection and Repository. Snapshot history supports Undo; a durable outbox supports uploads. |
-| What is separate from UI? | Move/push/Undo/win rules, repositories, session management and server verification. Views do not access SQLite or APIs directly. |
-| Why SQLite transactions? | Acknowledge state after persistence. Completion updates progress/best/outbox and removes the unfinished save atomically. |
-| How does time work? | Active monotonic time; Pause/background stops it. Undo does not rewind it. Server Challenge deadlines keep running. |
-| How are duplicates prevented? | Fixed submission UUID/payload and owner, server uniqueness, accepted/duplicate ACK before local synced state. |
-| What is server-verified? | Challenge replays actions and derives verified steps. Campaign metrics are client-reported and labelled Casual / Unverified. |
-| Why can public ranking work while private data fails? | Public reads do not need a user JWT; private reads/writes need a valid session. Auth transport now has real connection/body timeouts. |
-| Does timeout erase the session? | Transient network failure preserves local data/session. GoTrue controls token refresh/rotation and permanent invalid-token behavior. No new user is created to bypass an expired session. |
-| How is data protected? | HTTPS, OS-backed session storage, authenticated owner checks/RLS, and no database/admin/signing secrets in the app configuration. |
-| Is email login cloud campaign sync? | It restores online identity. Local campaign progress is not synced across devices in this version. |
-| How do deadlines work? | Server time and atomic transactions decide acceptance. Offline local completion is not an accepted receipt. |
-| What tests passed? | 130 host tests, analysis, exact-source clean release build, remote CI and selected real S21+/hosted checks. |
-| What is not fully verified? | Full useful-Home/input/audio timing, TalkBack/contrast, some OTP/account-switch and physical offline/clock-skew cases, and a second Android client. |
-| What optional work is incomplete? | Archive thumbnails/chapter filtering. Haptics and campaign cloud sync are excluded Could features. |
-| What did each member contribute? | State confirmed actual work and review. Speaking roles above are not authorship evidence. |
+| `submit_score` | Idempotent campaign result submission |
+| `get_leaderboard` | Top twenty best-per-user results for a level/version |
+| `get_level_stats` | Participation and finish counts |
+| `get_my_level_best` | Authenticated player's online best |
+| `create_challenge`, `join_challenge` | Create a room and join by invite code |
+| `get_challenge_status`, `list_my_challenges` | Read a permitted room or discover the user's rooms |
+| `cancel_challenge` | Cancel an eligible waiting room |
+| `submit-challenge` Edge Function | Authenticate, validate and replay actions; finalize the verified submission |
 
-Useful code to open while explaining:
+**Q21. How are rankings ordered and cached?**
 
-- `app/lib/domain/puzzle.dart`: movement, pushing, Undo and solved state.
-- `app/lib/viewmodels/campaign_view_model.dart`: UI state, active time and save ordering.
-- `app/lib/data/campaign_repository.dart`: atomic local persistence.
-- `app/lib/data/score_publisher.dart`: durable owner-bound publication and retries.
-- `app/lib/data/deadline_http_client.dart`: bounded actual Auth connections.
-- `supabase/migrations/` and `supabase/functions/`: RPCs, permissions and server replay.
+“The server chooses each user's best result for the selected level/version and
+orders by fewer steps, shorter elapsed time, then deterministic receipt time/ID
+tie-breaks. The client caches rankings by level/version with a generated timestamp.
+Loading/empty/error/offline states are explicit, and request guards prevent a
+late response for another selected level from replacing the current screen.”
+
+**Q22. Does email linking create a new player?**
+
+“Successful guest-to-email linking keeps the same Auth user ID and the same score
+and room ownership. We tested real Gmail linking and subsequent sign-in on S21+.
+An existing-email conflict is not automatically merged. Actual expiry and
+physical different-account cases still have acceptance gaps.”
+
+**Q23. Where are tokens and keys stored? Is the publishable key a secret?**
+
+“The session uses the OS-backed secure-storage adapter; it is not intentionally
+stored in the campaign SQLite database or logs. The publishable key is included
+in app configuration so the client can reach the service. Authorization depends
+on the user's JWT and server permissions. Database passwords, service-role keys
+and the signing key are kept outside the app's public configuration.”
+
+**Q24. What are RLS and SECURITY DEFINER doing here?**
+
+“RLS and private schemas restrict direct data access. Public-facing RPCs validate
+the authenticated actor and permitted operation. Some functions run with elevated
+database privileges, so they need explicit ownership checks, a controlled search
+path and carefully restricted execution grants. The app cannot call the privileged
+Challenge finalizer as an ordinary client.”
+
+**Q25. What was the reconnect bug, and why is Future.timeout alone insufficient?**
+
+“An Auth request could remain pending below the shared token-refresh future after
+network loss. Timing out a caller does not necessarily terminate that underlying
+request. Our transport bounds both response headers and the body and closes the
+request client on timeout. The next request uses a fresh connection. GoTrue still
+owns token rotation/retry behavior; we do not solve a transient failure by clearing
+the session or creating another identity.”
+
+**Q26. Is every Auth operation guaranteed to finish in ten seconds?**
+
+“No. Ten seconds bounds one actual HTTP request. The SDK can retry transient
+failures within its own backoff window. The UI has separate deadlines for ranking
+loads, and the durable queue remains pending until a valid ACK. We distinguish a
+request timeout from the entire SDK retry window.”
+
+**Q27. What prevents queued data being uploaded under a different account?**
+
+“The outbox entry is bound to an owner, and each submission session pins its
+identity/token. The publisher selects only unbound entries or entries for that
+owner. Account-change and stale-response guards prevent a later account from
+receiving another user's room/cache or sending an already bound queue.”
+
+Code: `app/lib/data/score_publisher.dart`, `app/lib/data/supabase_scores.dart`,
+`app/lib/data/deadline_http_client.dart`, `app/lib/data/leaderboard_repository.dart`,
+and `supabase/migrations/`.
+
+### E. Challenge behavior and the one-phone demonstration
+
+**Q28. Is Challenge real-time multiplayer? Why does Refresh exist?**
+
+“It is asynchronous: participants solve the same fixed puzzle independently.
+We do not stream moves or use a real-time game session. Create/join/read/submit
+are explicit requests. Refresh retrieves the latest outcome, keeping the scope
+small and avoiding polling/background traffic.”
+
+**Q29. How does server replay prevent trusting a submitted step count?**
+
+“The Edge Function verifies the JWT, validates request structure/size and actions,
+loads the canonical level/version and replays the trace. It derives steps and
+checks that the final board is solved. A server-only database function commits
+an accepted receipt atomically. The submitted trace is the input to verification;
+a client-provided claim of winning is not sufficient.”
+
+**Q30. Can campaign rankings also be cheated?**
+
+“Campaign results are client-reported metrics and intentionally labelled Casual /
+Unverified. Basic validation and idempotency do not prove that a player performed
+the moves. Challenge has stronger validation through canonical action replay.
+Even valid replay proves a legal solution, not that a human solved it unaided.”
+
+**Q31. How do you decide Challenge win, loss, draw and expiry?**
+
+“Fewer server-verified steps wins. Equal verified steps produce a draw; elapsed
+time is not the Challenge tie-break. On expiry, one accepted result can win over
+a missing result; no accepted results produce no winner. Room lifecycle status
+and the viewer-relative outcome are separate fields.”
+
+**Q32. What happens if two people join at the same time, or join races Cancel?**
+
+“The transaction locks the room and rechecks its state and deadline. Only one
+opponent slot can be committed. Join and Cancel cannot both commit incompatible
+states. Local transaction tests and hosted concurrency checks cover these races;
+full two-phone and hosted deadline-lock stress coverage is not claimed.”
+
+**Q33. Can changing the phone clock or playing offline extend the deadline?**
+
+“No. The server uses its own time. A room has a 24-hour join window; after a valid
+join, the play deadline is set on the server. A new late submission is rejected
+even if the phone shows a local win. A retry of a previously accepted identical
+receipt can recover that receipt after the deadline.”
+
+**Q34. Why did you use an API opponent with only one phone? Is the result fake?**
+
+“We use two real Auth identities against the deployed backend. S21+ creates and
+solves the room; the laptop guest joins and sends canonical legal actions through
+the same Edge verifier. We observed pending → draw, two verified steps each and
+a duplicate response on Retry. The helper automates a player for demonstration;
+it does not insert a winner directly. This proves integration, not the second
+Android UI experience.”
+
+Code: `supabase/functions/submit-challenge/index.ts`,
+`supabase/functions/_shared/replay.ts`,
+`supabase/migrations/20261129000200_challenges.sql`, and `tools/challenge-demo.py`.
+
+### F. Testing, deployment and measurable claims
+
+**Q35. What do the 130 tests cover? Do they mean the application has no bugs?**
+
+“They cover rules/maps, state transitions, SQLite integrity, publication and
+ownership, story/audio, navigation/layout and Auth transport. Separate local and
+hosted API checks and physical S21+ walkthroughs provide integration evidence.
+The count does not prove complete acceptance; our matrix marks remaining NFR,
+manual and edge-case gaps explicitly.”
+
+**Q36. How would you reproduce an important test instead of only showing a count?**
+
+“Open a regression with a clear failure condition: for example, hold a timer
+checkpoint while a swipe finishes, or stall an Auth HTTP response. Show the
+expected board/step or timeout/recovery behavior and the relevant assertion.
+Run selected tests sequentially if requested.”
+
+```bash
+cd /home/haiden/bku/mobile
+source tools/env-wsl.sh
+cd app
+flutter test --no-pub --concurrency=1 test/auth_transport_test.dart test/score_publisher_test.dart
+```
+
+**Q37. Did startup meet the three-second requirement?**
+
+“We measured twenty successful process-cold Android Activity launches on S21+:
+median 252 ms and p95 304 ms on the measured release. These are Activity display
+timings, not full useful-Home readiness. We therefore do not claim the complete
+three-second NFR passed. Full input, frame and audio percentiles remain pending.”
+
+**Q38. What evidence proves the app builds and can be installed?**
+
+“Exact source commit 7e43efa built from an isolated Git archive with locked
+dependencies and no previous app output. SDK caches were reused. The release was
+signed with the existing project key, its signature/checksum were verified, and
+0.4.13 installed on S21+ while preserving data. The corrected GitHub workflow also
+passed. CI's debug build and the signed release have separate evidence.”
+
+**Q39. Why must updates use the same signing key, and does USB need to stay connected?**
+
+“Android checks signing identity for an in-place update. We retain the private
+project key so updates can preserve the existing installation. Once installed,
+the app runs independently: offline features need no network, and hosted features
+use Wi-Fi/mobile data. USB is for installation/debugging, not normal gameplay.”
+
+**Q40. Describe one real bug you found and how you fixed it.**
+
+“One bug dropped a swipe when a periodic timer save marked the screen busy and
+cancelled the gesture. We reproduced it with controlled asynchronous tests,
+separated timer-checkpoint input busy state, and applied waiting actions only
+after rechecking Pause/error conditions. Another bug involved stalled Auth
+connections; the final transport closes timed-out requests and preserves explicit
+Retry intent. Explain one fix end-to-end rather than listing test totals.”
+
+Evidence: `docs/a02/test-report.md`, `docs/a02/acceptance-matrix.csv`,
+`docs/a02/single-device-acceptance.md`, `docs/a02/submission-build.json`,
+`docs/a02/auth-recovery.md`, and `.github/workflows/android.yml`.
+
+### G. Rubric, team contribution and honest limitations
+
+**Q41. Did you change anything from the design?**
+
+“Yes. We recorded changes with reasons and affected requirements/tests, including
+Figma-based UI adaptation, physical map/control adjustments, clearer navigation,
+leaderboard presentation and reliability fixes. The updated twelve-level A01
+baseline is the reference. Not every implementation path has complete device
+acceptance, and an incomplete Should needs a recorded review/deferral rather
+than being silently marked passed.”
+
+**Q42. Who wrote each part, and how much AI was used?**
+
+“State each member's actual work and review, using real Git and test evidence.
+Codex assisted implementation/refactoring, UI/API integration, tests and documents;
+the user supplied requirements/assets/configuration and physical feedback and
+entered real OTPs. Both members must explain the code they present. The suggested
+speaking split is not an authorship record; confirm the contribution table before
+submission.”
+
+**Q43. What are the main limitations and next improvements?**
+
+“The application still needs complete physical performance/accessibility evidence,
+some OTP/account-switch and Challenge offline/clock-skew cases, and a second
+Android client walkthrough. Archive thumbnails/chapter filtering are incomplete.
+Haptics and campaign cloud sync are excluded Could features. We would finish
+acceptance and reliability work before expanding the product scope.”
+
+**Q44. Can you modify or debug the code in front of the teacher?**
+
+“Follow the data flow and make a small understood change, then run the relevant
+test. For example, explain the blocked-move guard, show how a best-score pair is
+compared, or add a focused rule test. Avoid an unfamiliar large refactor or an
+unnecessary release build during the presentation.”
+
+### Quick code/evidence requests to rehearse
+
+| If asked to show… | Open / demonstrate |
+|---|---|
+| Why a wall or two crates block movement | `app/lib/domain/puzzle.dart`; its movement guards and `app/test/puzzle_test.dart` |
+| Why Undo costs a step | `app/lib/domain/puzzle.dart`; Undo construction, then a phone move/Undo |
+| Atomic completion | `app/lib/data/campaign_repository.dart`; the completion transaction |
+| Duplicate-safe upload | `app/lib/data/score_publisher.dart`; fixed row payload and receipt ACK; `submit_score` SQL |
+| Token storage / Auth timeout | `app/lib/data/supabase_scores.dart` and `app/lib/data/deadline_http_client.dart` |
+| Server-derived result | `supabase/functions/submit-challenge/index.ts` and `_shared/replay.ts` |
+| Join versus Cancel protection | `supabase/migrations/20261129000200_challenges.sql`; room row locks and guards |
+| App working after USB removal | Open the installed app normally; use Wi-Fi/mobile data for hosted features |
+| Two identities with one phone | Follow section 5, show phone pending, run laptop finish, then Refresh to draw |
+| Tests tied to A01 | `docs/a02/acceptance-matrix.csv`; find the requested FR/AC and its evidence/remaining column |
 
 ## 9. Evidence, AI disclosure and handoff
 
