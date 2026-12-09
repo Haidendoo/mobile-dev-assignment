@@ -85,4 +85,56 @@ void main() {
     await other.load();
     expect(other.attempt!.steps, 0);
   });
+  test(
+    'solved daily restored before direct Retry retains exact active time',
+    () async {
+      final repo = await SqliteCampaignRepository.open(
+        path: inMemoryDatabasePath,
+      );
+      addTearDown(repo.close);
+      final store = ChallengeRepository(repo.database);
+      final sent = <Map<String, dynamic>>[];
+      final session = ChallengeSession(
+        'A',
+        (_, _) async => {
+          'day': '2026-12-09',
+          'server_day': '2026-12-09',
+          'map': ['#######', '#     #', r'# @$ .#', '#     #', '#######'],
+          'leaderboard': {'entries': <Map<String, dynamic>>[]},
+        },
+        (payload) async {
+          sent.add(Map.of(payload));
+          return {
+            'submission_id': payload['submission_id'],
+            'status': 'accepted',
+            'verified_steps': 2,
+          };
+        },
+        () => true,
+      );
+      DailyViewModel model() =>
+          DailyViewModel(DailyRepository(store, () async => session));
+      final first = model();
+      await first.load();
+      first.resume();
+      await first.change(Direction.right);
+      await first.change(Direction.right);
+      final saved = (await store.read(first.key))!;
+      saved['elapsed_ms'] = 85432;
+      await store.write(first.key, saved);
+      first.dispose();
+      final restored = model();
+      addTearDown(restored.dispose);
+      await restored.load();
+      expect(restored.solved, isTrue);
+      expect(restored.elapsedMs, 85432);
+      expect(restored.attempt!.elapsedMs, 85432);
+      await restored.submit();
+      await restored.submit();
+      expect(sent, hasLength(2));
+      expect(sent.first['elapsed_ms'], 85432);
+      expect(sent.first, sent.last);
+      expect((await store.read(restored.key))!['elapsed_ms'], 85432);
+    },
+  );
 }

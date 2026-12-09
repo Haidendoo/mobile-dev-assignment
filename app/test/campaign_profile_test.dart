@@ -1,11 +1,15 @@
 import 'dart:convert';
 
+import 'package:forest_sokoban/viewmodels/campaign_view_model.dart';
+import 'package:forest_sokoban/domain/puzzle.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forest_sokoban/data/campaign_repository.dart';
 import 'package:forest_sokoban/data/campaign_profile_store.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() {
     sqfliteFfiInit();
     databaseFactory = databaseFactoryFfi;
@@ -151,4 +155,28 @@ void main() {
       'user:A',
     );
   });
+  test(
+    'first anonymous adoption preserves the completed live attempt and result',
+    () async {
+      final repo = await open();
+      addTearDown(repo.close);
+      await CampaignProfileStore(repo.database).activate(null);
+      final vm = CampaignViewModel(repo, automaticTimer: false);
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      await vm.start(vm.levels.first);
+      await vm.move(Direction.right);
+      await vm.move(Direction.right);
+      expect(vm.solved, isTrue);
+      final completed = vm.attempt;
+      await vm.switchProfile('first-online-guest', adoptGuest: true);
+      expect(vm.solved, isTrue);
+      expect(identical(vm.attempt, completed), isTrue);
+      expect(vm.completed, contains('L01/v1'));
+      expect(
+        (await repo.database.query('score_outbox')).single['owner_id'],
+        'first-online-guest',
+      );
+    },
+  );
 }

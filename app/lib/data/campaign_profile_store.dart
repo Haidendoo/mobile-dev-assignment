@@ -9,6 +9,8 @@ class CampaignProfileStore {
   static const activeKey = 'campaign.active-profile.v1';
   String key(String? owner) => owner == null ? 'device-guest' : 'user:$owner';
 
+  /// True only when the active campaign projection was replaced and needs reload.
+  /// Adopting a device guest changes ownership while retaining the live attempt.
   Future<bool> activate(
     String? owner, {
     bool adoptGuest = false,
@@ -84,7 +86,7 @@ class CampaignProfileStore {
           'key': activeKey,
           'value': next,
         }, conflictAlgorithm: ConflictAlgorithm.replace);
-        return true;
+        return false;
       }
       // A device-only guest may be adopted by its first online identity, never by
       // a different linked account merely signing in.
@@ -110,6 +112,6 @@ class CampaignProfileStore {
       'key': activeKey,
       'value': next,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
-    return true;
+    return previous != null;
   });
 }

@@ -85,14 +85,17 @@ def main():
     try:
         audit = sql("select version from supabase_migrations.schema_migrations order by version")
         versions = [r["version"] for r in audit]
-        assert versions == ["20261118000100", "20261129000100", "20261129000200"]
+        expected_versions = sorted(p.name.split('_', 1)[0] for p in Path('supabase/migrations').glob('*.sql'))
+        assert set(expected_versions).issubset(versions)
         tables = sql(
             "select relname,relrowsecurity from pg_class c "
             "join pg_namespace n on n.oid=c.relnamespace "
             "where n.nspname='forest_private' and c.relkind='r' order by relname"
         )
-        assert len(tables) == 6 and all(r["relrowsecurity"] for r in tables)
-        passed("three migrations and RLS on all six private tables")
+        required_tables = {'daily_levels', 'daily_receipts'}
+        assert len(tables) >= 8 and required_tables.issubset({r['relname'] for r in tables})
+        assert all(r["relrowsecurity"] for r in tables)
+        passed("all repository migrations applied and RLS enabled on private tables")
         assert call("/auth/v1/settings")["external"]["anonymous_users"] is True
         before = rpc("get_level_stats", level)
         assert isinstance(rpc("get_leaderboard", level)["entries"], list)

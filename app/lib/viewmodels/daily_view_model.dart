@@ -103,8 +103,8 @@ class DailyViewModel extends ChangeNotifier {
         if (next == null) throw const FormatException('Invalid daily save');
         restored = next;
       }
-      attempt = restored;
       baseMs = saved?['elapsed_ms'] as int? ?? 0;
+      attempt = restored.withTime(baseMs);
       clock.stop();
       clock.reset();
       paused = true;
