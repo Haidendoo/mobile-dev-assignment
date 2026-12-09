@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-09",
+  "device": {
+    "model": "SM-G996N",
+    "android": "15",
+    "api": "35"
+  },
+  "installed_versions": [
+    "0.5.0+18",
+    "0.5.1+19",
+    "0.5.2+20"
+  ],
+  "passed_050": [
+    "signed update preserved linked profile",
+    "Continue restored L01 board column 5 row 2; 3 steps and 00:04 after force-stop",
+    "Logout Cancel retained linked profile",
+    "Daily loaded shared server-date puzzle",
+    "Daily empty leaderboard exposed Puzzle Refresh Choose day Menu",
+    "outside-board swipe accepted",
+    "Undo counted and restored board",
+    "Restart Cancel retained attempt; confirmed Restart reset attempt",
+    "downloaded Daily opened offline after force-stop",
+    "8-action offline attempt and paused time restored exactly after force-stop",
+    "172 actual swipe actions solved Daily offline",
+    "offline Submit retained pending result and Retry",
+    "casual leaderboard displayed offline cache and Menu exit",
+    "original network toggles restored",
+    "Daily reconnect submission reached server"
+  ],
+  "defects_found": [
+    {
+      "id": "DAILY-TIME-RESTORE",
+      "version": "0.5.0",
+      "observed": "UI showed 85 seconds but direct Submit after restoring used Attempt elapsed_ms=0",
+      "fix": "Restore both ViewModel base time and immutable Attempt time",
+      "regression": "daily_test.dart solved daily restored before direct Retry retains exact active time"
+    },
+    {
+      "id": "GUEST-ADOPTION-RESULT",
+      "version": "0.5.0",
+      "observed": "focused regression reproduced first anonymous ownership adoption resetting the completed live Attempt",
+      "fix": "Return projection replacement only when tables changed; preserve live completion during ownership adoption",
+      "regression": "campaign_profile_test.dart first anonymous adoption preserves completed live attempt"
+    },
+    {
+      "id": "ENDING-ACCESSIBLE-NAME",
+      "version": "0.5.1",
+      "observed": "Unlocked visual ending button retained Locked in its accessibility name",
+      "fix": "Bind the accessible label to ending availability in 0.5.2",
+      "verification": "physical Android hierarchy shows Evergreen Restored and no Ending Locked label"
+    }
+  ],
+  "test_cleanup": "Removed only this run\u2019s zero-time Daily receipt after verifying original daily-receipt count was zero; original player receipts retained.",
+  "hosted_regression_checks": 11,
+  "fixed_release_tests": 140,
+  "fixed_release_analysis": "No issues found",
+  "fixed_physical_rerun": "passed on 0.5.1",
+  "passed_051": [
+    "signed 0.5.1 update retained campaign and linked identity",
+    "restored Daily solved attempt submitted exact measured time",
+    "daily leaderboard showed 172 steps / 85.949 seconds",
+    "direct retry kept exactly one hosted receipt with 85949 ms",
+    "day picker opened and canceled without navigation loop",
+    "phone-created L01 Challenge joined through public API opponent; both two-step results verified as draw",
+    "saved room list and Android Back exit worked",
+    "confirmed original-account Logout showed fresh guest campaign",
+    "new guest chapter 2 listed all five missing levels",
+    "first guest L01 completion kept Level Clear and published score",
+    "invalid email rejected locally",
+    "user entered real second-email link OTP; Profile verified",
+    "linked second identity retained only its own L01 Completed star",
+    "all 12 physical campaign boards matched canonical action counts (264 reference swipes total)",
+    "all three chapters opened in order and completion stars counted 5 / 4 / 3",
+    "ending replay restored identical first line after process termination and was completed through Next/Finish",
+    "second linked account has distinct unfinished L02 save at 1 step",
+    "hosted original campaign receipt count stayed 30; second account owns its own 12 receipts",
+    "second-account Daily showed fresh zero-step attempt rather than original solved attempt",
+    "second-account room list contained no original-account rooms"
+  ],
+  "ci": "https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48328730483 (success; 140 host tests and Android build)",
+  "campaign_reference_levels": [
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L06",
+    "L07",
+    "L08",
+    "L09",
+    "L10",
+    "L11",
+    "L12"
+  ],
+  "permissions": "APK requests INTERNET and app-scoped receiver permission; no dangerous permissions",
+  "tracked_secret_scan": "no matching actual secret-key or credentialed PostgreSQL URL patterns",
+  "passed_052": [
+    "signed update retained second-account Continue",
+    "independent Music and SFX mute controls",
+    "muted music preference survived process restart",
+    "original Music/SFX on and volumes restored",
+    "native audio players: 1 started foreground / 0 background / 1 resumed",
+    "ending accessible name Evergreen Restored instead of Locked after completion",
+    "guide opened and returned",
+    "online casual leaderboard populated",
+    "leaderboard level picker Menu returned to More without loop",
+    "second-account Logout did not expose its saved L02 board to device guest",
+    "short OTP rejected locally and editable code field cleared before genuine user verification",
+    "user confirmed audible menu music and button effects",
+    "original verified email signed in again using private user-entered OTP",
+    "original unfinished L01 restored exactly: player column5 row2; steps3; elapsed4000ms",
+    "original solved Daily restored with172 steps and85949ms",
+    "phone left at original-account Home with Continue",
+    "final package/version and restored network settings checked; no scoped crash-buffer entry"
+  ],
+  "release": {
+    "version": "0.5.2+20",
+    "apk": "deliverables/a02/Forest-Sokoban-0.5.2.apk",
+    "bytes": 60486913,
+    "sha256": "d1357e8eb4bb9955b9b448dbdd08fa72022e48ea55f4fc45b327c069cd4b6d7c",
+    "signature_v2_verified": true,
+    "private_signing_config_present": true,
+    "source_commit": "b39db58e73351274abb4f52426f319d1f4726a2d",
+    "tracked_source_dirty": false,
+    "build_seconds": 89.8
+  },
+  "local_story_tests_052": 6,
+  "local_analysis_052": "No issues found",
+  "original_account_restoration": "passed; exact pre-test campaign snapshot restored",
+  "user_audio_confirmation": "both music and button effects audible",
+  "final_state": "0.5.2+20; original verified account; Home with Continue; original network and app audio preferences restored",
+  "remaining_limits": [
+    "real midnight crossing not waited out",
+    "real ten-minute OTP expiry not waited out",
+    "no second physical Android client; real API opponent used",
+    "no destructive fresh-install physical reset of owner data",
+    "full production TalkBack contrast font scaling and quantitative performance sampling incomplete",
+    "optional Archive thumbnails and chapter filtering incomplete"
+  ],
+  "final_installed_version": "0.5.2+20",
+  "network_restoration": "matches original Wi-Fi/mobile-data toggles",
+  "crash_buffer": "no package crash entry since test-start snapshot"
+}

@@ -1,6 +1,6 @@
 # Account isolation and Daily Challenge — A02 extension
 
-Version: 0.5.0+18 · Approved by user on 9 December 2026.
+Feature introduced: 0.5.0+18; validated delivery: 0.5.2+20 · Approved by user on 9 December 2026.
 This extension supplements the A01 v1.1-r1 baseline; see change log A02-037/038.
 
 ## Account behavior
@@ -98,11 +98,12 @@ anti-cheat. Existing two-player room Challenge remains separate.
 | FR-30c: Daily score | Valid solved trace → verified day result; same UUID retry → duplicate; forged/unsolved trace → rejected | Edge replay; accept_daily; get_daily_leaderboard | Hosted verification JSON; daily_test.dart |
 | FR-30d: Daily navigation | Player pauses, opens rankings and returns → Puzzle/Menu available; large text → usable layout | DailyChallengeScreen; More routing | daily_widget_test.dart at 640×360 and 853×384, 1.3× text |
 
-Verification: 138 Flutter tests passed with one worker; analysis clean. Deno
+Verification: 140 Flutter tests passed with one worker; analysis clean. Deno
 generator tests and Edge type-check passed. Hosted verification accepted a real
 solution and checked invalid/duplicate/conflicting requests and restricted writes;
 only its temporary fixture user was removed. See daily-hosted-verification.json.
-New physical Logout/Daily testing and an actual midnight crossing remain pending.
+Core physical Logout/Daily and two-account tests passed on S21+; actual midnight
+crossing remains pending. See [versioned physical report](s21-052-acceptance.md).
 
 Inspiration: standard push-only rules in [Sokoban Online Help](https://www.sokobanonline.com/help)
 and the shared daily puzzle format in [Arealme Daily Sokoban](https://www.arealme.com/daily-puzzle/sokoban/).

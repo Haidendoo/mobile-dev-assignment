@@ -1,9 +1,11 @@
 # Forest Sokoban — A02 Project Progress
 
-**9 December 2026 update — 0.5.0:** implemented Logout and per-account local campaign
+**9 December 2026 update — 0.5.2:** implemented Logout and per-account local campaign
 snapshots (save, stars, chapter unlocks and story), plus original daily puzzles and
-server-verified date-specific rankings. 138 host tests passed; daily backend is
-hosted. Campaign cloud sync remains excluded. New S21+ acceptance is pending.
+server-verified date-specific rankings. Final source CI passed 140 host tests. S21+ all 12 boards, chapter unlocks,
+ending, two-account isolation, Daily offline/retry, Challenge and audio passed.
+Original account/save restored. Campaign cloud sync remains excluded.
+[Physical report and limits](docs/a02/s21-052-acceptance.md).
 [Current feature contract](docs/a02/account-daily.md) · [Demo guide](docs/a02/demo-runbook.md#10-account-switching-and-daily-challenge--050)
 
 
@@ -11,7 +13,7 @@ hosted. Campaign cloud sync remains excluded. New S21+ acceptance is pending.
 **Platform:** Android 10+, landscape, Flutter/Dart.
 **Language:** English. **Team:** two members; Trần Hải Đăng (2352254), Võ Hoàng Sơn (2353057).
 **Schedule:** four relative weeks; actual mid-term/final dates not supplied.
-**Last updated:** 3 December 2026 (Asia/Bangkok).
+**Last updated:** 9 December 2026 (Asia/Bangkok).
 **Development environment:** WSL Ubuntu + VS Code, using the existing Linux toolchain.
 **Demo device:** Samsung Galaxy S21+ (confirmed by the user on 16 November 2026).
 See [the WSL guide](docs/a02/wsl-development.md).
@@ -22,7 +24,7 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. Version 0.4.13 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
+The offline campaign is playable across all 12 levels. Version 0.5.2 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
 **All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, remaining email negative cases, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 

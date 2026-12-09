@@ -1,5 +1,15 @@
 # A02 development summary — 3 December 2026
 
+**Latest delivery — 9 December 2026: 0.5.2+20.** Account isolation/Logout and
+server-verified Daily are implemented. Full S21+ functional walkthrough completed,
+with all 12 campaign boards, chapter unlocks/stars, ending recovery, two email
+identities, offline Daily→verified day ranking, Challenge draw and audio checks.
+Three defects found in testing are corrected; final source CI passed 140 tests.
+Original account/save restored. [Physical report](s21-052-acceptance.md) ·
+[APK/build manifest](s21-052-build.json) · [Demo guide](demo-runbook.md).
+Earlier sections below retain their original version-specific status.
+
+
 Current candidate: **0.4.13+17**. Auth transport and explicit queued Retry are
 hardened; all 130 host tests and analysis passed. Exact committed source built
 from a clean archive. [Current checkpoint](checkpoint.md),

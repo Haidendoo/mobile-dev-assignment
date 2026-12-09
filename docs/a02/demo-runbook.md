@@ -1,6 +1,6 @@
 # Forest Sokoban — Complete Demo Guide
 
-**Updated:** 9 December 2026 · **App:** 0.5.1+19 · **Device:** Samsung Galaxy S21+
+**Updated:** 9 December 2026 · **App:** 0.5.2+20 · **Device:** Samsung Galaxy S21+
 
 **Team:** Trần Hải Đăng — 2352254; Võ Hoàng Sơn — 2353057.
 
@@ -54,7 +54,7 @@ bash tools/s21-demo.sh install
 The helper reads `deliverables/a02/release.json`, installs with `adb install -r`
 and opens the app. It does not uninstall or clear storage.
 
-APK: `deliverables/a02/Forest-Sokoban-0.5.1.apk`.
+APK: `deliverables/a02/Forest-Sokoban-0.5.2.apk`.
 Checksum: `deliverables/a02/SHA256SUMS`.
 
 ### After editing source: build, package and install
@@ -745,4 +745,12 @@ A second regression protects the first online guest’s visible Level Clear resu
 when anonymous ownership adopts the device-only save. Both were reproduced by
 focused tests before correction. **140 Flutter tests pass**, analysis is clean,
 and [CI on the fixed source](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48324168744)
-passed. [Physical acceptance report](s21-051-acceptance.md).
+passed. [Physical acceptance report](s21-052-acceptance.md).
+
+
+Final delivery is **0.5.2+20**. It also corrects the unlocked ending button’s
+accessibility label. The 0.5.1 physical campaign results above remain applicable
+to the unchanged game rules; final-APK smoke checks cover preserved saves,
+independent/persisted audio settings, native foreground/background music behavior,
+ending label, guide, populated rankings and the picker Menu exit. See the versioned
+[physical acceptance report](s21-052-acceptance.md) for exact test scope and limits.

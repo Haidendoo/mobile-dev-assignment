@@ -1,5 +1,25 @@
 # A02 verification report — final demo candidate
 
+## Final physical candidate — 0.5.2+20, 9 December 2026
+
+[Final source CI](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48328730483)
+passed analysis, formatting,140 Flutter tests, Deno checks and an Android build.
+The signed release installed as an update on the S21+; source and checksum are
+in the [build manifest](s21-052-build.json).
+
+[Versioned physical report](s21-052-acceptance.md) records all 12 boards and 264
+reference actions on 0.5.1, twelve stars/chapter unlocks, ending/recovery, actual
+email linking and original-account restoration, Daily offline/retry with exact
+85949ms, and the real phone/API-opponent Challenge draw. Final 0.5.2 smoke checks
+cover its ending label, data preservation, independent/persisted audio, native
+background audio, populated rankings, guide and picker Menu exit. The user
+confirmed audible music/SFX. Phone is restored to the original account and save.
+
+Three defects were found and corrected; the report distinguishes versions and
+remaining actual-midnight/OTP-expiry, accessibility, performance and second-phone
+limits. The following sections preserve earlier version-specific evidence.
+
+
 ## 9 December extension — 0.5.0+18
 
 138 host tests passed with one worker, including account snapshot isolation,

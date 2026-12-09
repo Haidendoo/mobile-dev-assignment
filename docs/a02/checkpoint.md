@@ -1,5 +1,37 @@
 # Current checkpoint — 9 December 2026
 
+Delivered **0.5.2+20**, source `b39db58`, branch `feat/campaign-score-backend`.
+Signed APK: `deliverables/a02/Forest-Sokoban-0.5.2.apk` (60,486,913 bytes).
+SHA-256: `d1357e8eb4bb9955b9b448dbdd08fa72022e48ea55f4fc45b327c069cd4b6d7c`.
+[Build manifest](s21-052-build.json) · [Physical report](s21-052-acceptance.md).
+
+Final source CI passed **140 Flutter tests**, analysis, formatting, Deno checks
+and an Android build. Signed release built in 89.8 seconds and installed on S21+.
+Physical all 12 boards,5/4/3 stars, chapter unlocks, ending replay/recovery, real
+email link/sign-in, account isolation, Daily offline/reconnect/exact-time retry,
+verified phone/API Challenge draw and final-APK audio/navigation checks passed.
+
+Testing fixed restored Daily zero time, first-guest win reset and stale ending
+accessibility label. Original account and exact 3-step L01/00:04 save are restored.
+Phone is on original-account Home with Continue; network and audio settings restored.
+Second verified account retains its own 12 stars and unfinished 1-step L02.
+Actual midnight/OTP-expiry waits, full accessibility/performance sampling and
+optional Archive refinements remain outside this completed functional walkthrough.
+
+```sh
+bash tools/s21-demo.sh open
+bash tools/s21-demo.sh install
+```
+
+APK runs independently of the laptop. Campaign is offline; online services use
+hosted Supabase and require Internet. Campaign progress is isolated locally by
+account; cross-device campaign synchronization is excluded.
+Use only the [single demo guide](demo-runbook.md) for the walkthrough and commands.
+
+---
+
+# Previous checkpoint — 9 December 2026 (initial account/Daily candidate)
+
 Candidate **0.5.0+18** adds confirmed Logout, per-account local campaign snapshots
 and hosted Daily Challenge with server-verified date-specific scores.
 **138 Flutter tests passed**, analysis clean; Deno 120-date generation test and
