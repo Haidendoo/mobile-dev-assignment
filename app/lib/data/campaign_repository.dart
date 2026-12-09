@@ -131,12 +131,24 @@ class SqliteCampaignRepository implements CampaignRepository {
       await tx.insert('score_outbox', {
         'submission_id': submissionId,
         'attempt_id': attempt.id,
+        'owner_id': await _activeOwner(tx),
         'level_key': attempt.levelKey,
         'steps': attempt.steps,
         'elapsed_ms': attempt.elapsedMs,
       }, conflictAlgorithm: ConflictAlgorithm.ignore);
       await tx.delete('campaign_save');
     });
+  }
+
+  Future<String?> _activeOwner(DatabaseExecutor tx) async {
+    final rows = await tx.query(
+      'metadata',
+      where: 'key = ?',
+      whereArgs: ['campaign.active-profile.v1'],
+    );
+    if (rows.isEmpty) return null;
+    final value = rows.single['value'] as String;
+    return value.startsWith('user:') ? value.substring(5) : 'device-guest';
   }
 
   @override

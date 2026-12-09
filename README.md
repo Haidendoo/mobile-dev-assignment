@@ -1,11 +1,14 @@
 # Forest Sokoban: The Lost Seeds
 
-**Current A02 release candidate: Android 0.4.13+17.**
+**Current A02 release candidate: Android 0.5.0+18.**
 
-Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.4.13.apk),
+Demo files: [signed Android APK](deliverables/a02/Forest-Sokoban-0.5.0.apk),
 [checksum](deliverables/a02/SHA256SUMS) and [complete demo guide](docs/a02/demo-runbook.md).
 The APK is a local delivery artifact excluded from Git; build instructions remain
 in [the Android release guide](docs/a02/android-release.md).
+
+Version 0.5.0 adds Profile logout, per-account local campaign saves and a server-verified
+Daily Challenge with date-specific rankings. [Contract and evidence](docs/a02/account-daily.md).
 
 Quick start on the connected USB S21+ from the WSL repository root:
 

@@ -161,3 +161,10 @@ A device smoke test is supplied but has not been executed here. On a clean test
 installation, run `flutter test integration_test -d <android-device-id>` (optionally
 in airplane mode). Clear test application data first if an existing save would
 trigger a replacement confirmation. Never clear an actual player's data for a test.
+
+
+Version 0.5.0 adds **Profile → Log out** and campaign isolation by Auth identity
+within this installation. It also adds **More → Daily Challenge**, with generated
+original boards, local attempts and hosted date-specific verified rankings.
+See [account and Daily contract](../docs/a02/account-daily.md) and the
+[single demo guide](../docs/a02/demo-runbook.md#10-account-switching-and-daily-challenge--050).

@@ -1,4 +1,26 @@
-# Current checkpoint — 3 December 2026
+# Current checkpoint — 9 December 2026
+
+Candidate **0.5.0+18** adds confirmed Logout, per-account local campaign snapshots
+and hosted Daily Challenge with server-verified date-specific scores.
+**138 Flutter tests passed**, analysis clean; Deno 120-date generation test and
+Edge type-check passed. Migration and daily Edge function deployed.
+
+See [feature contract](account-daily.md), [hosted verification](daily-hosted-verification.json)
+and the [single demo guide](demo-runbook.md#10-account-switching-and-daily-challenge--050).
+Campaign cloud synchronization is still excluded. New S21+ testing is pending;
+the phone was not detected over USB during preparation. Preserve existing saves.
+
+```sh
+bash tools/s21-demo.sh install
+bash tools/s21-demo.sh open
+```
+
+The release manifest and SHA256SUMS identify the latest packaged APK. Build with
+`bash tools/s21-demo.sh build` after edits; do not run tests and builds concurrently.
+
+---
+
+# Previous checkpoint — 3 December 2026
 
 Candidate: **0.4.13+17**. Source fix: `7e43efa`, branch
 `feat/campaign-score-backend`. **130 host tests passed**, analysis clean.

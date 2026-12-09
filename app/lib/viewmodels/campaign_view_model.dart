@@ -6,6 +6,8 @@ import 'package:uuid/uuid.dart';
 import '../data/campaign_repository.dart';
 import '../domain/puzzle.dart';
 import '../data/score_publisher.dart';
+import '../data/campaign_profile_store.dart';
+import '../data/daily_repository.dart';
 import 'leaderboard_view_model.dart';
 import 'account_view_model.dart';
 import 'audio_view_model.dart';
@@ -16,6 +18,7 @@ class CampaignViewModel extends ChangeNotifier {
   CampaignViewModel(
     this.repository, {
     this.scores,
+    this.daily,
     this.rankings,
     this.accounts,
     this.audio,
@@ -31,6 +34,7 @@ class CampaignViewModel extends ChangeNotifier {
 
   final CampaignRepository repository;
   final ScorePublisher? scores;
+  final DailyRepository? daily;
   final LeaderboardViewModel? rankings;
   final AccountViewModel? accounts;
   final AudioViewModel? audio;
@@ -73,6 +77,7 @@ class CampaignViewModel extends ChangeNotifier {
   bool busy = false;
   bool paused = true;
   bool hasSave = false;
+  bool profileReady = true;
   bool corruptSave = false;
   String? error;
   String feedback = 'Push the Light Seeds onto the restoration altars.';
@@ -95,6 +100,37 @@ class CampaignViewModel extends ChangeNotifier {
 
   void _notify() {
     if (!_disposed) notifyListeners();
+  }
+
+  Future<void> switchProfile(String? owner, {bool adoptGuest = false}) async {
+    if (repository case final SqliteCampaignRepository local) {
+      await pause();
+      profileReady = false;
+      try {
+        final changed = await CampaignProfileStore(local.database)
+            .activate(owner, adoptGuest: adoptGuest);
+        profileReady = true;
+        if (!changed) return;
+      } catch (_) {
+        attempt = null;
+        level = null;
+        hasSave = false;
+        progress = {};
+        error = 'Could not switch account progress. Retry from Profile.';
+        _notify();
+        rethrow;
+      }
+      attempt = null;
+      level = null;
+      hasSave = false;
+      corruptSave = false;
+      _baseMs = 0;
+      _clock.stop();
+      _clock.reset();
+      rankings?.cancelLoad();
+      challenges?.accountChanged();
+      await initialize();
+    }
   }
 
   Future<void> initialize() async {
@@ -149,7 +185,7 @@ class CampaignViewModel extends ChangeNotifier {
   }
 
   Future<void> start(Level selected) => _exclusive(() async {
-    if (!unlocked(selected.chapter)) return;
+    if (!profileReady || !unlocked(selected.chapter)) return;
     final fresh = Attempt.start(selected, _uuid.v4());
     await repository.save(fresh);
     level = selected;

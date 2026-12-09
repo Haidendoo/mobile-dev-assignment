@@ -28,13 +28,14 @@ class _SecureSessionStore extends LocalStorage {
       storage.write(key: key, value: value);
 }
 
-class SupabaseScores implements AccountRepository {
+class SupabaseScores implements AccountRepository, LogoutRepository {
   static const url = String.fromEnvironment('SUPABASE_URL');
   static const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
   static bool get configured => url.isNotEmpty && key.isNotEmpty;
   late final storage = _SecureSessionStore(
     'forest.session.${Uri.encodeComponent(url)}',
   );
+  Future<void> Function(String)? onGuestReady;
   final deadline = const Duration(seconds: 10);
 
   Future<Map<String, dynamic>> leaderboard(String id, int version) =>
@@ -237,6 +238,7 @@ class SupabaseScores implements AccountRepository {
         final session = response.session;
         if (session == null) throw const AccountFailure('session_changed');
         await storage.persistSession(jsonEncode(session.toJson()));
+        await onGuestReady?.call(session.user.id);
         return _onlineAccount(session.user);
       });
     }
@@ -333,6 +335,75 @@ class SupabaseScores implements AccountRepository {
     }
   }
 
+  Future<ChallengeSession?> dailySession() async {
+    final auth = await _auth();
+    if (auth.currentSession == null) await account(createGuest: true);
+    final owner = auth.currentUser!.id;
+    Future<Map<String, dynamic>> invoke(
+      String operation,
+      Map<String, dynamic> payload,
+    ) async {
+      await _checkSource(auth, owner, refresh: true);
+      Future<Map<String, dynamic>> send() async {
+        final client = FunctionsClient('$url/functions/v1', {
+          'apikey': key,
+          'Authorization': 'Bearer ${auth.currentSession!.accessToken}',
+        });
+        try {
+          final result = await client
+              .invoke(
+                'daily-challenge',
+                body: {...payload, 'operation': operation},
+              )
+              .timeout(deadline);
+          return Map<String, dynamic>.from(result.data as Map);
+        } finally {
+          await client.dispose();
+        }
+      }
+
+      try {
+        Map<String, dynamic> result;
+        try {
+          result = await send();
+        } on FunctionException catch (e) {
+          if (e.status != 401) rethrow;
+          await auth.refreshSession();
+          await _checkSource(auth, owner, refresh: false);
+          result = await send();
+        }
+        await _checkSource(auth, owner, refresh: false);
+        return result;
+      } on FunctionException catch (e) {
+        throw ChallengeFailure(
+          e.details is Map
+              ? '${(e.details as Map)['message']}'
+              : 'SERVER_ERROR',
+          permanent: e.status == 410,
+        );
+      }
+    }
+
+    return ChallengeSession(
+      owner,
+      (name, payload) => invoke(name, payload),
+      (payload) => invoke('submit', payload),
+      () => auth.currentUser?.id == owner,
+    );
+  }
+
+  @override
+  Future<void> logOut() async {
+    final auth = await _auth();
+    try {
+      await auth.signOut(scope: SignOutScope.local);
+    } on AuthRetryableFetchException {
+      // SDK has already removed its local session; remote revocation can fail offline.
+    } finally {
+      if (auth.currentSession == null) await storage.removePersistedSession();
+    }
+  }
+
   Future<ScoreSession?> openSession({required bool allowGuest}) async {
     final auth = await _auth();
     var session = auth.currentSession;
@@ -345,6 +416,7 @@ class SupabaseScores implements AccountRepository {
     if (session == null) return null;
     // Persist the returned identity before binding a durable outbox entry to it.
     await storage.persistSession(jsonEncode(session.toJson()));
+    if (session.user.isAnonymous) await onGuestReady?.call(session.user.id);
     final owner = session.user.id;
     var accessToken = session.accessToken;
     return ScoreSession(owner, (payload) async {

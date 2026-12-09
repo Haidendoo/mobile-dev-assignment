@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'data/campaign_repository.dart';
+import 'data/campaign_profile_store.dart';
+import 'data/daily_repository.dart';
 import 'data/audio_settings.dart';
 import 'data/story_repository.dart';
 import 'data/challenge_repository.dart';
@@ -58,11 +60,23 @@ class _BootstrapState extends State<_Bootstrap> {
         return;
       }
       final gateway = SupabaseScores();
+      if (SupabaseScores.configured) {
+        final account = await gateway.account();
+        await CampaignProfileStore(repository.database)
+            .activate(account?.id, adoptGuest: account?.guest == true);
+      }
       final scores = SupabaseScores.configured
           ? ScorePublisher(repository.database, gateway.openSession)
           : null;
-      final model = CampaignViewModel(
+      late final CampaignViewModel model;
+      model = CampaignViewModel(
         repository,
+        daily: SupabaseScores.configured
+            ? DailyRepository(
+                ChallengeRepository(repository.database),
+                gateway.dailySession,
+              )
+            : null,
         challenges: SupabaseScores.configured
             ? ChallengeViewModel(
                 ChallengeRepository(repository.database),
@@ -90,9 +104,23 @@ class _BootstrapState extends State<_Bootstrap> {
             : AccountViewModel(
                 gateway,
                 operations: AccountOperationStore(repository.database),
-                beforeAuth: scores.waitForUpload,
+                beforeAuth: () async {
+                  await model.pause();
+                  await scores.waitForUpload();
+                  final account = await gateway.account();
+                  await model.switchProfile(
+                    account?.id,
+                    adoptGuest: account?.guest == true,
+                  );
+                },
+                afterAuth: (account) => model.switchProfile(
+                  account?.id,
+                  adoptGuest: account?.guest == true,
+                ),
               ),
       );
+      gateway.onGuestReady = (owner) =>
+          model.switchProfile(owner, adoptGuest: true);
       setState(() => _model = model);
       await model.initialize();
     } catch (_) {

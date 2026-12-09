@@ -7,9 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
-class TestAccounts implements AccountRepository {
+class TestAccounts implements AccountRepository, LogoutRepository {
   OnlineAccount? current = const OnlineAccount('guest-a', guest: true);
   final calls = <String>[];
+
+  @override
+  Future<void> logOut() async {
+    current = null;
+    calls.add('logout');
+  }
 
   @override
   Future<OnlineAccount?> account({bool createGuest = false}) async => current;
@@ -37,6 +43,49 @@ class TestAccounts implements AccountRepository {
 }
 
 void main() {
+  testWidgets(
+    'Profile Logout cancel preserves user; confirm clears session and reaches Home',
+    (tester) async {
+      final repo = TestAccounts()
+        ..current = const OnlineAccount(
+          'linked-A',
+          guest: false,
+          email: 'a@example.test',
+        );
+      final changed = <String?>[];
+      final vm = CampaignViewModel(
+        MemoryRepository(),
+        accounts: AccountViewModel(
+          repo,
+          afterAuth: (user) async {
+            changed.add(user?.id);
+          },
+        ),
+        automaticTimer: false,
+      );
+      addTearDown(vm.dispose);
+      await vm.initialize();
+      await tester.pumpWidget(CampaignApp(model: vm));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(repo.current!.id, 'linked-A');
+      await tester.tap(find.text('Log out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log out').last);
+      await tester.pumpAndSettle();
+      expect(repo.current, isNull);
+      expect(changed.last, isNull);
+      expect(find.bySemanticsLabel('Play'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'Profile links the guest by email and allows correcting an invalid code',
     (tester) async {

@@ -1,0 +1,1 @@
+Check file:///home/haiden/bku/mobile/supabase/functions/daily-challenge/index.ts

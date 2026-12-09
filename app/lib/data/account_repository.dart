@@ -27,3 +27,7 @@ abstract interface class AccountRepository {
     String? sourceId,
   });
 }
+
+abstract interface class LogoutRepository {
+  Future<void> logOut();
+}

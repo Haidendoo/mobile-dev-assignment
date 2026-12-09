@@ -1,6 +1,6 @@
 # Forest Sokoban — Complete Demo Guide
 
-**Demo:** 4 December 2026 · **App:** 0.4.13+17 · **Device:** Samsung Galaxy S21+
+**Updated:** 9 December 2026 · **App:** 0.5.0+18 · **Device:** Samsung Galaxy S21+
 
 **Team:** Trần Hải Đăng — 2352254; Võ Hoàng Sơn — 2353057.
 
@@ -54,7 +54,7 @@ bash tools/s21-demo.sh install
 The helper reads `deliverables/a02/release.json`, installs with `adb install -r`
 and opens the app. It does not uninstall or clear storage.
 
-APK: `deliverables/a02/Forest-Sokoban-0.4.13.apk`.
+APK: `deliverables/a02/Forest-Sokoban-0.5.0.apk`.
 Checksum: `deliverables/a02/SHA256SUMS`.
 
 ### After editing source: build, package and install
@@ -260,9 +260,9 @@ historical, so they are not our current implementation baseline.”
 
 “Campaign, story, audio, settings and save/Continue work locally. Creating or
 joining rooms, verifying Challenge results, sending scores, refreshing rankings
-and email OTP need Internet. Email restores online identity and ownership;
+and email OTP need Internet. Daily needs Internet to download a new date and publish results; a downloaded daily puzzle can be played offline before the submission deadline. Email restores online identity and ownership;
 campaign cloud synchronization is excluded, so it does not restore local progress
-on another phone. A previously downloaded Challenge can be played offline, but
+on another phone. On the same installation, campaign progress, chapter unlocks, story and Continue are now isolated by Auth identity and restored when signing back in. A previously downloaded Challenge can be played offline, but
 its new result still needs timely server acceptance.”
 
 **Q4. What is the technology stack?**
@@ -663,3 +663,73 @@ this demo: `acceptance-matrix.csv`, `test-report.md`, `submission-build.json`,
 
 Keep the APK and checksum locally. Before presenting, rehearse this route once,
 confirm speaking roles and leave the phone on Home with the saved campaign intact.
+
+
+## 10. Account switching and Daily Challenge — 0.5.0
+
+These additions supersede older statements above about shared local campaign progress.
+Earlier physical-device observations remain evidence for the versions explicitly named.
+
+### Account demonstration
+
+1. Open **More → Profile**. For a linked email, note the existing campaign chapter and Continue state.
+2. Tap **Log out**, then **Cancel** to demonstrate the safe confirmation.
+3. Tap **Log out** and confirm. The menu now uses a separate device-guest save.
+4. Sign in with another email using its six-digit OTP. It gets its own local campaign save, completed stars, chapter unlocks and story state.
+5. Sign back into the original email on this installation. Its previous save and progress return.
+
+Do not perform this live unless you can receive the original account’s OTP. Anonymous
+players should link email first: logging out loses the anonymous authentication
+credential, so that identity cannot later be recovered by email. Settings remain
+shared on the device. This feature does **not** synchronize campaign progress to
+another phone or restore saves after uninstalling/clearing application data.
+
+### Daily demonstration with one phone
+
+1. Open **More → Daily Challenge** with Internet enabled. Show the server date.
+2. Tap **Resume**. Move, Undo and Pause; show the same square map and outside-map swipes as campaign.
+3. Return to Menu and reopen Daily: the attempt resumes independently of campaign.
+4. Open **Daily leaderboard**. It shows only that date’s best result per player.
+   Empty rankings on a fresh day are expected; no fictional daily scores are seeded.
+5. Finish the puzzle and tap **Submit / Retry**. Show **Verified · Published** and
+   reopen the daily leaderboard. Steps come from server replay of the move/undo trace.
+6. **Choose day** opens historical rankings for dates that were published. Use
+   **Load today / Retry** in the puzzle overlay to return to today.
+
+A new, original 9×8, three-crate board is deterministically generated on the first
+request each day. Everyone receives the same immutable board for that date.
+Reset is **00:00 Vietnam time (Asia/Ho_Chi_Minh)**, based on server time, not the
+phone clock. Ranking is fewest verified steps, then shortest active time, then
+first receipt. Published daily bests remain after Restart. Daily is separate from
+the existing room-code Challenge.
+
+Download requires a network connection at least once. A cached daily puzzle and
+attempt can be played offline; submit before that date closes. Retry uses the
+same submission UUID. New late submissions are rejected; an already accepted
+identical retry remains idempotent. Historical leaderboard dates do not accept
+new results. Active time is client measured; this is not competition-grade anti-cheat.
+
+### Questions about these additions
+
+- **Why are unlocks different after login?** SQLite now switches an atomic campaign
+  snapshot keyed by Supabase Auth ID. Linking an email keeps the same ID; signing
+  into another account selects a different snapshot.
+- **Does logout delete scores?** No. Online results retain their owner. The pending
+  campaign outbox is owner bound and cannot be sent as the next signed-in player.
+- **Where do daily maps come from?** Original reverse-pull generation from solved
+  boards. A forward replay proves solvability before publication. No maps or
+  assets are copied from online games.
+- **How does midnight work without cron?** The server computes the Vietnam date;
+  the first read publishes that date once. Concurrent publication is protected by
+  a date primary key and unique board fingerprint. The client refreshes on resume
+  and uses a one-shot server-time deadline while foregrounded.
+- **How is Daily different from Challenge?** Daily is one shared board and ranking
+  per date. Challenge is an asynchronous room between two identities.
+
+Verification: **138 Flutter tests passed**, including account isolation/rollback,
+logout confirmation, daily save/restore/retry and two landscape sizes at 1.3× text.
+Deno tested **120 deterministic, distinct, solvable dates**. Real hosted verification
+covered authorized submit, invalid replay, duplicate/conflict and daily ranking;
+temporary test-user data was removed. See [feature contract](account-daily.md) and
+[hosted evidence](daily-hosted-verification.json). New physical S21+ acceptance and
+an actual midnight crossing remain pending; earlier physical tests do not cover 0.5.0.

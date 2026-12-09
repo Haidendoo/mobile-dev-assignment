@@ -7,6 +7,8 @@ import '../domain/puzzle.dart';
 import '../data/account_repository.dart';
 import '../viewmodels/campaign_view_model.dart';
 import 'campaign_stage.dart';
+import 'daily_challenge_screen.dart';
+import '../viewmodels/daily_view_model.dart';
 import 'campaign_result.dart';
 import 'ui_feedback.dart';
 import 'game_swipe_surface.dart';
@@ -33,6 +35,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   final _navigator = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   String _page = 'home';
+  Widget? _dailyView;
   String _leaderboardLevel = 'L01';
   bool _confirmingRestart = false;
   ChallengePlayViewModel? _challengePlay;
@@ -74,6 +77,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
         !_foreground ||
         stories == null ||
         _page == 'story' ||
+        _page == 'daily' ||
         _playing ||
         _offeringStory) {
       return;
@@ -266,7 +270,16 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   void _back() {
-    if (_page == 'challenge-play') {
+    if (_page == 'daily') {
+      final screen = _dailyView;
+      if (screen is DailyChallengeScreen) {
+        unawaited(
+          screen.model.pause().then((_) {
+            if (mounted && _page == 'daily') _go('7-12213');
+          }),
+        );
+      }
+    } else if (_page == 'challenge-play') {
       unawaited(_leaveChallenge());
     } else if (_page == 'story') {
       unawaited(_advanceStory(skip: true));
@@ -277,6 +290,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
     } else {
       _go(switch (_page) {
         'home' || '7-12213' || 'game' || '13-103' => 'home',
+        'daily' => '7-12213',
         '24-14302' => '24-14544',
         'challenge-room' => '24-14562',
         '24-14890' => '7-14068',
@@ -294,6 +308,7 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
 
   void _go(String page) {
     if (_page == '24-14544' && page != _page) vm.rankings?.cancelLoad();
+    if (_page == 'daily' && page != 'daily') _dailyView = null;
     if (_playing) unawaited(vm.pause());
     if (_page == 'challenge-play') unawaited(_challengePlay?.pause());
     final leavingEmail = _emailForm;
@@ -621,6 +636,28 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
 
   Widget _withMenuExit(BuildContext context, Widget child) {
     if (_page == '24-14544' && vm.rankings != null) return child;
+    if (_page == '7-12213' && vm.daily != null) {
+      return Stack(
+        children: [
+          Positioned.fill(child: child),
+          Positioned(
+            top: 12,
+            right: 20,
+            child: SafeArea(
+              child: TextButton.icon(
+                onPressed: UiFeedback.wrap(context, () => _go('daily')),
+                icon: const Icon(Icons.today),
+                label: const Text('Daily Challenge'),
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(155, 48),
+                  backgroundColor: const Color(0xff172c23),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     if (!const {'24-14544', '24-14302', '16-89'}.contains(_page)) return child;
     return Center(
       child: AspectRatio(
@@ -649,6 +686,25 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
   }
 
   Widget _view() {
+    if (!vm.profileReady && _page != '13-1305' && !_emailForm) {
+      return FigmaDialog(
+        title: 'Account progress unavailable',
+        body: vm.error ?? 'Retry from Profile to restore this account safely.',
+        action: 'Profile',
+        onConfirm: () => _go('13-1305'),
+        onCancel: () => _go('13-1305'),
+      );
+    }
+    if (_page == 'daily' && vm.daily != null) {
+      return _dailyView ??= DailyChallengeScreen(
+        model: DailyViewModel(vm.daily!, onEffect: vm.audio?.effect),
+        onBack: () {
+          _dailyView = null;
+          _go('7-12213');
+        },
+        onMusic: (active) => vm.audio?.scene(active ? 1 : 0),
+      );
+    }
     if (_page == 'challenge-play' && _challengePlay != null) {
       return ChallengePlay(
         model: _challengePlay!,
@@ -721,32 +777,79 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
           listenable: accounts,
           builder: (context, _) {
             final user = accounts.current;
-            return FigmaScene(
-              scene: _page,
-              onAction: _action,
-              enabled: {
-                'Link email': !accounts.loading && accounts.canLink,
-                'Sign in': !accounts.loading,
-              },
-              hidden: accounts.canLink ? const {} : const {'13:1317'},
-              text: {
-                '13:1310': accounts.loading
-                    ? 'Loading account…'
-                    : accounts.error ??
-                          (user == null
-                              ? 'No online session'
-                              : user.guest
-                              ? 'Playing as a guest'
-                              : 'Email verified'),
-                '38:90210': user == null
-                    ? 'Offline profile'
-                    : user.guest
-                    ? 'Guest'
-                    : 'Linked account',
-                '38:90211':
-                    user?.email ??
-                    'Link an email to recover your online account.',
-              },
+            return Stack(
+              children: [
+                FigmaScene(
+                  scene: _page,
+                  onAction: _action,
+                  enabled: {
+                    'Link email':
+                        !accounts.loading && !accounts.busy && accounts.canLink,
+                    'Sign in': !accounts.loading && !accounts.busy,
+                  },
+                  hidden: accounts.canLink ? const {} : const {'13:1317'},
+                  text: {
+                    '13:1310': accounts.loading
+                        ? 'Loading account…'
+                        : accounts.error ??
+                              (user == null
+                                  ? 'No online session'
+                                  : user.guest
+                                  ? 'Playing as a guest'
+                                  : 'Email verified'),
+                    '38:90210': user == null
+                        ? 'Offline profile'
+                        : user.guest
+                        ? 'Guest'
+                        : 'Linked account',
+                    '38:90211':
+                        user?.email ??
+                        'Link an email to recover your online account.',
+                  },
+                ),
+                if (user != null)
+                  Positioned(
+                    top: 12,
+                    right: 20,
+                    child: SafeArea(
+                      child: TextButton.icon(
+                        onPressed: UiFeedback.wrap(
+                          context,
+                          accounts.busy
+                              ? null
+                              : () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => FigmaDialog(
+                                      title: 'Log out?',
+                                      body: user.guest
+                                          ? 'This guest has no recovery email. Link an email first if you want to return to this identity. Logging out starts a separate guest save; this guest’s online identity cannot be recovered by signing in.'
+                                          : 'Your account progress and unfinished game stay saved on this device. Sign in with the same email to restore them here. Guest play uses a separate save.',
+                                      action: 'Log out',
+                                      onConfirm: () => Navigator.pop(ctx, true),
+                                      onCancel: () => Navigator.pop(ctx, false),
+                                    ),
+                                  );
+                                  if (confirmed == true &&
+                                      await accounts.logOut() &&
+                                      mounted) {
+                                    _challengePlay?.dispose();
+                                    _challengePlay = null;
+                                    vm.challenges?.accountChanged();
+                                    _go('home');
+                                  }
+                                },
+                        ),
+                        icon: const Icon(Icons.logout),
+                        label: const Text('Log out'),
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(110, 48),
+                          backgroundColor: const Color(0xff172c23),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             );
           },
         );

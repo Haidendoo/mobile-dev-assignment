@@ -7,11 +7,17 @@ import '../data/account_operation_store.dart';
 import '../data/account_repository.dart';
 
 class AccountViewModel extends ChangeNotifier {
-  AccountViewModel(this.repository, {this.operations, this.beforeAuth});
+  AccountViewModel(
+    this.repository, {
+    this.operations,
+    this.beforeAuth,
+    this.afterAuth,
+  });
 
   final AccountRepository repository;
   final AccountOperationStore? operations;
   final Future<void> Function()? beforeAuth;
+  final Future<void> Function(OnlineAccount?)? afterAuth;
   OnlineAccount? current;
   EmailOperation? operation;
   bool loading = true;
@@ -28,6 +34,7 @@ class AccountViewModel extends ChangeNotifier {
     try {
       await beforeAuth?.call();
       current = await repository.account();
+      await afterAuth?.call(current);
     } catch (_) {
       error = 'Could not load the online account. Try again when connected.';
     } finally {
@@ -102,10 +109,23 @@ class AccountViewModel extends ChangeNotifier {
         code,
         sourceId: pending.sourceId,
       );
+      await afterAuth?.call(current);
       operation = null;
       await _saveOperation();
     });
   }
+
+  Future<bool> logOut() => _run(() async {
+    final target = repository;
+    if (target is! LogoutRepository) {
+      throw const AccountFailure('logout_unavailable');
+    }
+    await (target as LogoutRepository).logOut();
+    current = null;
+    operation = null;
+    await _saveOperation();
+    await afterAuth?.call(null);
+  });
 
   Future<void> _saveOperation() async {
     try {

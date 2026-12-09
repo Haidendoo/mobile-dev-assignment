@@ -1,5 +1,18 @@
 # A02 verification report — final demo candidate
 
+## 9 December extension — 0.5.0+18
+
+138 host tests passed with one worker, including account snapshot isolation,
+legacy migration/rollback, Logout confirmation, daily persistence/retry and two
+landscape sizes at enlarged text. Analysis clean. Deno verified 120 deterministic,
+distinct solvable dates and type-checked the daily Edge function. Hosted daily
+submit/replay/idempotency/ownership checks passed; fixture removed.
+[Contract and mapping](account-daily.md) · [Hosted evidence](daily-hosted-verification.json)
+
+New physical account switching/Daily and actual midnight acceptance remain pending.
+The following older candidate report retains its version-specific evidence.
+
+
 Candidate source: 0.4.13+17, commit 7e43efa. The updated A01 v1.1-r1 report is the
 baseline: 27 Must, four Should refinements, two excluded Could and 21 NFRs.
 

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-09",
+  "server_day": "2026-12-09",
+  "generated_map_size": [
+    9,
+    8
+  ],
+  "canonical_actions": 172,
+  "checks": [
+    "unauthenticated submit rejected",
+    "canonical trace accepted with server-derived steps",
+    "same UUID payload returns duplicate",
+    "changed payload under UUID conflicts",
+    "invalid trace rejected",
+    "day-specific ranking reads accepted best",
+    "ordinary user cannot call privileged finalizer"
+  ],
+  "temporary_fixture_removed": true,
+  "daily_rollover": "00:00 Asia/Ho_Chi_Minh; lazy deterministic publication on first read",
+  "generator_test": "120 dates deterministic distinct solvable boards passed"
+}

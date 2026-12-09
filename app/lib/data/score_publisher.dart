@@ -59,7 +59,7 @@ class ScorePublisher {
 
   Future<void> _publishOnce() async {
     final pending = await database.rawQuery(
-      "SELECT count(*) AS total, count(owner_id) AS bound FROM score_outbox WHERE state = 'pending'",
+      "SELECT count(*) AS total, count(nullif(owner_id, 'device-guest')) AS bound FROM score_outbox WHERE state = 'pending'",
     );
     final total = pending.single['total'] as int;
     if (!_canPublish || total == 0) return;

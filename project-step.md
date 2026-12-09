@@ -1,5 +1,12 @@
 # Forest Sokoban — A02 Project Progress
 
+**9 December 2026 update — 0.5.0:** implemented Logout and per-account local campaign
+snapshots (save, stars, chapter unlocks and story), plus original daily puzzles and
+server-verified date-specific rankings. 138 host tests passed; daily backend is
+hosted. Campaign cloud sync remains excluded. New S21+ acceptance is pending.
+[Current feature contract](docs/a02/account-daily.md) · [Demo guide](docs/a02/demo-runbook.md#10-account-switching-and-daily-challenge--050)
+
+
 **Baseline:** updated A01 report in `rp/A1_Mobile_dev.zip`, v1.1-r1.
 **Platform:** Android 10+, landscape, Flutter/Dart.
 **Language:** English. **Team:** two members; Trần Hải Đăng (2352254), Võ Hoàng Sơn (2353057).

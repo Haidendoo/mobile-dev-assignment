@@ -1,0 +1,6 @@
+Check file:///home/haiden/bku/mobile/supabase/functions/_shared/daily_generator_test.ts
+running 1 test from ./supabase/functions/_shared/daily_generator_test.ts
+120 daily dates produce deterministic solvable bounded original boards ... ok (64ms)
+
+ok | 1 passed | 0 failed (68ms)
+

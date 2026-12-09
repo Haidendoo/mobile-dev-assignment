@@ -129,12 +129,18 @@ class CampaignStage extends StatelessWidget {
                               ),
                               Row(
                                 children: [
-                                  Text(
-                                    '$modeLabel ${level.id.substring(1)}',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      height: 1.1,
-                                      color: Color(0xffe8c982),
+                                  Flexible(
+                                    child: Text(
+                                      modeLabel.startsWith('DAILY')
+                                          ? modeLabel
+                                          : '$modeLabel ${level.id.substring(1)}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        height: 1.1,
+                                        color: Color(0xffe8c982),
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 8),

@@ -1,9 +1,9 @@
 name: Android foundation
 on:
   push:
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'supabase/**', '.github/workflows/android.yml']
   pull_request:
-    paths: ['app/**', '.github/workflows/android.yml']
+    paths: ['app/**', 'supabase/**', '.github/workflows/android.yml']
 permissions:
   contents: read
 jobs:
@@ -27,6 +27,11 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358'
           log-accepted-android-sdk-licenses: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.5.6
+      - run: deno test ../supabase/functions/_shared/daily_generator_test.ts
+      - run: deno check ../supabase/functions/daily-challenge/index.ts
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
       - run: flutter analyze --no-pub
