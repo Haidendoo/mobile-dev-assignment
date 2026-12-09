@@ -1,6 +1,6 @@
 # Forest Sokoban — Complete Demo Guide
 
-**Updated:** 9 December 2026 · **App:** 0.5.0+18 · **Device:** Samsung Galaxy S21+
+**Updated:** 9 December 2026 · **App:** 0.5.1+19 · **Device:** Samsung Galaxy S21+
 
 **Team:** Trần Hải Đăng — 2352254; Võ Hoàng Sơn — 2353057.
 
@@ -54,7 +54,7 @@ bash tools/s21-demo.sh install
 The helper reads `deliverables/a02/release.json`, installs with `adb install -r`
 and opens the app. It does not uninstall or clear storage.
 
-APK: `deliverables/a02/Forest-Sokoban-0.5.0.apk`.
+APK: `deliverables/a02/Forest-Sokoban-0.5.1.apk`.
 Checksum: `deliverables/a02/SHA256SUMS`.
 
 ### After editing source: build, package and install
@@ -733,3 +733,16 @@ covered authorized submit, invalid replay, duplicate/conflict and daily ranking;
 temporary test-user data was removed. See [feature contract](account-daily.md) and
 [hosted evidence](daily-hosted-verification.json). New physical S21+ acceptance and
 an actual midnight crossing remain pending; earlier physical tests do not cover 0.5.0.
+
+
+### 0.5.1 physical-test fixes
+
+Use the latest 0.5.1 APK, not 0.5.0. Physical testing found that restoring a solved
+Daily attempt displayed its active time but submitted zero; 0.5.1 restores the
+immutable Attempt time as well as the timer base. The same S21+ solution now
+publishes exactly **172 steps / 85.949 seconds**, with one receipt after Retry.
+A second regression protects the first online guest’s visible Level Clear result
+when anonymous ownership adopts the device-only save. Both were reproduced by
+focused tests before correction. **140 Flutter tests pass**, analysis is clean,
+and [CI on the fixed source](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48324168744)
+passed. [Physical acceptance report](s21-051-acceptance.md).

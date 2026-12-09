@@ -1,0 +1,24 @@
+{
+  "project_ref": "wziodugphdkdqphedwfa",
+  "url": "https://wziodugphdkdqphedwfa.supabase.co",
+  "checks": [
+    "all repository migrations applied and RLS enabled on private tables",
+    "hosted anonymous Auth through the public key",
+    "score write, duplicate retry, rankings, activity and personal-best isolation",
+    "Challenge create, duplicate create, join and list",
+    "Edge user auth, two verified solutions, draw and duplicate receipt",
+    "concurrent identical create and submission keep one immutable receipt",
+    "simultaneous player finalization produces a consistent draw",
+    "three concurrent join-versus-cancel rounds preserve exactly one outcome",
+    "expired new submission rejected while an accepted receipt still recovers",
+    "removed only the new verification guests and their fixtures",
+    "fixture cleanup completed without resetting real player activity"
+  ],
+  "migration_versions": [
+    "20261118000100",
+    "20261129000100",
+    "20261129000200",
+    "20261209000100"
+  ],
+  "verified_at": "2026-12-09T14:12:44.723148+00:00"
+}

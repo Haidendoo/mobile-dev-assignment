@@ -1,7 +1,7 @@
 name: forest_sokoban
 description: An offline forest puzzle campaign for Android.
 publish_to: none
-version: 0.5.1+19
+version: 0.5.2+20
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.0'

@@ -94,6 +94,11 @@ class StoryArchive extends StatelessWidget {
             scene: '13-137',
             onAction: onAction,
             hidden: const {'23:318'},
+            labels: {
+              '13:237': model.available(ending)
+                  ? 'Evergreen Restored'
+                  : 'Ending · Locked',
+            },
             text: {
               '13:142': 'Replay scenes unlocked by your campaign progress.',
               '13:238': model.available(ending)

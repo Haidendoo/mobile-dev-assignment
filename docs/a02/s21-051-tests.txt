@@ -1,0 +1,372 @@
+00:00 +0: loading /home/haiden/bku/mobile/app/test/leaderboard_test.dart
+00:00 +0: /home/haiden/bku/mobile/app/test/leaderboard_test.dart: pending or failed upload never prevents public rankings from loading
+00:00 +1: /home/haiden/bku/mobile/app/test/leaderboard_test.dart: stalled ranking request returns to the version-specific cache
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +2: /home/haiden/bku/mobile/app/test/leaderboard_test.dart: refresh reads after queued writes and repairs a damaged cache
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +3: /home/haiden/bku/mobile/app/test/leaderboard_test.dart: a late result cannot replace the selected level and offline cache is version-specific
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +4: /home/haiden/bku/mobile/app/test/leaderboard_test.dart: optional API failure preserves public ranking and clears previous private best
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +5: loading /home/haiden/bku/mobile/app/test/challenge_test.dart
+00:00 +5: /home/haiden/bku/mobile/app/test/challenge_test.dart: Challenge checkpoint retains a move unless paused: false
+00:00 +6: /home/haiden/bku/mobile/app/test/challenge_test.dart: Challenge checkpoint retains a move unless paused: true
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +7: /home/haiden/bku/mobile/app/test/challenge_test.dart: an unfinished attempt becomes read-only when the room has expired
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +8: /home/haiden/bku/mobile/app/test/challenge_test.dart: room outcome refresh preserves the receipt and survives offline reopening
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +9: /home/haiden/bku/mobile/app/test/challenge_test.dart: outcome refresh ignores a response after the owner changes
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +10: /home/haiden/bku/mobile/app/test/challenge_test.dart: room list survives offline reopening with loaded pages and owner isolation
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +11: /home/haiden/bku/mobile/app/test/challenge_test.dart: late session initialization cannot repopulate a cleared account
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +12: /home/haiden/bku/mobile/app/test/challenge_test.dart: old create response cannot select a room or clear a newer busy operation
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +13: /home/haiden/bku/mobile/app/test/challenge_test.dart: known backend failures give actionable player messages
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +14: /home/haiden/bku/mobile/app/test/challenge_test.dart: opening a room updates its list summary without dropping other cached pages
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +15: /home/haiden/bku/mobile/app/test/challenge_test.dart: paused challenge checkpoints do not toggle controls or write storage
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +16: /home/haiden/bku/mobile/app/test/challenge_test.dart: create retry keeps the UUID after a lost server ACK and isolates account caches
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +17: /home/haiden/bku/mobile/app/test/challenge_test.dart: offline solved trace survives reopening and retries the identical submission
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +18: /home/haiden/bku/mobile/app/test/challenge_test.dart: failed disk write retains acknowledged board and forces pause
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:00 +19: /home/haiden/bku/mobile/app/test/challenge_test.dart: late result becomes rejected and account switch cannot publish old-owner trace
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:01 +20: loading /home/haiden/bku/mobile/app/test/auth_transport_test.dart
+00:02 +20: /home/haiden/bku/mobile/app/test/auth_transport_test.dart: Auth headers timeout closes the request; next call recovers
+00:02 +21: /home/haiden/bku/mobile/app/test/auth_transport_test.dart: Auth body timeout closes the request; next call recovers
+00:02 +22: /home/haiden/bku/mobile/app/test/auth_transport_test.dart: expired SDK refresh recovers in the same client after a hung offline request
+00:02 +23: loading /home/haiden/bku/mobile/app/test/daily_widget_test.dart
+00:07 +23: /home/haiden/bku/mobile/app/test/daily_widget_test.dart: Daily puzzle and rankings are usable at Size(640.0, 360.0) and large text
+00:08 +24: /home/haiden/bku/mobile/app/test/daily_widget_test.dart: Daily puzzle and rankings are usable at Size(853.0, 384.0) and large text
+00:08 +25: loading /home/haiden/bku/mobile/app/test/navigation_audit_test.dart
+00:09 +25: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking loading and picker always have a menu exit
+00:10 +26: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking empty and picker always have a menu exit
+00:10 +27: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking error and picker always have a menu exit
+00:10 +28: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking offline and picker always have a menu exit
+00:10 +29: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking cached and picker always have a menu exit
+00:11 +30: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: ranking populated and picker always have a menu exit
+00:11 +31: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: UI Back follows menu hierarchy
+00:11 +32: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: Android Back follows menu hierarchy
+00:11 +33: /home/haiden/bku/mobile/app/test/navigation_audit_test.dart: Android Back pauses gameplay then returns home without losing the save
+00:12 +34: loading /home/haiden/bku/mobile/app/test/widget_test.dart
+00:12 +34: /home/haiden/bku/mobile/app/test/widget_test.dart: Home artwork background also covers system insets
+00:13 +35: /home/haiden/bku/mobile/app/test/widget_test.dart: Figma fresh Home and More use the current navigation
+00:13 +36: /home/haiden/bku/mobile/app/test/widget_test.dart: Figma Continue names and restores the actual saved level
+00:13 +37: /home/haiden/bku/mobile/app/test/widget_test.dart: Home controls remain separate in a short landscape viewport
+00:13 +38: /home/haiden/bku/mobile/app/test/widget_test.dart: first launch uses Play and starts an offline campaign
+00:13 +39: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(640.0, 360.0) with 1.3x text
+00:14 +40: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(800.0, 360.0) with 1.3x text
+00:14 +41: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(800.0, 450.0) with 1.3x text
+00:14 +42: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(960.0, 432.0) with 1.3x text
+00:14 +43: /home/haiden/bku/mobile/app/test/widget_test.dart: restart dialog Cancel preserves board and Confirm resets it
+00:15 +44: /home/haiden/bku/mobile/app/test/widget_test.dart: background pauses and foreground does not auto-resume
+00:15 +45: loading /home/haiden/bku/mobile/app/test/puzzle_test.dart
+00:15 +45: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L01/v1 reference solution is legal and wins
+00:15 +46: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L02/v1 reference solution is legal and wins
+00:15 +47: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L03/v1 reference solution is legal and wins
+00:15 +48: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L04/v1 reference solution is legal and wins
+00:15 +49: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L05/v1 reference solution is legal and wins
+00:15 +50: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L06/v2 reference solution is legal and wins
+00:15 +51: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L07/v2 reference solution is legal and wins
+00:15 +52: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L08/v2 reference solution is legal and wins
+00:15 +53: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L09/v2 reference solution is legal and wins
+00:15 +54: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L10/v2 reference solution is legal and wins
+00:15 +55: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L11/v2 reference solution is legal and wins
+00:15 +56: /home/haiden/bku/mobile/app/test/puzzle_test.dart: L12/v2 reference solution is legal and wins
+00:15 +57: /home/haiden/bku/mobile/app/test/puzzle_test.dart: blocked move leaves board, history and Steps unchanged
+00:15 +58: /home/haiden/bku/mobile/app/test/puzzle_test.dart: cannot push two crates or push into a wall
+00:15 +59: /home/haiden/bku/mobile/app/test/puzzle_test.dart: Undo restores board, costs one Step and preserves elapsed time
+00:15 +60: /home/haiden/bku/mobile/app/test/puzzle_test.dart: restoration validates map/version, history chain and counter parity
+00:15 +61: /home/haiden/bku/mobile/app/test/puzzle_test.dart: chapter unlock depends on current version completions
+00:15 +62: /home/haiden/bku/mobile/app/test/puzzle_test.dart: best comparison keeps a whole Steps/time pair
+00:15 +63: loading /home/haiden/bku/mobile/app/test/leaderboard_layout_test.dart
+00:16 +63: /home/haiden/bku/mobile/app/test/leaderboard_layout_test.dart: ranking fits Size(640.0, 360.0) with large text and scrolls all 20 scores
+00:17 +64: /home/haiden/bku/mobile/app/test/leaderboard_layout_test.dart: ranking fits Size(853.0, 384.0) with large text and scrolls all 20 scores
+00:17 +65: loading /home/haiden/bku/mobile/app/test/audio_test.dart
+00:17 +65: /home/haiden/bku/mobile/app/test/audio_test.dart: independent preferences survive reopening, mute and lifecycle transitions
+00:17 +66: /home/haiden/bku/mobile/app/test/audio_test.dart: only acknowledged moves play the matching effects
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:17 +67: /home/haiden/bku/mobile/app/test/audio_test.dart: UI clicks work during pause and respect SFX mute volume and foreground
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:17 +68: loading /home/haiden/bku/mobile/app/test/startup_test.dart
+00:18 +68: /home/haiden/bku/mobile/app/test/startup_test.dart: first Flutter frame does not wait for orientation acknowledgement
+00:19 +69: loading /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart
+00:19 +69: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: a move arriving during a timer checkpoint waits and is retained
+00:19 +70: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: pausing during a checkpoint cancels a waiting move
+00:19 +71: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: checkpoint failure preserves the board and rejects the waiting move
+00:19 +72: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: idle campaign checkpoints do not toggle busy or rebuild paused screens
+00:19 +73: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: start, pause, resume, checkpoint use only active monotonic time
+00:19 +74: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: restored campaign is paused with Undo history intact
+00:19 +75: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: failed save preserves acknowledged board and requires explicit resume
+00:19 +76: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: intents are serialized and ACK happens after commit
+00:19 +77: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: background during an in-flight start finishes paused
+00:19 +78: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: completion freezes once and clears unfinished save
+00:19 +79: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: failed completion keeps prior board and no progress
+00:19 +80: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: restart generates a new ID and resets all attempt counters
+00:19 +81: /home/haiden/bku/mobile/app/test/campaign_view_model_test.dart: invalid save is retained until explicit discard
+00:19 +82: loading /home/haiden/bku/mobile/app/test/daily_test.dart
+00:20 +82: /home/haiden/bku/mobile/app/test/daily_test.dart: (setUpAll)
+00:20 +82: /home/haiden/bku/mobile/app/test/daily_test.dart: daily save traces restore independently and submit keeps same ID with day ranking
+00:20 +83: /home/haiden/bku/mobile/app/test/daily_test.dart: solved daily restored before direct Retry retains exact active time
+00:20 +84: /home/haiden/bku/mobile/app/test/daily_test.dart: (tearDownAll)
+00:20 +84: loading /home/haiden/bku/mobile/app/test/campaign_profile_test.dart
+00:20 +84: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: (setUpAll)
+00:20 +84: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: legacy save progress and story stay with restored identity across switch and logout
+00:20 +85: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: legacy owner evidence keeps original progress away from another signed-in account
+00:20 +86: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: anonymous identity adopts device guest; unrelated email does not adopt it
+00:20 +87: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: failed profile transition rolls back original projection and active identity
+00:20 +88: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: first anonymous adoption preserves the completed live attempt and result
+00:20 +89: /home/haiden/bku/mobile/app/test/campaign_profile_test.dart: (tearDownAll)
+00:20 +89: loading /home/haiden/bku/mobile/app/test/chapter_progress_test.dart
+00:21 +89: /home/haiden/bku/mobile/app/test/chapter_progress_test.dart: locked chapter names the missing campaign level and links to it
+00:22 +90: /home/haiden/bku/mobile/app/test/chapter_progress_test.dart: completed cards have top-right stars and remain playable
+00:22 +91: /home/haiden/bku/mobile/app/test/chapter_progress_test.dart: all missing prerequisites stay scrollable on a small landscape screen
+00:22 +92: loading /home/haiden/bku/mobile/app/test/profile_test.dart
+00:23 +92: /home/haiden/bku/mobile/app/test/profile_test.dart: Profile Logout cancel preserves user; confirm clears session and reaches Home
+00:24 +93: /home/haiden/bku/mobile/app/test/profile_test.dart: Profile links the guest by email and allows correcting an invalid code
+00:24 +94: loading /home/haiden/bku/mobile/app/test/story_test.dart
+00:25 +94: /home/haiden/bku/mobile/app/test/story_test.dart: intro availability derives from completed boards, independently of seen state
+00:25 +95: /home/haiden/bku/mobile/app/test/story_test.dart: cursor survives process replacement and only completed or skipped scenes are handled
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:25 +96: /home/haiden/bku/mobile/app/test/story_test.dart: last board in any order offers outro then ending and survives a kill between them
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:25 +97: /home/haiden/bku/mobile/app/test/story_test.dart: failed or overlapping writes cannot skip a line or acknowledge an ending
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:25 +98: /home/haiden/bku/mobile/app/test/story_test.dart: chapter intro can be skipped and replayed without starting a board
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:26 +99: /home/haiden/bku/mobile/app/test/story_test.dart: final campaign completion routes through outro and ending to World Map
+*** sqflite warning ***
+
+You are changing sqflite default factory.
+Be aware of the potential side effects. Any library using sqflite
+will have this factory as the default for all operations.
+
+*** sqflite warning ***
+
+00:26 +100: loading /home/haiden/bku/mobile/app/test/challenge_widget_test.dart
+00:27 +100: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(640.0, 360.0)
+00:28 +101: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(853.0, 384.0)
+00:28 +102: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: challenge Figma entry creates a room and verifies a separate puzzle
+00:28 +103: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge forms and rooms exit using UI Back
+00:29 +104: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge forms and rooms exit using Android Back
+00:29 +105: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: missing room snapshot still offers a visible exit
+00:29 +106: loading /home/haiden/bku/mobile/app/test/campaign_result_test.dart
+00:29 +106: /home/haiden/bku/mobile/app/test/campaign_result_test.dart: result actions fit and score publication does not shift the card at Size(640.0, 360.0)
+00:30 +107: /home/haiden/bku/mobile/app/test/campaign_result_test.dart: result actions fit and score publication does not shift the card at Size(853.0, 384.0)
+00:30 +108: loading /home/haiden/bku/mobile/app/test/figma_navigation_test.dart
+00:30 +108: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: ranking picker uses real versions without starting a game
+00:31 +109: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: world map and chapter cards reflect restored progress
+00:31 +110: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: later chapters use their own Figma gameplay themes
+00:32 +111: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: Figma buttons expose an accessibility tap action
+00:32 +112: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: Back from More returns to Home
+00:32 +113: /home/haiden/bku/mobile/app/test/figma_navigation_test.dart: More uses the Figma screen and navigates through chapters
+00:32 +114: loading /home/haiden/bku/mobile/app/test/score_publisher_test.dart
+00:32 +114: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: (setUpAll)
+00:32 +114: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: unexpected receipt stays pending while an explicit validation failure is terminal
+00:32 +115: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: background pause leaves the next score queued until foreground retry
+00:32 +116: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: Retry during an old failing request gets a fresh pass without restart
+00:32 +117: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: startup with no pending score does not create an identity
+00:32 +118: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: timeout retains owner and payload across retry and account switch
+00:32 +119: /home/haiden/bku/mobile/app/test/score_publisher_test.dart: (tearDownAll)
+00:32 +119: loading /home/haiden/bku/mobile/app/test/board_motion_test.dart
+00:33 +119: /home/haiden/bku/mobile/app/test/board_motion_test.dart: pushed crate slides between cells and Undo slides it back
+00:34 +120: /home/haiden/bku/mobile/app/test/board_motion_test.dart: reduced motion places the crate immediately
+00:34 +121: /home/haiden/bku/mobile/app/test/board_motion_test.dart: winning push settles before result fades over the same board
+00:34 +122: loading /home/haiden/bku/mobile/app/test/touch_feedback_test.dart
+00:35 +122: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: an active swipe survives a timer-only checkpoint rebuild
+00:36 +123: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 1
+00:36 +124: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 6
+00:36 +125: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 8
+00:36 +126: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 10
+00:36 +127: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 1
+00:36 +128: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 6
+00:36 +129: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 8
+00:36 +130: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 10
+00:36 +131: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: native Menu and paused Resume receive the app sound scope
+00:36 +132: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: scenery swipes move once; controls and pause stay independent
+00:37 +133: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: Figma saved Home and dialogs emit one click per enabled activation
+00:37 +134: loading /home/haiden/bku/mobile/app/test/campaign_repository_test.dart
+00:37 +134: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: (setUpAll)
+00:37 +134: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: save roundtrip keeps board, history, counters and version
+00:37 +135: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: completion commits progress, outbox and save removal together
+00:37 +136: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: failed completion rolls back every change
+00:37 +137: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: best result remains one pair and improves by Steps then time
+00:37 +138: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: completion retry does not duplicate the outbox
+00:37 +139: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: discarding save preserves completed progress and outbox
+00:37 +140: /home/haiden/bku/mobile/app/test/campaign_repository_test.dart: (tearDownAll)
+00:37 +140: All tests passed!
