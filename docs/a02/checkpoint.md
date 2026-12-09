@@ -5,6 +5,12 @@ and hosted Daily Challenge with server-verified date-specific scores.
 **138 Flutter tests passed**, analysis clean; Deno 120-date generation test and
 Edge type-check passed. Migration and daily Edge function deployed.
 
+Signed APK: `deliverables/a02/Forest-Sokoban-0.5.0.apk` (60,486,913 bytes).
+Build completed in 96.2 seconds from clean tracked source `2de634e`; v2 signature
+and compatibility with the previous release certificate verified.
+SHA-256: `1a4c3c60bdec73755a42e711c8b60c6aab287bb9c47a920f19c1c15cc62fbf0d`.
+[Build manifest](account-daily-build.json).
+
 See [feature contract](account-daily.md), [hosted verification](daily-hosted-verification.json)
 and the [single demo guide](demo-runbook.md#10-account-switching-and-daily-challenge--050).
 Campaign cloud synchronization is still excluded. New S21+ testing is pending;

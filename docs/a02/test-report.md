@@ -9,6 +9,8 @@ distinct solvable dates and type-checked the daily Edge function. Hosted daily
 submit/replay/idempotency/ownership checks passed; fixture removed.
 [Contract and mapping](account-daily.md) · [Hosted evidence](daily-hosted-verification.json)
 
+Signed 0.5.0 APK built successfully in 96.2 seconds; its signing certificate matches
+the previous release. [Build manifest](account-daily-build.json).
 New physical account switching/Daily and actual midnight acceptance remain pending.
 The following older candidate report retains its version-specific evidence.
 

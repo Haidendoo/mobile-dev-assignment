@@ -13,7 +13,8 @@
     "changed payload under UUID conflicts",
     "invalid trace rejected",
     "day-specific ranking reads accepted best",
-    "ordinary user cannot call privileged finalizer"
+    "ordinary user cannot call privileged finalizer",
+    "deployed server_now and next Vietnam-midnight deadline valid"
   ],
   "temporary_fixture_removed": true,
   "daily_rollover": "00:00 Asia/Ho_Chi_Minh; lazy deterministic publication on first read",
