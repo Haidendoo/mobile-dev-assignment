@@ -1,0 +1,27 @@
+{
+  "release": {
+    "version": "0.5.3+21",
+    "apk": "deliverables/a02/Forest-Sokoban-0.5.3.apk",
+    "bytes": 60487425,
+    "sha256": "c439fd80786dbfe4ba475f3ee3279601ac2998763295be1f97602a6472e7e689",
+    "signature_v2_verified": true,
+    "private_signing_config_present": true,
+    "source_commit": "702ebecce9cbea8b36d941809ee3941c488d363b",
+    "tracked_source_dirty": false
+  },
+  "build_seconds": 60.4,
+  "full_suite_tests_passed": 140,
+  "focused_layout_touch_tests_passed": 31,
+  "final_spacing_tests_passed": 19,
+  "analysis": "No issues found",
+  "physical_review": "S21+ campaign and Daily menus reviewed; campaign3 steps/00:04 unchanged",
+  "ci": {
+    "run_id": 48335981811,
+    "status": "in_progress",
+    "url": "https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48335981811"
+  },
+  "previous_ci_attempt": "NDK download ZIP error before app checks; local release/tests passed",
+  "daily_leaderboard_touch_height_px": 158,
+  "daily_leaderboard_bounds": "[422,831][2019,989]",
+  "final_phone_state": "Daily overlay open for user review"
+}

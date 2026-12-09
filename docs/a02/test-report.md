@@ -1,5 +1,16 @@
 # A02 verification report — final demo candidate
 
+## Pause UI patch — 0.5.3, 9 December 2026
+
+The full 140-test suite passed after the shared-menu redesign; 31 focused
+interaction tests passed after excluding background controls, followed by 19
+focused tests for the final spacing refinement. Analysis clean. Signed final
+candidate installed on S21+; campaign save retained 3 steps/00:04 and the full
+normal Daily action list is visible. [Pause evidence](pause-053-verification.json)
+records the exact source, local checks, screenshots and separate CI status.
+The versioned full functional walkthrough below remains unchanged.
+
+
 ## Final physical candidate — 0.5.2+20, 9 December 2026
 
 [Final source CI](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48328730483)

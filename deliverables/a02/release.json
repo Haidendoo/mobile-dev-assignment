@@ -2,9 +2,9 @@
   "version": "0.5.3+21",
   "apk": "deliverables/a02/Forest-Sokoban-0.5.3.apk",
   "bytes": 60487425,
-  "sha256": "581d69123497fb71f7e5ade6d2779eecffd520780638a0a4172da09101404d72",
+  "sha256": "c439fd80786dbfe4ba475f3ee3279601ac2998763295be1f97602a6472e7e689",
   "signature_v2_verified": true,
   "private_signing_config_present": true,
-  "source_commit": "192928a78e7b4279078b8b808f8b5253ff2424c5",
+  "source_commit": "702ebecce9cbea8b36d941809ee3941c488d363b",
   "tracked_source_dirty": false
 }

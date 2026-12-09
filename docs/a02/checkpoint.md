@@ -1,4 +1,27 @@
-# Current checkpoint — 9 December 2026
+# Current checkpoint — 9 December 2026 · 0.5.3
+
+Signed delivery: `deliverables/a02/Forest-Sokoban-0.5.3.apk`, source `702ebec`.
+Pause menus now share clear gold primary actions and separate large Restart/exit
+buttons across Campaign, Daily and Challenge. The final Daily pause card shows
+all normal actions without clipping on S21+. Campaign save remained 3 steps/00:04.
+Local 140-test suite passed; 31 focused interaction tests and 19 final layout tests
+passed. Analysis clean. Refined signed build completed in 60.4 seconds and was
+installed over existing data. [Verification](pause-053-verification.json) ·
+[Screenshots and design](pause-menu.md).
+
+Remote source CI rerun is recorded in the verification JSON; its initial attempt
+failed downloading the Android NDK before app checks. Core full-device campaign,
+accounts and online-service evidence from 0.5.1/0.5.2 remains below and in the
+[versioned full functional report](s21-052-acceptance.md).
+
+```sh
+bash tools/s21-demo.sh open
+bash tools/s21-demo.sh install
+```
+
+---
+
+# Previous full functional checkpoint — 9 December 2026
 
 Delivered **0.5.2+20**, source `b39db58`, branch `feat/campaign-score-backend`.
 Signed APK: `deliverables/a02/Forest-Sokoban-0.5.2.apk` (60,486,913 bytes).
