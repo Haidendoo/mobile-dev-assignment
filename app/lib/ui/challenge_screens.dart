@@ -9,6 +9,7 @@ import '../domain/puzzle.dart';
 import '../viewmodels/challenge_view_model.dart';
 import '../viewmodels/challenge_play_view_model.dart';
 import 'campaign_stage.dart';
+import 'game_menu_panel.dart';
 import 'game_swipe_surface.dart';
 import 'figma_dialog.dart';
 import 'figma_scene.dart';
@@ -392,22 +393,6 @@ class ChallengePlay extends StatelessWidget {
       final seconds = vm.elapsedMs ~/ 1000;
       final elapsed =
           '${(seconds ~/ 60).toString().padLeft(2, '0')}:${(seconds % 60).toString().padLeft(2, '0')}';
-      Widget action(
-        String label,
-        VoidCallback callback, {
-        bool primary = false,
-      }) => SizedBox(
-        height: 48,
-        child: primary
-            ? FilledButton(
-                onPressed: UiFeedback.wrap(context, vm.busy ? null : callback),
-                child: Text(label),
-              )
-            : OutlinedButton(
-                onPressed: UiFeedback.wrap(context, vm.busy ? null : callback),
-                child: Text(label),
-              ),
-      );
       return Stack(
         children: [
           ExcludeSemantics(
@@ -440,76 +425,67 @@ class ChallengePlay extends StatelessWidget {
               ),
             ),
           ),
-          if (overlay) ...[
-            const Positioned.fill(
-              child: ModalBarrier(dismissible: false, color: Color(0x99091711)),
-            ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: Material(
-                    color: const Color(0xff172c23),
-                    borderRadius: BorderRadius.circular(14),
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Text(
-                            vm.solved
-                                ? switch (vm.state) {
-                                    'synced' => 'Verified · ${vm.outcome}',
-                                    'rejected' => 'Submission rejected',
-                                    _ =>
-                                      'Solved locally · pending verification',
-                                  }
-                                : vm.roomClosed
-                                ? 'Room ${vm.latestRoom!['status']}'
-                                : 'Challenge paused',
-                            style: Theme.of(context).textTheme.headlineSmall,
-                          ),
-                          Text(
-                            '${vm.level.id} · ${vm.attempt!.steps} steps · $elapsed',
-                          ),
-                          if (!vm.solved && vm.roomClosed)
-                            const Text(
-                              'Your saved attempt is read-only. Start a new room to play again.',
-                            ),
-                          if (vm.state == 'synced' && vm.outcomeStale)
-                            const Text(
-                              'Saved room outcome · Refresh to update',
-                            ),
-                          if (vm.error != null) Text(vm.error!),
-                          if (vm.busy) const LinearProgressIndicator(),
-                          const SizedBox(height: 12),
-                          if (!vm.solved && !vm.roomClosed)
-                            action('Resume', vm.resume, primary: true),
-                          if (vm.solved && vm.state == 'pending')
-                            action('Verify result', onSubmit, primary: true),
-                          if (vm.state == 'synced')
-                            action(
-                              'Refresh result',
-                              () => unawaited(vm.refreshOutcome()),
-                              primary: true,
-                            ),
-                          if (!vm.roomClosed &&
-                              (!vm.solved || vm.state == 'rejected')) ...[
-                            const SizedBox(height: 8),
-                            action('Restart', onRestart),
-                          ],
-                          const SizedBox(height: 8),
-                          action('Back to room', onBack),
-                        ],
-                      ),
+          if (overlay)
+            Positioned.fill(
+              child: GameMenuPanel(
+                title: vm.solved
+                    ? switch (vm.state) {
+                        'synced' => 'Verified · ${vm.outcome}',
+                        'rejected' => 'Submission rejected',
+                        _ => 'Solved locally · pending verification',
+                      }
+                    : vm.roomClosed
+                    ? 'Room ${vm.latestRoom!['status']}'
+                    : 'Challenge paused',
+                subtitle: '${vm.level.id} · ${vm.level.name}',
+                contextLabel: 'CHALLENGE · ASYNC 1V1',
+                steps: vm.attempt!.steps,
+                elapsed: elapsed,
+                complete: vm.solved,
+                busy: vm.busy,
+                message: [
+                  if (!vm.solved && vm.roomClosed) 'Your saved attempt is read-only. Start a new room to play again.',
+                  if (vm.state == 'synced' && vm.outcomeStale)
+                    'Saved room outcome · Refresh to update',
+                  if (vm.error != null) vm.error!,
+                ].join('\n'),
+                actions: [
+                  if (!vm.solved && !vm.roomClosed)
+                    GameMenuAction(
+                      'Resume',
+                      Icons.play_arrow_rounded,
+                      vm.resume,
+                      primary: true,
                     ),
+                  if (vm.solved && vm.state == 'pending')
+                    GameMenuAction(
+                      'Verify result',
+                      Icons.cloud_upload_outlined,
+                      onSubmit,
+                      primary: true,
+                    ),
+                  if (vm.state == 'synced')
+                    GameMenuAction(
+                      'Refresh result',
+                      Icons.refresh,
+                      () => unawaited(vm.refreshOutcome()),
+                      primary: true,
+                    ),
+                  if (!vm.roomClosed && (!vm.solved || vm.state == 'rejected'))
+                    GameMenuAction(
+                      'Restart',
+                      Icons.restart_alt,
+                      onRestart,
+                      destructive: true,
+                    ),
+                  GameMenuAction(
+                    'Back to room',
+                    Icons.arrow_back_rounded,
+                    onBack,
                   ),
-                ),
+                ],
               ),
             ),
-          ],
         ],
       );
     },

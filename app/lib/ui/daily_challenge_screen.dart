@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../viewmodels/daily_view_model.dart';
 import 'campaign_stage.dart';
+import 'game_menu_panel.dart';
 import 'game_swipe_surface.dart';
 import 'figma_dialog.dart';
 import 'ui_feedback.dart';
@@ -255,64 +256,59 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
             ),
           ),
           if (overlay)
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Material(
-                  color: const Color(0xff172c23),
-                  borderRadius: BorderRadius.circular(16),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          vm.solved
-                              ? 'Daily complete'
-                              : 'Daily Challenge · ${vm.day}',
-                          style: const TextStyle(
-                            fontSize: 25,
-                            color: Color(0xffeacb80),
-                          ),
-                        ),
-                        Text(
-                          '${vm.attempt!.steps} steps · ${elapsed}s · Resets at 00:00 Vietnam time',
-                        ),
-                        Text(vm.error ?? vm.status),
-                        if (vm.cached)
-                          const Text('Offline · Saved daily puzzle'),
-                        if (!vm.solved && vm.error == null)
-                          button('Resume', vm.busy ? null : vm.resume),
-                        if (vm.closed)
-                          const Text(
-                            'Archived day · New submissions are closed',
-                          ),
-                        if (vm.solved && !vm.closed)
-                          button(
-                            'Submit / Retry',
-                            vm.busy ? null : () => unawaited(vm.submit()),
-                          ),
-                        button(
-                          'Daily leaderboard',
-                          vm.busy ? null : () => setState(() => scores = true),
-                        ),
-                        button(
-                          'Load today / Retry',
-                          vm.busy ? null : () => unawaited(reload()),
-                        ),
-                        button(
-                          'Restart',
-                          vm.busy ? null : () => unawaited(restart()),
-                        ),
-                        button(
-                          'Menu',
-                          vm.busy ? null : () => unawaited(leave()),
-                        ),
-                      ],
+            Positioned.fill(
+              child: GameMenuPanel(
+                title: vm.solved ? 'Daily complete' : 'Paused',
+                subtitle: 'Daily Challenge · ${vm.day}',
+                contextLabel: 'DAILY · RESETS 00:00 VIETNAM TIME',
+                steps: vm.attempt!.steps,
+                elapsed:
+                    '${elapsed ~/ 60}:${(elapsed % 60).toString().padLeft(2, '0')}',
+                busy: vm.busy,
+                complete: vm.solved,
+                message: [
+                  vm.error ?? vm.status,
+                  if (vm.cached) 'Offline · Saved daily puzzle',
+                  if (vm.closed) 'Archived day · New submissions are closed',
+                ].join('\n'),
+                actions: [
+                  if (!vm.solved && vm.error == null)
+                    GameMenuAction(
+                      'Resume',
+                      Icons.play_arrow_rounded,
+                      vm.resume,
+                      primary: true,
                     ),
+                  if (vm.solved && !vm.closed)
+                    GameMenuAction(
+                      'Submit / Retry',
+                      Icons.cloud_upload_outlined,
+                      () => unawaited(vm.submit()),
+                      primary: true,
+                    ),
+                  GameMenuAction(
+                    'Restart',
+                    Icons.restart_alt,
+                    () => unawaited(restart()),
+                    destructive: true,
                   ),
-                ),
+                  GameMenuAction(
+                    'Menu',
+                    Icons.home_outlined,
+                    () => unawaited(leave()),
+                  ),
+                  GameMenuAction(
+                    'Daily leaderboard',
+                    Icons.leaderboard_outlined,
+                    () => setState(() => scores = true),
+                  ),
+                  if (vm.error != null || vm.cached || vm.closed)
+                    GameMenuAction(
+                      'Load today / Retry',
+                      Icons.refresh,
+                      () => unawaited(reload()),
+                    ),
+                ],
               ),
             ),
         ],

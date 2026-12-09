@@ -7,6 +7,7 @@ import '../domain/puzzle.dart';
 import '../data/account_repository.dart';
 import '../viewmodels/campaign_view_model.dart';
 import 'campaign_stage.dart';
+import 'game_menu_panel.dart';
 import 'daily_challenge_screen.dart';
 import '../viewmodels/daily_view_model.dart';
 import 'campaign_result.dart';
@@ -1034,7 +1035,10 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
             child: Stack(
               children: [
                 ExcludeSemantics(
-                  excluding: vm.solved && _winVisible,
+                  excluding:
+                      vm.paused ||
+                      vm.error != null ||
+                      (vm.solved && _winVisible),
                   child: CampaignStage(
                     level: level,
                     attempt: attempt,
@@ -1077,26 +1081,43 @@ class _CampaignAppState extends State<CampaignApp> with WidgetsBindingObserver {
                 if ((vm.paused && !_confirmingRestart && !vm.solved) ||
                     vm.error != null)
                   Positioned.fill(
-                    child: FigmaScene(
-                      scene: '7-12632',
-                      dialogOnly: true,
-                      onAction: (action) {
-                        if (action == 'Resume' && vm.error != null) {
-                          unawaited(vm.retrySave());
-                        } else {
-                          _action(action);
-                        }
-                      },
-                      text: {
-                        '7:12991': vm.error != null
-                            ? 'Save interrupted'
-                            : 'Paused',
-                        '7:12992': vm.error != null
-                            ? 'Your last saved board is preserved.'
-                            : level.name,
-                        '7:16440': vm.error != null ? 'Retry save' : 'Resume',
-                      },
-                      enabled: {'Resume': !vm.busy},
+                    child: GameMenuPanel(
+                      title: vm.error != null ? 'Save interrupted' : 'Paused',
+                      subtitle: level.name,
+                      contextLabel: 'CAMPAIGN · ${level.id}',
+                      steps: attempt.steps,
+                      elapsed: formatTime(vm.elapsedMs),
+                      busy: vm.busy,
+                      message: vm.error != null
+                          ? 'Your last saved board is preserved. Retry before continuing.'
+                          : 'Take your time. Your progress is saved.',
+                      actions: [
+                        GameMenuAction(
+                          vm.error != null ? 'Retry save' : 'Resume',
+                          vm.error != null
+                              ? Icons.refresh
+                              : Icons.play_arrow_rounded,
+                          () {
+                            if (vm.error != null) {
+                              unawaited(vm.retrySave());
+                            } else {
+                              vm.resume();
+                            }
+                          },
+                          primary: true,
+                        ),
+                        GameMenuAction(
+                          'Restart',
+                          Icons.restart_alt,
+                          () => unawaited(_restart()),
+                          destructive: true,
+                        ),
+                        GameMenuAction(
+                          'Home',
+                          Icons.home_outlined,
+                          () => _go('home'),
+                        ),
+                      ],
                     ),
                   ),
               ],
