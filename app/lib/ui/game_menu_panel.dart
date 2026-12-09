@@ -97,7 +97,7 @@ class GameMenuPanel extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,

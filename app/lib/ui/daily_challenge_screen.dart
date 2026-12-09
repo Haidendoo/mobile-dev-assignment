@@ -260,17 +260,23 @@ class _DailyChallengeScreenState extends State<DailyChallengeScreen>
               child: GameMenuPanel(
                 title: vm.solved ? 'Daily complete' : 'Paused',
                 subtitle: 'Daily Challenge · ${vm.day}',
-                contextLabel: 'DAILY · RESETS 00:00 VIETNAM TIME',
+                contextLabel: vm.solved
+                    ? null
+                    : 'DAILY · RESETS 00:00 VIETNAM TIME',
                 steps: vm.attempt!.steps,
                 elapsed:
                     '${elapsed ~/ 60}:${(elapsed % 60).toString().padLeft(2, '0')}',
                 busy: vm.busy,
                 complete: vm.solved,
-                message: [
-                  vm.error ?? vm.status,
-                  if (vm.cached) 'Offline · Saved daily puzzle',
-                  if (vm.closed) 'Archived day · New submissions are closed',
-                ].join('\n'),
+                message:
+                    !vm.solved && vm.error == null && !vm.cached && !vm.closed
+                    ? null
+                    : [
+                        vm.error ?? vm.status,
+                        if (vm.cached) 'Offline · Saved daily puzzle',
+                        if (vm.closed)
+                          'Archived day · New submissions are closed',
+                      ].join('\n'),
                 actions: [
                   if (!vm.solved && vm.error == null)
                     GameMenuAction(

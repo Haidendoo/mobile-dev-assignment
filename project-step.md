@@ -1,11 +1,12 @@
 # Forest Sokoban — A02 Project Progress
 
-**9 December 2026 update — 0.5.2:** implemented Logout and per-account local campaign
+**9 December 2026 update — 0.5.3:** implemented Logout and per-account local campaign
 snapshots (save, stars, chapter unlocks and story), plus original daily puzzles and
 server-verified date-specific rankings. Final source CI passed 140 host tests. S21+ all 12 boards, chapter unlocks,
 ending, two-account isolation, Daily offline/retry, Challenge and audio passed.
 Original account/save restored. Campaign cloud sync remains excluded.
 [Physical report and limits](docs/a02/s21-052-acceptance.md).
+Pause actions were redesigned for clarity in0.5.3. [UI change](docs/a02/pause-menu.md).
 [Current feature contract](docs/a02/account-daily.md) · [Demo guide](docs/a02/demo-runbook.md#10-account-switching-and-daily-challenge--050)
 
 
@@ -24,7 +25,7 @@ Latest shutdown checkpoint and resume instructions are in [checkpoint.md](docs/a
 
 ## Current status
 
-The offline campaign is playable across all 12 levels. Version 0.5.2 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
+The offline campaign is playable across all 12 levels. Version 0.5.3 connects to the supplied hosted Supabase project. Online scores, rankings and a two-user server-verified Challenge passed real HTTPS checks. The app preserves local saves and chapter progress. **More → Profile** supports linking and six-digit sign-in on the local Mailpit stack; Hosted Gmail delivery, same-ID linking, OTP sign-in and linked-session restoration passed on the S21+. [Hosted setup and evidence](docs/a02/hosted-supabase.md)
 
 **All 27 Must requirements now have at least one implementation path.** The five challenge requirements have local HTTP, client, widget and Android emulator coverage, plus a hosted HTTP walkthrough. The local APK walkthrough includes a verifier timeout followed by a successful retry and a restored verified draw. Full acceptance on the S21+, remaining email negative cases, startup performance and submission evidence remain pending. [Challenge implementation and verification](docs/a02/challenges.md)
 

@@ -1,0 +1,36 @@
+00:00 +0: loading /home/haiden/bku/mobile/app/test/widget_test.dart
+00:00 +0: /home/haiden/bku/mobile/app/test/widget_test.dart: Home artwork background also covers system insets
+00:00 +1: /home/haiden/bku/mobile/app/test/widget_test.dart: Figma fresh Home and More use the current navigation
+00:00 +2: /home/haiden/bku/mobile/app/test/widget_test.dart: Figma Continue names and restores the actual saved level
+00:01 +3: /home/haiden/bku/mobile/app/test/widget_test.dart: Home controls remain separate in a short landscape viewport
+00:01 +4: /home/haiden/bku/mobile/app/test/widget_test.dart: first launch uses Play and starts an offline campaign
+00:01 +5: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(640.0, 360.0) with 1.3x text
+00:01 +6: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(800.0, 360.0) with 1.3x text
+00:02 +7: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(800.0, 450.0) with 1.3x text
+00:02 +8: /home/haiden/bku/mobile/app/test/widget_test.dart: play, win and replay at Size(960.0, 432.0) with 1.3x text
+00:02 +9: /home/haiden/bku/mobile/app/test/widget_test.dart: restart dialog Cancel preserves board and Confirm resets it
+00:02 +10: /home/haiden/bku/mobile/app/test/widget_test.dart: background pauses and foreground does not auto-resume
+00:02 +11: loading /home/haiden/bku/mobile/app/test/touch_feedback_test.dart
+00:03 +11: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: an active swipe survives a timer-only checkpoint rebuild
+00:04 +12: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 1
+00:04 +13: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 6
+00:04 +14: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 8
+00:04 +15: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(640.0, 360.0) level 10
+00:04 +16: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 1
+00:04 +17: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 6
+00:04 +18: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 8
+00:04 +19: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: square map is centered and maximally fitted at Size(853.0, 384.0) level 10
+00:04 +20: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: native Menu and paused Resume receive the app sound scope
+00:05 +21: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: scenery swipes move once; controls and pause stay independent
+00:05 +22: /home/haiden/bku/mobile/app/test/touch_feedback_test.dart: Figma saved Home and dialogs emit one click per enabled activation
+00:05 +23: loading /home/haiden/bku/mobile/app/test/daily_widget_test.dart
+00:06 +23: /home/haiden/bku/mobile/app/test/daily_widget_test.dart: Daily puzzle and rankings are usable at Size(640.0, 360.0) and large text
+00:07 +24: /home/haiden/bku/mobile/app/test/daily_widget_test.dart: Daily puzzle and rankings are usable at Size(853.0, 384.0) and large text
+00:07 +25: loading /home/haiden/bku/mobile/app/test/challenge_widget_test.dart
+00:08 +25: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(640.0, 360.0)
+00:09 +26: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge uses the centered square map and external swipes at Size(853.0, 384.0)
+00:09 +27: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: challenge Figma entry creates a room and verifies a separate puzzle
+00:10 +28: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge forms and rooms exit using UI Back
+00:10 +29: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: Challenge forms and rooms exit using Android Back
+00:10 +30: /home/haiden/bku/mobile/app/test/challenge_widget_test.dart: missing room snapshot still offers a visible exit
+00:10 +31: All tests passed!

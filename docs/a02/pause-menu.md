@@ -16,4 +16,11 @@ palette and bundled fonts. UI callbacks retain the existing ViewModel behavior.
 Verification:140 full-suite tests passed.31 focused layout/touch/navigation tests
 passed after the background-semantics adjustment, covering all three play modes,
 640×360 and853×384 sizes and enlarged text where specified by the existing suites.
-Flutter analysis clean. Physical S21+ review will be recorded after release build.
+Flutter analysis clean. Initial S21+ Campaign review showed all three actions with the original3-step /
+00:04 save. The final refinement hides redundant normal-Daily status and reduces
+padding so its leaderboard action also fits.19 further focused tests passed.
+Final screenshot review follows the rebuilt candidate.
+
+The first remote CI attempt failed during Android NDK download (corrupt ZIP)
+before app checks ran; local release and tests passed. The refined commit
+triggers another CI run.
