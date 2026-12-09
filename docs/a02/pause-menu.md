@@ -26,5 +26,5 @@ The menu is left open on the phone for review.
 [Build/test evidence](pause-053-verification.json).
 
 The first remote CI attempt failed during Android NDK download (corrupt ZIP)
-before app checks ran; local release and tests passed. The refined commit
-triggers another CI run.
+before app checks ran; local release and tests passed. The refined source CI rerun passed all checks, including 140 host tests and an
+Android build: [run 48335981811](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48335981811).

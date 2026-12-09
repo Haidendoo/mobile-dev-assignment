@@ -9,8 +9,9 @@ passed. Analysis clean. Refined signed build completed in 60.4 seconds and was
 installed over existing data. [Verification](pause-053-verification.json) ·
 [Screenshots and design](pause-menu.md).
 
-Remote source CI rerun is recorded in the verification JSON; its initial attempt
-failed downloading the Android NDK before app checks. Core full-device campaign,
+Final source CI rerun passed all checks, including 140 tests and an Android build.
+Its initial attempt failed downloading the Android NDK before app checks; the
+verified retry is linked in the verification JSON. Core full-device campaign,
 accounts and online-service evidence from 0.5.1/0.5.2 remains below and in the
 [versioned full functional report](s21-052-acceptance.md).
 

@@ -1,35 +1,51 @@
-# Demo/submission handoff checklist
+# A02 submission checklist — 9 December 2026
 
 ## Ready
 
-- [x] Candidate 0.4.13+17 signed with the existing project key and installed on S21+.
-- [x] Exact source 7e43efa built from a clean Git archive using locked dependencies.
-- [x] Delivery APK signature, package version, checksum and signer compatibility verified.
-- [x] Analysis clean and all 130 host tests passed with one test worker.
-- [x] Auth connection/body timeout and same-client expired-session recovery regressions.
-- [x] Explicit queued Retry retains submission ID/payload and account owner.
-- [x] 54-row FR/Should/NFR acceptance matrix with honest partial/pending results.
-- [x] English demo route, run/install/build commands and oral-defence notes.
-- [x] Confirmed names: Trần Hải Đăng / 2352254; Võ Hoàng Sơn / 2353057.
-- [x] AI-assistance scope documented.
+- [x] Final signed **0.5.3+21** APK: `deliverables/a02/Forest-Sokoban-0.5.3.apk`.
+- [x] Version, checksum and v2 signature verified; updated S21+ without clearing data.
+- [x] App source `702ebec`; [source CI](https://github.com/Haidendoo/mobile-dev-assignment/actions/runs/48335981811) passed formatting, analysis, 140 host tests, Deno checks and an Android build from checkout.
+- [x] Original account restored; campaign L01 retained 3 steps/00:04 through account switching and APK updates.
+- [x] All 12 physical campaign solutions, chapter unlocks, 5/4/3 completion stars and ending/recovery tested on 0.5.1; versioned final 0.5.2 smoke checks recorded.
+- [x] Real two-email link/sign-in and separate campaign/Daily/room ownership verified.
+- [x] Daily offline solve/recovery/reconnect; exact 172-step/85949ms result and one receipt after Retry.
+- [x] Real S21+/API-opponent Challenge verified draw; online/cached leaderboard and Menu exits checked.
+- [x] User confirmed audible menu music and button SFX; independent audio preferences and native background behavior verified.
+- [x] Final 0.5.3 pause menus reviewed on S21+; full normal Daily action list visible. Local 31 focused interaction tests and 19 final spacing tests passed in addition to the full suite.
+- [x] README, API migrations/functions, change log, requirement/manual-test matrix and versioned evidence in the repository.
+- [x] One English demo guide: `docs/a02/demo-runbook.md`.
+- [x] Names/IDs and AI assistance scope recorded in `contributions-and-ai.md`.
 
-## Team actions before presenting
+## Files to submit
 
-- [ ] Confirm actual contributions and reviews in contributions-and-ai.md.
-- [ ] Rehearse speaking roles and explain the source each member presents.
-- [ ] Charge S21+, enable Do Not Disturb and verify speaker volume/network.
-- [ ] Keep the APK and SHA256SUMS available locally, with the source branch link.
+1. Upload **Forest-Sokoban-0.5.3.apk** as the installable Android application.
+   If the course portal rejects APK extensions, follow its allowed ZIP/Drive-link
+   format; the APK inside must remain the exact verified 0.5.3 file.
+2. Include the repository link and branch `feat/campaign-score-backend` so the
+   assessor can read source and reproduce the build using README instructions.
+3. Include or link the test report/evidence, demo guide and team/AI declaration
+   if the portal asks for supporting documents. Do not substitute an APK for
+   required source, README or contribution evidence.
+4. Submit through the course’s stated portal and naming convention. No Play Store
+   or App Store publication is required by the supplied rubric.
 
-## Remaining acceptance; not hidden as PASS
+## Team actions before submission
 
-- [x] Final physical same-process reconnect: private best, linked Profile and
-  existing save retained; network restored. Phone token expiry was not forced.
-- [ ] Whole-campaign fresh install, ending interruption and physical OTP negative matrix.
-- [ ] Full useful-Home/input/audio/room timing thresholds and TalkBack/contrast review.
-- [ ] Second Android client and full physical Challenge offline/clock-skew walkthrough.
-- [ ] Archive thumbnails/chapter filter or explicitly reviewed Should deferral.
-- [ ] Asset redistribution rights and any course-specific disclosure form confirmed.
+- [ ] Both members fill **actual contributions and reviews** in `contributions-and-ai.md`; placeholders are not a declaration of completed work.
+- [ ] Rehearse the demo and explain the implementation each member presents.
+- [ ] Verify any course-specific declaration and asset-credit requirements.
+- [ ] Charge the S21+, check sound and Internet, and keep an offline APK copy.
 
-Do not uninstall or clear the existing S21+ installation for a fresh-install test.
-Use an isolated test installation/device when that acceptance is scheduled.
-The current user save is Heartwood Passage and must remain available through Continue.
+## Honest acceptance limits
+
+Actual midnight Daily rollover and real OTP expiry were not waited out. A second
+physical Android client was unavailable; Challenge used a real API participant.
+Fresh-install physical reset was avoided to preserve existing user data. Full
+TalkBack/contrast/font-scale coverage and quantified performance thresholds remain
+separate acceptance work. Optional Archive thumbnails/chapter filtering remain
+incomplete. See `s21-052-acceptance.md` and `pause-menu.md` for version-specific scope.
+
+Do not uninstall or clear the user’s phone for a demo. Local campaign saves are
+per identity on this installation, with no cross-device campaign synchronization.
+Campaign works offline; hosted online features require Internet and an available
+Supabase project. No laptop or USB cable is required after installation.
